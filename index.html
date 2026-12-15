@@ -1,495 +1,566 @@
 <!DOCTYPE html>
 <html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>SUNANDA WORLD — A World Beyond Code</title>
-    <meta
-      name="description"
-      content="Sunanda World — an interactive spatial universe belonging to Sunanda Dey (@Sunanda-technophiles)."
-    />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=JetBrains+Mono:wght@400;600&family=Space+Grotesk:wght@400;500;600&display=swap"
-      rel="stylesheet"
-    />
-    <link rel="stylesheet" href="./world/world.css" />
-    <script defer src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
-    <script defer src="./player/tracks.js"></script>
-    <script defer src="./player/providers.js"></script>
-    <script defer src="./world/destinations.js"></script>
-    <script defer src="./world/scene-3d.js"></script>
-    <script defer src="./world/scene-fallback.js"></script>
-    <script defer src="./world/audio-dock.js"></script>
-    <script defer src="./world/realms.js"></script>
-    <script defer src="./world/main.js"></script>
-  </head>
-  <body>
-    <canvas id="world-canvas" aria-hidden="true"></canvas>
-    <div class="vignette-layer" aria-hidden="true"></div>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SUNANDA WORLD — SC-01 Personal Universe Spacecraft</title>
+  <meta
+    name="description"
+    content="Step inside Pilot Sunanda Dey's futuristic spacecraft cockpit and warp across Creator Planet, Code Station, Project Planets, Music Satellite, Dream Planet, and Communication Station."
+  />
+  <meta name="theme-color" content="#040509" />
 
-    <!-- Atmospheric Preloader -->
-    <div id="world-loader" class="world-loader" role="status" aria-live="polite">
-      <div class="loader-sigil" aria-hidden="true">
-        <span class="loader-ring"></span>
-        <span class="loader-ring inner"></span>
-        <span class="loader-core"></span>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600&family=IBM+Plex+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="world/world.css" />
+
+  <script defer src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
+  <script defer src="https://w.soundcloud.com/player/api.js"></script>
+  <script defer src="player/tracks.js"></script>
+  <script defer src="player/providers.js"></script>
+  <script defer src="world/destinations.js"></script>
+  <script defer src="world/scene-3d.js"></script>
+  <script defer src="world/scene-fallback.js"></script>
+  <script defer src="world/audio-dock.js"></script>
+  <script defer src="world/realms.js"></script>
+  <script defer src="world/main.js"></script>
+</head>
+<body>
+  <div id="world-app" class="cockpit-app">
+    <!-- 0. COCKPIT IGNITION PRELOADER -->
+    <div id="world-loader" class="world-loader" role="status" aria-label="Initializing Spacecraft Cockpit">
+      <div class="loader-core">
+        <p class="loader-tag">VESSEL SC-01 // COCKPIT BOOT SEQUENCE</p>
+        <h2 class="loader-title">SUNANDA WORLD<span class="accent-red">_</span></h2>
+        <div class="loader-track">
+          <div id="loader-bar-fill" class="loader-fill"></div>
+        </div>
+        <p class="loader-status">
+          Pressurizing panoramic canopy &amp; aligning nav core... <span id="loader-pct">15%</span>
+        </p>
       </div>
-      <span class="loader-text">AWAKENING SUNANDA WORLD</span>
     </div>
 
-    <!-- =================================================================== -->
-    <!-- THRESHOLD ENTRANCE                                                  -->
-    <!-- =================================================================== -->
-    <section id="threshold-overlay" class="threshold-overlay" aria-label="Sunanda World Entrance">
-      <header class="world-hud-top">
-        <div class="hud-coord">
-          <span class="hud-dot" aria-hidden="true"></span>
-          <span>SUNANDA DEY // @SUNANDA-TECHNOPHILES</span>
-        </div>
-        <span id="renderer-badge" class="hud-mode-tag">INITIALIZING</span>
-      </header>
+    <!-- LAYER 1: DEEP-SPACE 3D / 2D CANVAS VIEWPORT -->
+    <canvas id="world-canvas" aria-label="Deep Space Panoramic Viewport"></canvas>
 
-      <div id="threshold-center" class="threshold-center">
-        <span class="world-eyebrow">A WORLD BEYOND CODE</span>
-        <h1 class="world-title">SUNANDA WORLD</h1>
-        <p class="world-whisper">
-          Six living spaces shaped by Computer Science &amp; Engineering, music, and creative code.
-        </p>
-        <button type="button" id="enter-world-btn" class="enter-portal-btn">
-          <span class="portal-orb" aria-hidden="true"></span>
-          <span>ENTER MY WORLD</span>
+    <!-- LAYER 2: PHYSICAL SPACECRAFT COCKPIT ARCHITECTURE (GLASS + STRUTS + HUD) -->
+    <div class="cockpit-architecture" aria-hidden="true">
+      <div class="canopy-glare"></div>
+      <div class="strut-pillar strut-left"></div>
+      <div class="strut-pillar strut-right"></div>
+      <div class="canopy-crosshair">
+        <span class="ch-tick ch-t"></span>
+        <span class="ch-tick ch-r"></span>
+        <span class="ch-tick ch-b"></span>
+        <span class="ch-tick ch-l"></span>
+      </div>
+    </div>
+
+    <!-- OVERHEAD PHYSICAL EYEBROW CONSOLE -->
+    <header id="world-hud" class="overhead-console">
+      <div class="oh-left">
+        <button id="top-logo-btn" type="button" class="ship-badge" title="Return to Pilot Seat Bridge">
+          <span class="status-dot"></span>
+          <span class="ship-id">SC-01 // SUNANDA</span>
+        </button>
+        <span class="pilot-tag">PILOT: <strong>SUNANDA DEY</strong></span>
+      </div>
+
+      <div class="oh-center">
+        <div id="mission-status-pill" class="mission-pill">
+          <span class="mp-label">MISSION STATUS</span>
+          <strong id="hud-mission-state">BRIDGE STANDBY</strong>
+        </div>
+      </div>
+
+      <div class="oh-right">
+        <div class="telemetry-strip">
+          <span>VEL <strong id="tel-vel">0.08c</strong></span>
+          <span>HDG <strong id="tel-hdg">180&deg;</strong></span>
+          <span>PITCH <strong id="tel-pitch">0.0&deg;</strong></span>
+          <span id="hud-discovery-stat" class="tel-explored">0/6 DOCKED</span>
+        </div>
+        <button id="return-overworld-btn" type="button" class="undock-btn" hidden>
+          &larr; RETURN TO COCKPIT
+        </button>
+        <button id="mobile-nav-toggle" type="button" class="mobile-nav-btn" aria-label="Toggle navigation bay" aria-expanded="false">
+          <span></span><span></span>
         </button>
       </div>
-
-      <footer class="threshold-footer">
-        <span>MOVE CURSOR TO SHIFT HORIZON</span>
-        <span>SOFTWARE · DIGITAL PRODUCTS · EXPLORATION</span>
-      </footer>
-    </section>
-
-    <!-- =================================================================== -->
-    <!-- EXPLORABLE WORLD HUD & COMPASS MINI-MAP                             -->
-    <!-- =================================================================== -->
-    <header id="world-hud" class="world-hud" hidden>
-      <div class="hud-bar">
-        <div class="hud-left">
-          <button type="button" id="return-threshold-btn" class="hud-brand-btn" title="Return to Threshold">
-            SUNANDA WORLD
-          </button>
-          <span id="hud-location-label" class="hud-loc-label">OVERWORLD // CENTRAL SANCTUARY</span>
-        </div>
-        <div class="hud-right">
-          <span id="hud-discovery-stat" class="hud-stat">EXPLORED 0/6 · NOTES 0/3</span>
-          <button type="button" id="return-overworld-btn" class="hud-action-btn" hidden>
-            &lt;-- RETURN TO OVERWORLD
-          </button>
-        </div>
-      </div>
-
-      <nav id="compass-map" class="compass-map" aria-label="World Destinations Map"></nav>
     </header>
 
-    <div id="overworld-prompt" class="overworld-prompt" hidden>
-      HOVER OR CLICK ANY FLOATING MONUMENT TO ENTER A SPACE (OR USE THE COMPASS ABOVE)
+    <!-- HOLOGRAPHIC WINDSHIELD TARGETING MARKERS (During Cruise Flight) -->
+    <div id="canopy-targets" class="canopy-targets" hidden aria-label="Sector Celestial Beacons"></div>
+
+    <!-- HOVER TARGET RETICLE -->
+    <div id="hover-reticle" class="hover-reticle" hidden aria-hidden="true">
+      <span id="reticle-coord" class="reticle-coord">SEC-01 · 04.2 AU</span>
+      <strong id="reticle-title" class="reticle-title">CREATOR PLANET</strong>
+      <span id="reticle-sub" class="reticle-sub">Click to engage warp &amp; dock</span>
     </div>
 
-    <!-- Floating Hover Identity Reticle -->
-    <div id="hover-reticle" class="hover-reticle" hidden>
-      <div id="reticle-coord" class="reticle-coord"></div>
-      <div id="reticle-title" class="reticle-title"></div>
-      <div id="reticle-sub" class="reticle-sub"></div>
-      <div class="reticle-cta">[CLICK TO ENTER]</div>
+    <!-- WARP & DOCKING TRANSITION WINDSHIELD BANNER -->
+    <div id="warp-banner" class="warp-banner" hidden aria-live="polite">
+      <span id="warp-phase-tag" class="wb-tag">WARP DRIVE ENGAGED</span>
+      <strong id="warp-dest-title" class="wb-title">CREATOR PLANET</strong>
+      <span id="warp-dest-sub" class="wb-sub">Accelerating past sector stars...</span>
     </div>
 
-    <!-- =================================================================== -->
-    <!-- 6 VISUALLY DISTINCT DESTINATION REALMS                              -->
-    <!-- =================================================================== -->
-    <main id="location-stage" class="location-stage" hidden>
-      <!-- 01. THE CREATOR'S HOUSE -->
-      <section id="loc-house" class="dest-view" aria-label="The Creator's House">
-        <span class="dest-eyebrow" style="color: var(--gold)">01 // PERSONAL IDENTITY</span>
-        <h2 class="dest-heading">The Creator's House</h2>
-
-        <div class="house-layout">
-          <div class="house-alcove">
-            <img src="./assets/sunanda-pixel-art.png" alt="Sunanda Dey — Pixel-Art Studio Portrait" />
-            <div class="alcove-caption">
-              <strong>SUNANDA DEY</strong>
-              <span>Computer Science &amp; Engineering · @Sunanda-technophiles</span>
-            </div>
-          </div>
-          <div class="house-manifesto">
-            <h3>Software Developer · Creative Technologist · Startup Builder</h3>
-            <p>
-              I study Computer Science &amp; Engineering and build software driven by real-world utility
-              and visual atmosphere. I enjoy bridging technical rigor with expressive, minimal digital craft.
-            </p>
-            <div class="chronicle-rail">
-              <div class="chronicle-step">
-                <strong>01 // PROGRAMMING FOUNDATIONS</strong>
-                <span>Started with algorithmic thinking and systems fundamentals in C and Python.</span>
-              </div>
-              <div class="chronicle-step">
-                <strong>02 // WEB &amp; API ENGINEERING</strong>
-                <span>Built responsive web applications using HTML5, CSS3, JavaScript, and live REST APIs.</span>
-              </div>
-              <div class="chronicle-step">
-                <strong>03 // CREATIVE PERSONALITY &amp; HORIZON</strong>
-                <span>Exploring Python/Flask backends, Tailwind CSS, AI/ML, cybersecurity, and product design.</span>
-              </div>
-            </div>
-            <button type="button" id="house-note-btn" class="secret-trigger">
-              Read Builder's Note
-            </button>
-            <div id="house-note-reveal" class="desk-note" hidden>
-              <strong>[BUILDER'S NOTE // PHILOSOPHY]:</strong> Every project should solve something real
-              and feel thoughtfully designed — never inflated, never generic.
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <!-- 02. THE CODE LAB (Interactive SVG Circuit Graph + Workbench) -->
-      <section id="loc-lab" class="dest-view" aria-label="The Code Lab">
-        <span class="dest-eyebrow" style="color: var(--teal)">02 // TECHNICAL CRAFT</span>
-        <h2 class="dest-heading">The Code Lab</h2>
-
-        <div class="lab-layout">
-          <div class="lab-console">
-            <div class="circuit-wrap">
-              <svg class="circuit-lines" viewBox="0 0 460 220" aria-hidden="true">
-                <line x1="230" y1="110" x2="78" y2="42" stroke="rgba(92,225,230,0.35)" stroke-width="1.5"/>
-                <line x1="230" y1="110" x2="382" y2="42" stroke="rgba(92,225,230,0.35)" stroke-width="1.5"/>
-                <line x1="230" y1="110" x2="78" y2="178" stroke="rgba(92,225,230,0.35)" stroke-width="1.5"/>
-                <line x1="230" y1="110" x2="382" y2="178" stroke="rgba(92,225,230,0.35)" stroke-width="1.5"/>
-                <line x1="230" y1="110" x2="230" y2="28" stroke="rgba(226,183,110,0.45)" stroke-width="1.5"/>
-                <circle cx="230" cy="110" r="24" fill="#06101e" stroke="#5ce1e6" stroke-width="1.5"/>
-                <text x="230" y="114" text-anchor="middle" fill="#f4efe6" font-family="monospace" font-size="10">STACK</text>
-              </svg>
-
-              <button type="button" class="circuit-node pos-top" data-branch="emerging">EMERGING</button>
-              <button type="button" class="circuit-node pos-tl is-active" data-branch="languages">LANGUAGES</button>
-              <button type="button" class="circuit-node pos-tr" data-branch="frontend">FRONTEND</button>
-              <button type="button" class="circuit-node pos-bl" data-branch="backend">BACKEND</button>
-              <button type="button" class="circuit-node pos-br" data-branch="tools">DEV TOOLS</button>
-            </div>
-
-            <div class="specimen-readout">
-              <div class="specimen-head">
-                <strong id="circuit-title">Programming Languages</strong>
-                <span id="circuit-status">[APPLIED CORE]</span>
-              </div>
-              <p id="circuit-summary">
-                Foundational CS&amp;E problem solving in C and Python, paired with interactive JavaScript.
-              </p>
-              <div id="circuit-tags" class="tag-row"></div>
-            </div>
-          </div>
-
-          <div class="lab-tuner">
-            <div class="lab-terminal">
-              <div id="lab-term-output" class="lab-term-out">
-                <div class="lab-out">Workbench active. Try: applied, learning, tools, emerging, philosophy</div>
-              </div>
-              <form id="lab-term-form" class="lab-term-form" autocomplete="off">
-                <label for="lab-term-input" class="lab-prompt">lab:~$</label>
-                <input id="lab-term-input" type="text" placeholder="help" spellcheck="false" />
-              </form>
-            </div>
-
-            <div class="tuner-box">
-              <div style="font-size: 0.78rem; color: var(--teal); margin-bottom: 6px; font-family: var(--mono);">
-                ATMOSPHERE ENERGY TUNER
-              </div>
-              <p style="font-size: 0.78rem; color: var(--ivory-muted); margin-bottom: 10px;">
-                Modulate the live orbital speed &amp; starfield brightness of SUNANDA WORLD.
-              </p>
-              <div class="slider-row">
-                <label for="aura-tuner" class="time-code" style="min-width: 64px;">ENERGY</label>
-                <input id="aura-tuner" type="range" min="0.4" max="2.5" step="0.1" value="1.0" />
-                <span id="aura-tuner-val" class="time-code">1.0x</span>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <!-- 03. PROJECT CITY (Skyline + Unique Visual Environments per Project) -->
-      <section id="loc-city" class="dest-view" aria-label="Project City">
-        <span class="dest-eyebrow" style="color: #38bdf8">03 // SHIPPED WORKS</span>
-        <h2 class="dest-heading">Project City</h2>
-
-        <div class="city-skyline two-towers" role="tablist" aria-label="Shipped GitHub Repositories">
-          <button type="button" class="city-tower t1 is-active" data-repo="assignment-2-nutrient-analyzer">
-            <span class="tower-code">DISTRICT_01 // WEB UTILITY</span>
-            <span class="tower-name">Nutrient Analyzer</span>
-          </button>
-          <button type="button" class="city-tower t2" data-repo="Sunanda-technophiles">
-            <span class="tower-code">DISTRICT_02 // DIGITAL WORLD</span>
-            <span class="tower-name">Sunanda World &amp; Profile</span>
+    <!-- LAYER 3A: BRIDGE WELCOME ENTRANCE (Inside Pilot Seat Before Engaging) -->
+    <section id="threshold-overlay" class="bridge-welcome" aria-label="Cockpit Bridge Entrance">
+      <div class="welcome-projection">
+        <p class="wp-kicker">// CANOPY SEALED &middot; WELCOME ABOARD VESSEL SC-01</p>
+        <h1 class="wp-title">SUNANDA WORLD<span class="accent-red">_</span></h1>
+        <p class="wp-sub">
+          You are seated inside my personal spacecraft cockpit, cruising past six worlds
+          of code, shipped builds, music, and curiosity. Select any planet to warp and dock.
+        </p>
+        <div class="wp-actions">
+          <button id="enter-world-btn" type="button" class="engage-btn">
+            <span>ENTER FLIGHT COCKPIT</span>
+            <span aria-hidden="true">&rarr;</span>
           </button>
         </div>
+        <p id="renderer-badge" class="wp-engine">WEBGL COCKPIT CORE</p>
+      </div>
+    </section>
 
-        <div id="city-env-stage" class="city-env-stage env-nutrient">
-          <div class="city-env-grid">
-            <!-- Left: Real Repository Spec -->
-            <div>
-              <div id="city-env-label" class="city-env-label">ENVIRONMENT // NUTRIENT_LAB</div>
-              <h3 id="city-proj-title" class="city-proj-title">assignment-2-nutrient-analyzer</h3>
-              <p id="city-proj-meta" class="city-proj-meta">PUBLIC GITHUB REPOSITORY</p>
-              <p id="city-proj-desc" class="city-proj-desc"></p>
-              <ul id="city-proj-highlights" class="city-highlights"></ul>
-              <div id="city-proj-tags" class="tag-row"></div>
-              <a
-                id="city-proj-link"
-                class="blueprint-link"
-                href="https://github.com/Sunanda-technophiles/assignment-2-nutrient-analyzer"
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                INSPECT REPOSITORY ON GITHUB &#8599;
-              </a>
+    <!-- LAYER 3B: HOLOGRAPHIC CANOPY VISOR STAGE (Docked Planet Interfaces) -->
+    <main id="location-stage" class="holo-visor-stage" hidden>
+      <!-- 01. CREATOR PLANET -->
+      <article id="dest-house" class="dest-view visor-panel" hidden>
+        <div class="visor-head">
+          <div>
+            <span class="visor-code">SEC-01 // CLASS M ORIGIN WORLD</span>
+            <h2>CREATOR PLANET</h2>
+          </div>
+          <button type="button" class="visor-undock" data-return-hub="true">&larr; UNDOCK &amp; RETURN</button>
+        </div>
+
+        <div class="visor-split">
+          <aside class="visor-rail" aria-label="Creator Planet Modules">
+            <button type="button" class="rail-btn is-active" data-rail="house" data-tab="about">Pilot Identity</button>
+            <button type="button" class="rail-btn" data-rail="house" data-tab="journey">Flight Log</button>
+            <button type="button" class="rail-btn" data-rail="house" data-tab="education">CS&amp;E Training</button>
+            <button type="button" class="rail-btn" data-rail="house" data-tab="beyond">Beyond Code</button>
+          </aside>
+
+          <div class="creator-grid">
+            <div class="portrait-bay">
+              <img src="assets/world/creator-portrait.jpg" alt="Portrait of Pilot Sunanda Dey" />
+              <div class="portrait-meta">
+                <span>CALLSIGN: @Sunanda-technophiles</span>
+                <span>STATUS: ACTIVE BUILDER</span>
+              </div>
             </div>
 
-            <!-- Right: Unique Visual Environment Preview per Project -->
-            <div class="city-visual-pane">
-              <div id="preview-nutrient" class="proj-env-card nutrient-mock">
-                <div class="mock-head">NUTRIENT ANALYZER // EDAMAM API</div>
-                <div class="mock-input-bar">1 · avocado</div>
-                <div class="mock-metrics">
-                  <div><span>ENERGY</span><strong>ENERC_KCAL</strong></div>
-                  <div><span>PROTEIN</span><strong>PROCNT</strong></div>
-                  <div><span>CARBS</span><strong>CHOCDF</strong></div>
-                  <div><span>FIBER</span><strong>FIBTG</strong></div>
+            <div class="creator-copy">
+              <div data-realm-panel="house" data-panel="about">
+                <p class="greet">Hello traveler, I'm</p>
+                <h3>Sunanda Dey<span class="accent-red">_</span></h3>
+                <p class="role-line">Software Developer &middot; Creative Technologist &middot; Startup Builder</p>
+                <p class="prose">
+                  A Computer Science &amp; Engineering builder piloting ideas from blank editors to
+                  working digital products. I build software with C, Python, JavaScript, and web
+                  interfaces while exploring AI/ML, cybersecurity, and practical startup craft.
+                </p>
+                <div class="sig-row">
+                  <span class="script-sig">Sunanda</span>
+                  <span class="chip">Computer Science &amp; Engineering</span>
                 </div>
               </div>
 
-              <div id="preview-sanctuary" class="proj-env-card sanctuary-mock" hidden>
-                <div class="mock-head">SUNANDA WORLD // ARCHITECTURE</div>
-                <div class="mock-layers">
-                  <div class="mlayer">LAYER 03 · 3D WebGL Astrolabe + 2D Fallback</div>
-                  <div class="mlayer">LAYER 02 · SoundCloud &amp; Apple Music Adapters</div>
-                  <div class="mlayer">LAYER 01 · 12h Platane/snk GitHub Actions CI</div>
-                </div>
+              <div data-realm-panel="house" data-panel="journey" hidden>
+                <h3>Flight Log &amp; Evolution</h3>
+                <ul class="log-timeline">
+                  <li><strong>Stage 01 — Core Logic</strong><span>Built foundational problem-solving discipline through C &amp; Python.</span></li>
+                  <li><strong>Stage 02 — Web &amp; APIs</strong><span>Engineered DOM &amp; REST apps including Nutrient Analyzer with the Edamam API.</span></li>
+                  <li><strong>Stage 03 — Craft &amp; Automation</strong><span>Added GitHub Actions snake automation, WebGL environments, and SoundCloud + Apple Music streams.</span></li>
+                </ul>
+              </div>
+
+              <div data-realm-panel="house" data-panel="education" hidden>
+                <h3>Computer Science &amp; Engineering</h3>
+                <p class="prose">
+                  Focused on core software systems, structured engineering fundamentals, clean UI craft,
+                  security awareness, and continuous self-directed product building.
+                </p>
+              </div>
+
+              <div data-realm-panel="house" data-panel="beyond" hidden>
+                <h3>Captain's Reflection</h3>
+                <p class="prose">
+                  Every station in this vessel exists because technology feels richer when utility
+                  and atmosphere live together.
+                </p>
+                <button id="house-note-btn" type="button" class="holo-btn">Decode Captain's Log</button>
+                <blockquote id="house-note-reveal" class="note-card" hidden>
+                  "Never mistake noise for mastery. Ship real tools, stay honest about what you are learning, and keep the craft crisp."
+                </blockquote>
               </div>
             </div>
           </div>
         </div>
-      </section>
+      </article>
 
-      <!-- 04. THE MUSIC DIMENSION -->
-      <section id="loc-music" class="dest-view" aria-label="The Music Dimension">
-        <span class="dest-eyebrow" style="color: var(--rose)">04 // AUDIO SANCTUARY</span>
-        <h2 class="dest-heading">The Music Dimension</h2>
+      <!-- 02. CODE STATION -->
+      <article id="dest-lab" class="dest-view visor-panel" hidden>
+        <div class="visor-head">
+          <div>
+            <span class="visor-code">SEC-02 // ORBITAL ENGINEERING RIG</span>
+            <h2>CODE STATION</h2>
+          </div>
+          <button type="button" class="visor-undock" data-return-hub="true">&larr; UNDOCK &amp; RETURN</button>
+        </div>
 
-        <div class="music-chamber">
-          <div class="resonance-stage">
-            <img id="res-art" class="res-art" src="./assets/sunanda-pixel-art.png" alt="Active track artwork" />
-            <h3 id="res-title" style="font-family: var(--serif); font-size: 1.7rem;">Criminal</h3>
-            <p id="res-artist" style="color: var(--ivory-muted); font-size: 0.9rem;">Britney Spears</p>
+        <div class="visor-split">
+          <aside class="visor-rail" aria-label="Code Station Modules">
+            <button type="button" class="rail-btn is-active" data-rail="lab" data-tab="stack">Core Stack</button>
+            <button type="button" class="rail-btn" data-rail="lab" data-tab="tools">Tools &amp; Workflow</button>
+            <button type="button" class="rail-btn" data-rail="lab" data-tab="learning">Learning Tracks</button>
+            <button type="button" class="rail-btn" data-rail="lab" data-tab="experiments">Station Shell</button>
+          </aside>
+
+          <div class="visor-body">
+            <div data-realm-panel="lab" data-panel="stack">
+              <div class="subhead">VERIFIED APPLIED STACK</div>
+              <div class="stack-grid">
+                <div class="stack-tile"><span class="st-badge py">Py</span><strong>Python</strong><small>Applied</small></div>
+                <div class="stack-tile"><span class="st-badge c">C</span><strong>C Language</strong><small>Applied</small></div>
+                <div class="stack-tile"><span class="st-badge js">JS</span><strong>JavaScript</strong><small>Applied</small></div>
+                <div class="stack-tile"><span class="st-badge">H5</span><strong>HTML5</strong><small>Applied</small></div>
+                <div class="stack-tile"><span class="st-badge c">C3</span><strong>CSS3</strong><small>Applied</small></div>
+                <div class="stack-tile"><span class="st-badge c">API</span><strong>REST APIs</strong><small>Applied</small></div>
+                <div class="stack-tile"><span class="st-badge">Git</span><strong>Git</strong><small>Daily</small></div>
+                <div class="stack-tile"><span class="st-badge">GH</span><strong>GitHub</strong><small>Daily</small></div>
+                <div class="stack-tile"><span class="st-badge c">VS</span><strong>VS Code</strong><small>Daily</small></div>
+                <div class="stack-tile"><span class="st-badge">LX</span><strong>Linux</strong><small>Daily</small></div>
+              </div>
+            </div>
+
+            <div data-realm-panel="lab" data-panel="tools" hidden>
+              <div class="subhead">SHIPYARD TOOLING</div>
+              <div class="wf-grid">
+                <div class="wf-card"><strong>Version Control &amp; CI</strong><p>Git, GitHub, GitHub Pages, and automated 12-hour Actions workflows.</p></div>
+                <div class="wf-card"><strong>Environment</strong><p>VS Code on Linux paired with Antigravity AI engineering workflows.</p></div>
+                <div class="wf-card"><strong>Spatial &amp; UI Systems</strong><p>Responsive CSS architecture, custom SVGs, DOM APIs, and Three.js WebGL scenes.</p></div>
+              </div>
+            </div>
+
+            <div data-realm-panel="lab" data-panel="learning" hidden>
+              <div class="subhead">ACTIVE RESEARCH &amp; IN-PROGRESS TECH</div>
+              <p class="prose">Kept honestly separate from production experience:</p>
+              <div class="chip-row">
+                <span class="chip learn">Flask (Learning)</span>
+                <span class="chip learn">Tailwind CSS (Learning)</span>
+                <span class="chip learn">Database Management (Learning)</span>
+                <span class="chip learn">Authentication (Learning)</span>
+                <span class="chip explore">AI / Machine Learning</span>
+                <span class="chip explore">Generative AI</span>
+                <span class="chip explore">Cybersecurity</span>
+                <span class="chip explore">Cloud Computing</span>
+              </div>
+            </div>
+
+            <div data-realm-panel="lab" data-panel="experiments" hidden>
+              <div class="subhead">STATION DIAGNOSTIC TERMINAL</div>
+              <div class="terminal-box">
+                <div id="lab-term-output" class="lab-term-output">
+                  <div class="lab-out">Commands: applied | learning | tools | emerging | philosophy | clear</div>
+                </div>
+                <form id="lab-term-form" class="lab-term-form">
+                  <label for="lab-term-input" class="lab-prompt">station:~$</label>
+                  <input id="lab-term-input" type="text" placeholder="type 'applied' or 'philosophy'..." autocomplete="off" />
+                </form>
+              </div>
+              <div class="tuner-row">
+                <label for="aura-tuner">Sublight Cruise Speed Multiplier</label>
+                <input id="aura-tuner" type="range" min="0.4" max="2.2" step="0.2" value="1.0" />
+                <span id="aura-tuner-val" class="tuner-val">1.0x</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- 03. PROJECT PLANETS -->
+      <article id="dest-city" class="dest-view visor-panel" hidden>
+        <div class="visor-head">
+          <div>
+            <span class="visor-code">SEC-03 // BINARY SYSTEM TELEMETRY</span>
+            <h2>PROJECT PLANETS</h2>
+          </div>
+          <button type="button" class="visor-undock" data-return-hub="true">&larr; UNDOCK &amp; RETURN</button>
+        </div>
+
+        <div class="city-cards-grid">
+          <article class="city-card is-active" data-repo="assignment-2-nutrient-analyzer">
+            <div class="cc-top">
+              <h3>Nutrient Analyzer</h3>
+              <span class="repo-live-tag" data-repo-meta="assignment-2-nutrient-analyzer">PUBLIC REPO</span>
+            </div>
+            <p>Web app querying the Edamam Nutrition Analysis API to calculate calories, protein, carbs, fat, and fiber.</p>
+            <div class="chip-row">
+              <span class="chip">HTML5</span>
+              <span class="chip">CSS3</span>
+              <span class="chip">JavaScript</span>
+              <span class="chip">Edamam API</span>
+            </div>
+          </article>
+
+          <article class="city-card" data-repo="Sunanda-technophiles">
+            <div class="cc-top">
+              <h3>Sunanda-technophiles</h3>
+              <span class="repo-live-tag" data-repo-meta="Sunanda-technophiles">PUBLIC REPO</span>
+            </div>
+            <p>Personal GitHub engineering &amp; interactive spacecraft portfolio with automated snake SVG workflows and authorized music streaming.</p>
+            <div class="chip-row">
+              <span class="chip">Three.js</span>
+              <span class="chip">JavaScript</span>
+              <span class="chip">SVG</span>
+              <span class="chip">GitHub Actions</span>
+            </div>
+          </article>
+        </div>
+
+        <div class="city-inspector">
+          <div class="insp-top">
+            <strong id="insp-title">Nutrient Analyzer (assignment-2-nutrient-analyzer)</strong>
+            <span id="insp-meta" class="repo-live-tag">PUBLIC GITHUB REPOSITORY</span>
+          </div>
+          <p id="insp-desc" class="insp-desc"></p>
+          <ul id="insp-highlights" class="insp-highlights"></ul>
+          <a id="insp-link" href="https://github.com/Sunanda-technophiles/assignment-2-nutrient-analyzer" target="_blank" rel="noopener noreferrer" class="holo-btn">
+            Open Repository on GitHub &rarr;
+          </a>
+        </div>
+      </article>
+
+      <!-- 04. MUSIC SATELLITE -->
+      <article id="dest-music" class="dest-view visor-panel" hidden>
+        <div class="visor-head">
+          <div>
+            <span class="visor-code">SEC-04 // ORBITAL ACOUSTIC RELAY</span>
+            <h2>MUSIC SATELLITE</h2>
+          </div>
+          <button type="button" class="visor-undock" data-return-hub="true">&larr; UNDOCK &amp; RETURN</button>
+        </div>
+
+        <div class="music-layout">
+          <div class="turntable-stage">
+            <div id="vinyl-disc" class="vinyl-disc">
+              <div class="vinyl-grooves"></div>
+              <div class="vinyl-center">
+                <img id="res-art" src="https://is1-ssl.mzstatic.com/image/thumb/Music115/v4/4e/0c/d0/4e0cd0bc-83a1-f399-125e-5054a975a31b/886443188648.jpg/300x300bb.jpg" alt="" />
+                <span class="vinyl-spindle"></span>
+              </div>
+            </div>
+
+            <h3 id="res-title" class="res-track-title">Criminal</h3>
+            <p id="res-artist" class="res-track-artist">Britney Spears</p>
+            <p id="res-status" class="res-track-status">READY — Autoplay is off</p>
+
             <div id="res-visualizer" class="res-visualizer" aria-hidden="true"></div>
-            <p id="res-status" style="font-family: var(--mono); font-size: 0.68rem; color: var(--rose);">READY</p>
+
+            <div class="res-scrubber">
+              <span id="res-time-cur">0:00</span>
+              <input id="res-seek-slider" type="range" min="0" max="1000" value="0" aria-label="Seek music progress" />
+              <span id="res-time-tot">0:00</span>
+            </div>
+
             <div class="res-controls">
-              <button type="button" id="res-prev" class="res-btn">|&lt;&lt; PREV</button>
-              <button type="button" id="res-play" class="res-btn">PLAY</button>
-              <button type="button" id="res-next" class="res-btn">NEXT &gt;&gt;|</button>
-              <button type="button" id="res-open-dock" class="res-btn">OPEN WIDGET</button>
+              <button id="res-shuffle" type="button" class="icon-ctrl" title="Random Track" aria-label="Pick random track">&#8646;</button>
+              <button id="res-prev" type="button" class="icon-ctrl" title="Previous Track" aria-label="Previous track">&#9664;&#9664;</button>
+              <button id="res-play" type="button" class="play-core-btn" aria-label="Play or pause">&#9654;</button>
+              <button id="res-next" type="button" class="icon-ctrl" title="Next Track" aria-label="Next track">&#9654;&#9654;</button>
+              <button id="res-open-dock" type="button" class="icon-ctrl" title="Open Provider Stream" aria-label="Open provider widget">&#9881;</button>
             </div>
           </div>
 
-          <div id="music-resonance-list" class="res-list"></div>
-        </div>
-      </section>
-
-      <!-- 05. THE DREAM GARDEN (Visual Constellation Storytelling) -->
-      <section id="loc-garden" class="dest-view" aria-label="The Dream Garden">
-        <span class="dest-eyebrow" style="color: var(--emerald)">05 // CREATIVE MIND</span>
-        <h2 class="dest-heading">The Dream Garden</h2>
-
-        <div class="garden-stage">
-          <div class="garden-canvas-box">
-            <svg class="garden-stems" viewBox="0 0 460 250" aria-hidden="true">
-              <path d="M230,240 Q230,170 110,125" fill="none" stroke="rgba(52,211,153,0.35)" stroke-width="1.5"/>
-              <path d="M230,240 Q230,150 230,52" fill="none" stroke="rgba(226,183,110,0.4)" stroke-width="1.5"/>
-              <path d="M230,240 Q230,170 350,125" fill="none" stroke="rgba(92,225,230,0.35)" stroke-width="1.5"/>
-              <path d="M230,240 Q180,200 130,200" fill="none" stroke="rgba(157,123,255,0.35)" stroke-width="1.5"/>
-              <path d="M230,240 Q280,200 330,200" fill="none" stroke="rgba(225,75,101,0.35)" stroke-width="1.5"/>
-            </svg>
-
-            <button
-              type="button"
-              class="garden-node g-top is-active"
-              data-chapter="CHAPTER I // ATMOSPHERE"
-              data-title="Creative Web Craft"
-              data-reflection="I enjoy designing digital spaces where typography, subtle motion, and lighting turn simple web pages into places with mood and personality."
-            >
-              Creative Web
-            </button>
-
-            <button
-              type="button"
-              class="garden-node g-left"
-              data-chapter="CHAPTER II // INTELLIGENCE"
-              data-title="AI &amp; Machine Learning"
-              data-reflection="Curious about how machine learning and generative AI can become practical tools inside real software built for everyday problems."
-            >
-              AI &amp; ML
-            </button>
-
-            <button
-              type="button"
-              class="garden-node g-right"
-              data-chapter="CHAPTER III // RESILIENCE"
-              data-title="Cybersecurity"
-              data-reflection="Understanding how systems fail and how defensive engineering protects users from the ground up."
-            >
-              Cybersecurity
-            </button>
-
-            <button
-              type="button"
-              class="garden-node g-bl"
-              data-chapter="CHAPTER IV // PRODUCTS"
-              data-title="Startup Building"
-              data-reflection="Drawn to the builder mindset: taking an idea from sketch to shipped software that people can actually use."
-            >
-              Startup Mind
-            </button>
-
-            <button
-              type="button"
-              class="garden-node g-br spark"
-              data-note="true"
-              data-chapter="CHAPTER V // QUIET SPARK"
-              data-title="Music &amp; Curiosity"
-              data-reflection="Soundtracks like Darkside, Skyfall, and Fairytale set the atmosphere while writing code late at night — reminding me technology is human at heart."
-            >
-              Quiet Spark &#10022;
-            </button>
-          </div>
-
-          <div class="garden-scroll">
-            <span id="bloom-chapter" class="dest-eyebrow" style="color: var(--emerald)">CHAPTER I // ATMOSPHERE</span>
-            <h3 id="bloom-title">Creative Web Craft</h3>
-            <p id="bloom-body" style="color: var(--ivory-muted);">
-              I enjoy designing digital spaces where typography, subtle motion, and lighting turn simple
-              web pages into places with mood and personality.
-            </p>
+          <div class="music-queue-col">
+            <div class="subhead">SATELLITE TRANSMISSIONS (07 TRACKS)</div>
+            <div id="music-resonance-list" class="music-queue-list"></div>
           </div>
         </div>
-      </section>
+      </article>
 
-      <!-- 06. THE CONNECTION GATE -->
-      <section id="loc-gate" class="dest-view" aria-label="The Connection Gate">
-        <span class="dest-eyebrow" style="color: var(--violet)">06 // OPEN SIGNALS</span>
-        <h2 class="dest-heading">The Connection Gate</h2>
-
-        <div class="gate-arch">
-          <h3 style="font-family: var(--serif); font-size: 1.8rem; color: var(--ivory);">
-            Connect with Sunanda Dey
-          </h3>
-          <p style="color: var(--ivory-muted); margin-top: 8px;">
-            Open to software collaborations, product building conversations, and learning alongside fellow engineers.
-          </p>
-
-          <div class="gate-conduits">
-            <a
-              class="gate-btn"
-              href="https://github.com/Sunanda-technophiles"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              GitHub (@Sunanda-technophiles) &#8599;
-            </a>
-            <a class="gate-btn" href="mailto:vsunandadey07@gmail.com">
-              Send Email &#8599;
-            </a>
-            <button type="button" id="copy-email-btn" class="gate-btn">
-              Copy Email Address
-            </button>
+      <!-- 05. DREAM PLANET -->
+      <article id="dest-garden" class="dest-view visor-panel" hidden>
+        <div class="visor-head">
+          <div>
+            <span class="visor-code">SEC-05 // NEBULA BIOSPHERE ARCHIVE</span>
+            <h2>DREAM PLANET</h2>
           </div>
+          <button type="button" class="visor-undock" data-return-hub="true">&larr; UNDOCK &amp; RETURN</button>
+        </div>
 
-          <div class="gate-stats">
-            <span>SPACES EXPLORED: <strong id="gate-visited-stat" style="color: var(--teal);">0 / 6</strong></span>
-            <span>NOTES OPENED: <strong id="gate-secrets-stat" style="color: var(--gold);">0 / 3</strong></span>
+        <div class="visor-split">
+          <aside class="visor-rail" aria-label="Dream Planet Archive">
+            <button type="button" class="rail-btn is-active" data-rail="garden" data-tab="interests">Interests</button>
+            <button type="button" class="rail-btn" data-rail="garden" data-tab="creative">Creative Side</button>
+            <button type="button" class="rail-btn" data-rail="garden" data-tab="inspiration">Inspiration</button>
+            <button type="button" class="rail-btn" data-rail="garden" data-tab="funfacts">Crew Notes</button>
+          </aside>
+
+          <div class="garden-split">
+            <div class="garden-art-strip">
+              <img src="assets/world/dream-garden.jpg" alt="Atmospheric sanctuary window" />
+            </div>
+            <div class="visor-body">
+              <div data-realm-panel="garden" data-panel="interests">
+                <div class="subhead">CREATIVE ORBIT &amp; INTERESTS</div>
+                <ul class="checklist-board">
+                  <li><span class="chk">&#10003;</span> Software Engineering &amp; Product Systems</li>
+                  <li><span class="chk">&#10003;</span> Late-Night Playlists &amp; Rhythm</li>
+                  <li><span class="chk">&#10003;</span> Creative Web Technologies &amp; Storytelling</li>
+                  <li><span class="chk">&#10003;</span> Artificial Intelligence &amp; Machine Learning</li>
+                  <li><span class="chk">&#10003;</span> Cybersecurity Fundamentals</li>
+                  <li><span class="chk">&#10003;</span> Technology Entrepreneurship</li>
+                </ul>
+              </div>
+              <div data-realm-panel="garden" data-panel="creative" hidden>
+                <div class="subhead">CREATIVE PERSONALITY</div>
+                <p class="prose">
+                  Code is my medium for worldbuilding—whether illustrating SVG banners, shaping responsive layouts, or orchestrating spatial 3D interfaces that turn technical skills into memorable exploration.
+                </p>
+              </div>
+              <div data-realm-panel="garden" data-panel="inspiration" hidden>
+                <div class="subhead">DEEP-SPACE INSPIRATION</div>
+                <p class="prose">
+                  Inspired by astronomy horizons, moody cyber architecture, minimalist hardware instruments, and founders who ship thoughtful software from scratch.
+                </p>
+              </div>
+              <div data-realm-panel="garden" data-panel="funfacts" hidden>
+                <div class="subhead">CREW TRIVIA</div>
+                <ul class="checklist-board">
+                  <li><span class="chk">&#10003;</span> Best focus sessions happen with Skyfall or Criminal queued up.</li>
+                  <li><span class="chk">&#10003;</span> Configured GitHub Actions to keep my contribution snake slithering every 12h.</li>
+                  <li><span class="chk">&#10003;</span> Prefers building one authentic experience over ten generic templates.</li>
+                </ul>
+              </div>
+            </div>
           </div>
         </div>
-      </section>
+      </article>
+
+      <!-- 06. COMMUNICATION STATION -->
+      <article id="dest-gate" class="dest-view visor-panel" hidden>
+        <div class="visor-head">
+          <div>
+            <span class="visor-code">SEC-06 // SUBSPACE BEACON TX-06</span>
+            <h2>COMMUNICATION STATION</h2>
+          </div>
+          <button type="button" class="visor-undock" data-return-hub="true">&larr; UNDOCK &amp; RETURN</button>
+        </div>
+
+        <div class="visor-split">
+          <aside class="visor-rail" aria-label="Comms Channels">
+            <button type="button" class="rail-btn is-active" data-rail="gate" data-tab="connect">Direct Channels</button>
+            <button type="button" class="rail-btn" data-rail="gate" data-tab="stats">Vessel Telemetry</button>
+          </aside>
+
+          <div class="visor-body">
+            <div data-realm-panel="gate" data-panel="connect">
+              <div class="subhead">AUTHENTICATED SUBSPACE UPLINKS</div>
+              <div class="connect-list">
+                <a class="connect-item" href="https://github.com/Sunanda-technophiles" target="_blank" rel="noopener noreferrer">
+                  <span class="ci-ico">GH</span>
+                  <span><strong>GitHub</strong><small>github.com/Sunanda-technophiles</small></span>
+                  <span class="ci-arrow">&rarr;</span>
+                </a>
+                <a class="connect-item" href="mailto:vsunandadey07@gmail.com">
+                  <span class="ci-ico">@</span>
+                  <span><strong>Direct Email</strong><small>vsunandadey07@gmail.com</small></span>
+                  <span class="ci-arrow">&rarr;</span>
+                </a>
+                <a class="connect-item" href="https://github.com/Sunanda-technophiles?tab=repositories" target="_blank" rel="noopener noreferrer">
+                  <span class="ci-ico">&lt;/&gt;</span>
+                  <span><strong>Public Repositories</strong><small>Inspect source code &amp; builds</small></span>
+                  <span class="ci-arrow">&rarr;</span>
+                </a>
+              </div>
+              <button id="copy-email-btn" type="button" class="holo-btn">Copy Email Address</button>
+            </div>
+
+            <div data-realm-panel="gate" data-panel="stats" hidden>
+              <div class="subhead">VESSEL MISSION SUMMARY</div>
+              <div class="stats-grid">
+                <div class="stat-box"><span>DESTINATIONS DOCKED</span><strong id="gate-visited-stat">0 / 6</strong></div>
+                <div class="stat-box"><span>LOGS UNLOCKED</span><strong id="gate-secrets-stat">0 / 3</strong></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </article>
     </main>
 
-    <!-- =================================================================== -->
-    <!-- PERSISTENT AUDIO SANCTUARY PILL                                     -->
-    <!-- =================================================================== -->
-    <aside class="audio-dock-wrap" aria-label="Ambient Audio Sanctuary">
-      <div id="audio-drawer" class="audio-drawer" aria-hidden="true">
-        <div class="drawer-head">
-          <span>SOUND_SANCTUARY // 07</span>
-          <div class="provider-switch" role="group" aria-label="Provider Mode">
-            <button type="button" class="mode-btn is-active" data-mode="auto">AUTO</button>
-            <button type="button" class="mode-btn" data-mode="soundcloud">SC</button>
-            <button type="button" class="mode-btn" data-mode="appleMusic">AM</button>
-          </div>
-        </div>
+    <!-- LOWER PHYSICAL FLIGHT CONTROL DECK (Nav Switches + Audio Comms Deck) -->
+    <footer id="cockpit-console" class="lower-console-deck" aria-label="Spacecraft Instrument Console">
+      <!-- LEFT/CENTER NAV BAY: Physical Hardware Destination Switches -->
+      <nav id="nav-switch-bay" class="nav-switch-bay" aria-label="Flight Computer Destination Switches"></nav>
 
-        <div class="status-box" role="status" aria-live="polite">
-          <div class="status-row">
-            <span id="status-badge" class="status-badge status-idle">IDLE</span>
-            <strong id="status-label">READY</strong>
+      <!-- RIGHT AUDIO COMMS BAY (Integrated Physically Into Lower Right Cockpit Panel) -->
+      <aside id="audio-widget" class="audio-pill" aria-label="Cockpit Comms Music Bay">
+        <div id="audio-drawer" class="audio-drawer" aria-hidden="true">
+          <div class="drawer-head">
+            <span>SAT-04 // AUDIO COMMS BAY</span>
+            <div class="mode-switch">
+              <button type="button" class="mode-btn is-active" data-mode="auto">AUTO</button>
+              <button type="button" class="mode-btn" data-mode="soundcloud">SC</button>
+              <button type="button" class="mode-btn" data-mode="appleMusic">AM</button>
+              <button id="drawer-close-btn" type="button" class="drawer-close-btn" aria-label="Close comms drawer">&times;</button>
+            </div>
           </div>
-          <p id="status-detail" class="status-detail">Press Play or choose a track. Autoplay is off.</p>
-          <div id="status-actions"></div>
-        </div>
-
-        <div class="embed-stage">
+          <div class="drawer-status">
+            <span id="status-badge" class="status-badge status-idle">READY</span>
+            <span id="status-label">READY</span>
+            <p id="status-detail" class="status-detail"></p>
+            <div id="status-actions"></div>
+          </div>
           <div id="provider-mount" class="provider-mount"></div>
+          <div class="drawer-controls">
+            <div class="scrub-row">
+              <span id="time-current">0:00</span>
+              <input id="seek-slider" type="range" min="0" max="1000" value="0" aria-label="Seek track" />
+              <span id="time-total">0:00</span>
+            </div>
+            <div class="vol-row">
+              <label for="volume-slider">GAIN</label>
+              <input id="volume-slider" type="range" min="0" max="100" value="80" aria-label="Volume" />
+              <span id="volume-readout">80%</span>
+            </div>
+            <p id="controls-note" class="controls-note"></p>
+          </div>
+          <ul id="playlist-list" class="playlist-list"></ul>
         </div>
 
-        <div class="drawer-sliders">
-          <div class="slider-row">
-            <span id="time-current" class="time-code">00:00</span>
-            <input type="range" id="seek-slider" min="0" max="1000" value="0" aria-label="Track progress" />
-            <span id="time-total" class="time-code">00:00</span>
-          </div>
-          <div class="slider-row">
-            <span class="time-code">VOL</span>
-            <input type="range" id="volume-slider" min="0" max="100" value="80" aria-label="Volume" />
-            <span id="volume-readout" class="time-code">80%</span>
-          </div>
-          <div id="controls-note" class="controls-note"></div>
-        </div>
-
-        <ol id="playlist-list" class="playlist-list"></ol>
-      </div>
-
-      <div class="audio-pill">
-        <button
-          type="button"
-          id="audio-toggle-btn"
-          class="audio-toggle-btn"
-          title="Expand / Collapse Audio Sanctuary"
-          aria-expanded="false"
-        >
-          +
-        </button>
-
-        <img id="audio-artwork" class="audio-art" src="./assets/sunanda-pixel-art.png" alt="Track artwork" />
-
-        <div id="audio-meta-btn" class="audio-meta" title="Toggle playlist">
-          <div id="audio-title" class="audio-title">Criminal</div>
-          <div class="audio-sub">
-            <span id="mini-eq" class="mini-eq" aria-hidden="true"></span>
-            <span id="audio-artist" class="audio-artist">Britney Spears</span>
+        <div class="audio-pill-bar">
+          <button id="audio-meta-btn" type="button" class="pill-meta" aria-label="Open comms audio deck">
+            <img
+              id="audio-artwork"
+              src="https://is1-ssl.mzstatic.com/image/thumb/Music115/v4/4e/0c/d0/4e0cd0bc-83a1-f399-125e-5054a975a31b/886443188648.jpg/300x300bb.jpg"
+              alt="Track artwork"
+            />
+            <span class="pill-text">
+              <strong id="audio-title">Criminal</strong>
+              <small id="audio-artist">Britney Spears</small>
+            </span>
+          </button>
+          <div id="mini-eq" class="mini-eq" aria-hidden="true"></div>
+          <div class="pill-actions">
+            <button id="audio-prev" type="button" class="pbtn" aria-label="Previous">&#9664;</button>
+            <button id="audio-play" type="button" class="pbtn pbtn-play" aria-label="Play or pause">&#9654;</button>
+            <button id="audio-next" type="button" class="pbtn" aria-label="Next">&#9654;</button>
+            <button id="audio-toggle-btn" type="button" class="pbtn" aria-expanded="false" aria-label="Expand comms deck">+</button>
           </div>
         </div>
-
-        <div class="audio-controls">
-          <button type="button" id="audio-prev" class="audio-nav-btn" aria-label="Previous Track">|&#9664;</button>
-          <button type="button" id="audio-play" class="audio-play-btn" aria-label="Play or Pause">&#9654;</button>
-          <button type="button" id="audio-next" class="audio-nav-btn" aria-label="Next Track">&#9654;|</button>
-        </div>
-      </div>
-    </aside>
-  </body>
+      </aside>
+    </footer>
+  </div>
+</body>
 </html>

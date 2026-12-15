@@ -1,261 +1,236 @@
 /**
- * Graceful 2D Canvas Interactive Overworld Fallback for SUNANDA WORLD.
- * Supports all 6 interactive landmarks, hover identity tooltips, and focus transitions.
+ * 2D Canvas Deep-Space Fallback for SUNANDA WORLD Cockpit when WebGL is unavailable.
+ * Draws radial streaming warp stars, cosmic nebulae, all 6 distinct planets/stations,
+ * and smooth acceleration + docking zoom transitions.
  */
 (function (global) {
   "use strict";
 
-  function createFallbackScene(canvas, opts) {
+  function create2DFallback(canvas, opts) {
     const ctx = canvas.getContext("2d");
     if (!ctx) return null;
 
     const reducedMotion = Boolean(opts && opts.reducedMotion);
-    const destinations = opts.destinations || [];
-    const onHover = opts.onHover || (() => {});
-    const onSelect = opts.onSelect || (() => {});
+    const destinations = (opts && opts.destinations) || [];
+    const onSelect = (opts && opts.onSelect) || (() => {});
+    const onHover = (opts && opts.onHover) || (() => {});
+    const onTelemetry = (opts && opts.onTelemetry) || (() => {});
 
-    let width = (canvas.width = global.innerWidth);
-    let height = (canvas.height = global.innerHeight);
-    let viewState = "threshold";
-    let focusedId = null;
-    let hoveredId = null;
-    let pointerX = 0;
-    let pointerY = 0;
-    let auraBoost = 1;
-    let time = 0;
-    let rafId = null;
+    let w = (canvas.width = global.innerWidth);
+    let h = (canvas.height = global.innerHeight);
+    let flightState = "cruise";
+    let activeDestId = null;
+    let hoveredDestId = null;
+    let warpFactor = 0;
+    let targetWarp = 0;
+    let zoomScale = 1;
+    let focusNorm = { x: 0.5, y: 0.45 };
+    let mouse = { x: 0.5, y: 0.5 };
+    let speedMult = 1;
+    let rafId = 0;
+    let tA = 0;
+    let tB = 0;
 
-    const motes = Array.from({ length: 140 }, (_, i) => ({
-      x: Math.random() * width,
-      y: Math.random() * height,
-      r: 0.8 + Math.random() * 1.9,
-      vx: -0.15 + Math.random() * 0.3,
-      vy: -0.25 + Math.random() * 0.15,
-      alpha: 0.25 + Math.random() * 0.55,
-      color: i % 5 === 0 ? "92,225,230" : i % 4 === 0 ? "226,183,110" : "244,239,230",
+    const stars = Array.from({ length: 240 }, (_, i) => ({
+      angle: Math.random() * Math.PI * 2,
+      dist: 0.05 + Math.random() * 0.95,
+      speed: 0.12 + Math.random() * 0.35,
+      crimson: i % 8 === 0,
+      cyan: i % 6 === 0,
     }));
 
-    function getLandmarkScreenPos(dest, idx) {
-      const bob = reducedMotion ? 0 : Math.sin(time * 1.3 + idx) * 6;
-      return {
-        x: dest.pos2d[0] * width + pointerX * 0.35,
-        y: dest.pos2d[1] * height + bob + pointerY * 0.35,
-      };
-    }
-
-    function hitTest(mx, my) {
-      if (viewState !== "overworld") return null;
-      for (let i = 0; i < destinations.length; i += 1) {
-        const d = destinations[i];
-        const p = getLandmarkScreenPos(d, i);
-        const dist = Math.hypot(mx - p.x, my - p.y);
-        if (dist <= 44) return { dest: d, pos: p };
-      }
-      return null;
+    function projectDest(dest) {
+      const cx = w * 0.5 + (mouse.x - 0.5) * -28;
+      const cy = h * 0.46 + (mouse.y - 0.5) * -18;
+      const x = cx + (dest.pos[0] / 9.2) * (w * 0.44);
+      const y = cy - (dest.pos[1] / 5.2) * (h * 0.32);
+      return { x, y, r: (dest.radius || 1.2) * Math.min(w, h) * 0.028 };
     }
 
     function onResize() {
-      width = canvas.width = global.innerWidth;
-      height = canvas.height = global.innerHeight;
-      if (reducedMotion) draw();
+      w = canvas.width = global.innerWidth;
+      h = canvas.height = global.innerHeight;
     }
 
-    function onPointerMove(e) {
-      pointerX = ((e.clientX / width) * 2 - 1) * 16;
-      pointerY = ((e.clientY / height) * 2 - 1) * 10;
-      const hit = hitTest(e.clientX, e.clientY);
-      hoveredId = hit ? hit.dest.id : null;
-      onHover(hit ? hit.dest : null, hit ? hit.pos : null);
-      if (reducedMotion) draw();
-    }
-
-    function onCanvasClick(e) {
-      if (viewState !== "overworld") return;
-      if (e.target && e.target.closest && e.target.closest("button, a, input, nav, aside, .location-stage")) {
-        return;
+    function onMouseMove(e) {
+      mouse.x = e.clientX / Math.max(1, w);
+      mouse.y = e.clientY / Math.max(1, h);
+      if (flightState !== "cruise") return;
+      const hit = destinations.find((d) => {
+        const p = projectDest(d);
+        return Math.hypot(e.clientX - p.x, e.clientY - p.y) <= p.r * 2.1;
+      });
+      hoveredDestId = hit ? hit.id : null;
+      if (hit) {
+        const p = projectDest(hit);
+        onHover(hit, { x: p.x, y: p.y - p.r });
+      } else {
+        onHover(null, null);
       }
-      const hit = hitTest(e.clientX, e.clientY);
-      if (hit) onSelect(hit.dest);
+    }
+
+    function onClick(e) {
+      if (flightState !== "cruise") return;
+      const hit = destinations.find((d) => {
+        const p = projectDest(d);
+        return Math.hypot(e.clientX - p.x, e.clientY - p.y) <= p.r * 2.1;
+      });
+      if (hit) onSelect(hit);
     }
 
     global.addEventListener("resize", onResize);
-    global.addEventListener("pointermove", onPointerMove, { passive: true });
-    global.addEventListener("click", onCanvasClick);
+    canvas.addEventListener("mousemove", onMouseMove);
+    canvas.addEventListener("click", onClick);
 
-    function drawLandmarkGlyph(dest, x, y, isHovered) {
-      const r = isHovered ? 24 : 18;
-      ctx.save();
-      ctx.translate(x, y);
-      ctx.strokeStyle = dest.accent;
-      ctx.fillStyle = "rgba(9, 14, 28, 0.88)";
-      ctx.lineWidth = isHovered ? 2 : 1.3;
+    let last = performance.now();
+    let lastTel = 0;
 
-      ctx.beginPath();
-      if (dest.geometry === "house") {
-        ctx.moveTo(0, -r);
-        ctx.lineTo(r * 0.9, -r * 0.15);
-        ctx.lineTo(r * 0.7, -r * 0.15);
-        ctx.lineTo(r * 0.7, r * 0.85);
-        ctx.lineTo(-r * 0.7, r * 0.85);
-        ctx.lineTo(-r * 0.7, -r * 0.15);
-        ctx.lineTo(-r * 0.9, -r * 0.15);
-      } else if (dest.geometry === "lab") {
-        ctx.moveTo(0, -r);
-        ctx.lineTo(r, 0);
-        ctx.lineTo(0, r);
-        ctx.lineTo(-r, 0);
-      } else if (dest.geometry === "city") {
-        ctx.rect(-r * 0.75, -r * 0.3, r * 0.4, r * 1.1);
-        ctx.rect(-r * 0.2, -r * 0.95, r * 0.45, r * 1.75);
-        ctx.rect(r * 0.4, -r * 0.1, r * 0.38, r * 0.9);
-      } else if (dest.geometry === "music") {
-        ctx.arc(0, 0, r * 0.75, 0, Math.PI * 2);
-      } else if (dest.geometry === "garden") {
-        for (let k = 0; k < 6; k += 1) {
-          const a = (k / 6) * Math.PI * 2;
-          ctx.lineTo(Math.cos(a) * r, Math.sin(a) * r);
-          const a2 = ((k + 0.5) / 6) * Math.PI * 2;
-          ctx.lineTo(Math.cos(a2) * r * 0.48, Math.sin(a2) * r * 0.48);
-        }
-      } else {
-        ctx.arc(0, 0, r * 0.82, Math.PI, 0);
-        ctx.lineTo(r * 0.82, r * 0.8);
-        ctx.lineTo(r * 0.48, r * 0.8);
-        ctx.lineTo(r * 0.48, 0);
-        ctx.arc(0, 0, r * 0.48, 0, Math.PI, true);
-        ctx.lineTo(-r * 0.48, r * 0.8);
-        ctx.lineTo(-r * 0.82, r * 0.8);
-      }
-      ctx.closePath();
-      ctx.fill();
-      ctx.stroke();
+    function draw(now) {
+      rafId = global.requestAnimationFrame(draw);
+      const dt = Math.min((now - last) / 1000, 0.05);
+      last = now;
+      const m = reducedMotion ? 0.05 : speedMult;
 
-      // Subtle outer halo
-      ctx.beginPath();
-      ctx.arc(0, 0, r + (isHovered ? 12 : 6), 0, Math.PI * 2);
-      ctx.strokeStyle = dest.accent;
-      ctx.globalAlpha = isHovered ? 0.5 : 0.2;
-      ctx.stroke();
-      ctx.restore();
-    }
+      warpFactor += (targetWarp - warpFactor) * Math.min(1, dt * 4.5);
 
-    function draw() {
-      ctx.clearRect(0, 0, width, height);
+      ctx.fillStyle = "#040509";
+      ctx.fillRect(0, 0, w, h);
 
-      const cx = width * 0.5 + pointerX * 0.5;
-      const cy = height * 0.48 + pointerY * 0.5;
+      // Nebula clouds
+      const neb1 = ctx.createRadialGradient(w * 0.25, h * 0.3, 10, w * 0.25, h * 0.3, w * 0.4);
+      neb1.addColorStop(0, "rgba(255, 40, 70, 0.16)");
+      neb1.addColorStop(1, "rgba(4, 5, 9, 0)");
+      ctx.fillStyle = neb1;
+      ctx.fillRect(0, 0, w, h);
 
-      const aura = ctx.createRadialGradient(cx, cy, 12, cx, cy, Math.min(width, height) * 0.52);
-      aura.addColorStop(0, "rgba(92, 225, 230, 0.14)");
-      aura.addColorStop(0.45, "rgba(226, 183, 110, 0.08)");
-      aura.addColorStop(0.75, "rgba(157, 123, 255, 0.05)");
-      aura.addColorStop(1, "rgba(4, 6, 13, 0)");
-      ctx.fillStyle = aura;
-      ctx.fillRect(0, 0, width, height);
+      const neb2 = ctx.createRadialGradient(w * 0.78, h * 0.55, 10, w * 0.78, h * 0.55, w * 0.42);
+      neb2.addColorStop(0, "rgba(44, 232, 245, 0.12)");
+      neb2.addColorStop(1, "rgba(4, 5, 9, 0)");
+      ctx.fillStyle = neb2;
+      ctx.fillRect(0, 0, w, h);
 
-      // Perspective Horizon Grid
-      ctx.save();
-      ctx.strokeStyle = "rgba(92, 225, 230, 0.08)";
-      const horizonY = height * 0.74;
-      for (let i = -8; i <= 8; i += 1) {
+      // Streaming radial stars / warp streaks
+      const vpX = w * focusNorm.x;
+      const vpY = h * focusNorm.y;
+      const diag = Math.hypot(w, h) * 0.65;
+
+      stars.forEach((s) => {
+        s.dist += s.speed * (0.14 + warpFactor * 2.8) * m * dt;
+        if (s.dist > 1.05) s.dist = 0.03;
+        const r = s.dist * diag;
+        const x1 = vpX + Math.cos(s.angle) * r;
+        const y1 = vpY + Math.sin(s.angle) * r;
+        const len = 2 + warpFactor * 38;
+        const x0 = vpX + Math.cos(s.angle) * Math.max(2, r - len);
+        const y0 = vpY + Math.sin(s.angle) * Math.max(2, r - len);
+
+        ctx.strokeStyle = s.crimson ? "rgba(255,40,70,0.75)" : s.cyan ? "rgba(44,232,245,0.75)" : "rgba(235,242,250,0.72)";
+        ctx.lineWidth = warpFactor > 0.1 ? 1.5 : 1.1;
         ctx.beginPath();
-        ctx.moveTo(cx + i * 32, horizonY);
-        ctx.lineTo(cx + i * 160, height);
+        ctx.moveTo(x0, y0);
+        ctx.lineTo(x1, y1);
         ctx.stroke();
-      }
-      ctx.restore();
-
-      // Central Astrolabe
-      const baseR = Math.min(width, height) * (viewState === "location" ? 0.11 : 0.17);
-      ctx.save();
-      ctx.translate(cx, cy);
-      [
-        { rx: baseR * 1.4, ry: baseR * 0.5, rot: 0.4 + time * 0.22, color: "rgba(226,183,110,0.42)" },
-        { rx: baseR * 1.2, ry: baseR * 0.42, rot: -0.55 - time * 0.18, color: "rgba(92,225,230,0.35)" },
-      ].forEach((ring) => {
-        ctx.save();
-        ctx.rotate(ring.rot);
-        ctx.strokeStyle = ring.color;
-        ctx.beginPath();
-        ctx.ellipse(0, 0, ring.rx, ring.ry, 0, 0, Math.PI * 2);
-        ctx.stroke();
-        ctx.restore();
       });
-      ctx.restore();
 
-      // Draw interactive Overworld landmarks
-      if (viewState === "overworld") {
-        destinations.forEach((d, idx) => {
-          const p = getLandmarkScreenPos(d, idx);
-          ctx.save();
-          ctx.strokeStyle = d.accent;
-          ctx.globalAlpha = 0.16;
+      // Draw destinations
+      destinations.forEach((d) => {
+        if (flightState !== "cruise" && d.id !== activeDestId) return;
+        const base = projectDest(d);
+        const isDocked = d.id === activeDestId && (flightState === "docking" || flightState === "docked");
+        const drawX = isDocked ? w * 0.28 : base.x;
+        const drawY = isDocked ? h * 0.48 : base.y;
+        const rad = isDocked ? base.r * 3.1 : base.r * (hoveredDestId === d.id ? 1.2 : 1) * zoomScale;
+
+        const g = ctx.createRadialGradient(drawX - rad * 0.3, drawY - rad * 0.3, rad * 0.1, drawX, drawY, rad * 1.4);
+        g.addColorStop(0, "#ffffff");
+        g.addColorStop(0.28, d.accent);
+        g.addColorStop(0.7, "#0f1522");
+        g.addColorStop(1, "rgba(0,0,0,0)");
+        ctx.fillStyle = g;
+        ctx.beginPath();
+        ctx.arc(drawX, drawY, rad, 0, Math.PI * 2);
+        ctx.fill();
+
+        if (d.kind === "dream" || d.kind === "station" || d.kind === "relay") {
+          ctx.strokeStyle = d.secondary;
+          ctx.lineWidth = 1.6;
           ctx.beginPath();
-          ctx.moveTo(cx, cy);
-          ctx.lineTo(p.x, p.y);
+          ctx.ellipse(drawX, drawY, rad * 1.55, rad * 0.42, -0.3, 0, Math.PI * 2);
           ctx.stroke();
-          ctx.restore();
-          drawLandmarkGlyph(d, p.x, p.y, d.id === hoveredId);
+        }
+      });
+
+      if (now - lastTel > 120) {
+        lastTel = now;
+        onTelemetry({
+          speedC: (0.08 + warpFactor * 4.72).toFixed(2),
+          hdg: Math.round(180 + (mouse.x - 0.5) * 40),
+          pitch: ((mouse.y - 0.5) * -18).toFixed(1),
+          warpFactor,
+          flightState,
         });
       }
-
-      // Motes
-      for (const m of motes) {
-        if (!reducedMotion) {
-          m.x += m.vx * auraBoost;
-          m.y += m.vy * auraBoost;
-          if (m.y < -4) m.y = height + 4;
-          if (m.x < 0) m.x = width;
-          if (m.x > width) m.x = 0;
-        }
-        ctx.fillStyle = `rgba(${m.color}, ${m.alpha})`;
-        ctx.beginPath();
-        ctx.arc(m.x, m.y, m.r, 0, Math.PI * 2);
-        ctx.fill();
-      }
     }
 
-    function loop() {
-      time += 0.011 * auraBoost;
-      draw();
-      rafId = global.requestAnimationFrame(loop);
-    }
-
-    if (reducedMotion) draw();
-    else loop();
+    rafId = global.requestAnimationFrame(draw);
 
     return {
-      modeLabel: "2D ATMOSPHERE",
-      setOverworld() {
-        viewState = "overworld";
-        focusedId = null;
-        if (reducedMotion) draw();
-      },
-      setThreshold() {
-        viewState = "threshold";
-        focusedId = null;
-        hoveredId = null;
+      modeLabel: "2D COCKPIT CORE",
+      travelTo(destId, onPhase, onDocked) {
+        const dest = destinations.find((d) => d.id === destId);
+        if (!dest) return;
+        global.clearTimeout(tA);
+        global.clearTimeout(tB);
+        activeDestId = destId;
         onHover(null, null);
-        if (reducedMotion) draw();
+
+        if (reducedMotion) {
+          flightState = "docked";
+          targetWarp = 0;
+          if (onPhase) onPhase("docked", dest);
+          if (onDocked) onDocked(dest);
+          return;
+        }
+        flightState = "accelerating";
+        targetWarp = 1;
+        if (onPhase) onPhase("accelerating", dest);
+        tA = global.setTimeout(() => {
+          flightState = "docking";
+          targetWarp = 0.12;
+          if (onPhase) onPhase("docking", dest);
+        }, 720);
+        tB = global.setTimeout(() => {
+          flightState = "docked";
+          targetWarp = 0;
+          if (onPhase) onPhase("docked", dest);
+          if (onDocked) onDocked(dest);
+        }, 1260);
       },
-      focusDestination(destId) {
-        viewState = "location";
-        focusedId = destId;
-        hoveredId = null;
-        onHover(null, null);
-        if (reducedMotion) draw();
+      returnToCruise() {
+        global.clearTimeout(tA);
+        global.clearTimeout(tB);
+        flightState = "cruise";
+        activeDestId = null;
+        targetWarp = 0;
+        zoomScale = 1;
+        focusNorm = { x: 0.5, y: 0.45 };
       },
-      setAuraBoost(val) {
-        auraBoost = Math.max(0.4, Math.min(2.5, Number(val) || 1));
+      setTargetHover(destId) {
+        hoveredDestId = destId || null;
+      },
+      setSpeedMultiplier(v) {
+        speedMult = Math.max(0.4, Math.min(2.4, Number(v) || 1));
       },
       destroy() {
-        if (rafId) global.cancelAnimationFrame(rafId);
+        global.cancelAnimationFrame(rafId);
+        global.clearTimeout(tA);
+        global.clearTimeout(tB);
         global.removeEventListener("resize", onResize);
-        global.removeEventListener("pointermove", onPointerMove);
-        global.removeEventListener("click", onCanvasClick);
+        canvas.removeEventListener("mousemove", onMouseMove);
+        canvas.removeEventListener("click", onClick);
       },
     };
   }
 
-  global.SUNANDA_WORLD_2D = { create: createFallbackScene };
+  global.SUNANDA_WORLD_2D = { create: create2DFallback };
 })(window);

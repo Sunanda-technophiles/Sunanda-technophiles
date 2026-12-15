@@ -1,7 +1,7 @@
 /**
- * Main orchestrator for SUNANDA WORLD — Explorable Spatial Portfolio.
- * Manages threshold entrance, Overworld landmark discovery, hover identity reticle,
- * smooth camera transitions, compass navigation, and discovery/secret counters.
+ * Spacecraft Flight Computer & Orchestrator for SUNANDA WORLD — SC-01 Cockpit.
+ * Controls preloader boot sequence, bridge welcome, canopy celestial targeting markers,
+ * lower-deck switch bay, warp-acceleration -> docking transitions, and live telemetry.
  */
 (function (global) {
   "use strict";
@@ -13,65 +13,90 @@
     const destinations = global.SUNANDA_DESTINATIONS || [];
 
     const loader = document.getElementById("world-loader");
+    const loaderFill = document.getElementById("loader-bar-fill");
+    const loaderPct = document.getElementById("loader-pct");
     const canvas = document.getElementById("world-canvas");
+
     const threshold = document.getElementById("threshold-overlay");
-    const thresholdCenter = document.getElementById("threshold-center");
     const enterBtn = document.getElementById("enter-world-btn");
     const rendererBadge = document.getElementById("renderer-badge");
 
-    const worldHud = document.getElementById("world-hud");
-    const overworldPrompt = document.getElementById("overworld-prompt");
-    const locationStage = document.getElementById("location-stage");
-    const returnWorldBtn = document.getElementById("return-overworld-btn");
-    const returnThresholdBtn = document.getElementById("return-threshold-btn");
-    const currentLocLabel = document.getElementById("hud-location-label");
+    const topLogoBtn = document.getElementById("top-logo-btn");
+    const missionPill = document.getElementById("mission-status-pill");
+    const missionStateEl = document.getElementById("hud-mission-state");
+    const telVel = document.getElementById("tel-vel");
+    const telHdg = document.getElementById("tel-hdg");
+    const telPitch = document.getElementById("tel-pitch");
     const discoveryStat = document.getElementById("hud-discovery-stat");
     const gateVisitedStat = document.getElementById("gate-visited-stat");
     const gateSecretsStat = document.getElementById("gate-secrets-stat");
-    const compassMap = document.getElementById("compass-map");
+
+    const returnWorldBtn = document.getElementById("return-overworld-btn");
+    const mobileNavToggle = document.getElementById("mobile-nav-toggle");
+    const navSwitchBay = document.getElementById("nav-switch-bay");
+    const canopyTargets = document.getElementById("canopy-targets");
+    const locationStage = document.getElementById("location-stage");
 
     const reticle = document.getElementById("hover-reticle");
     const reticleCoord = document.getElementById("reticle-coord");
     const reticleTitle = document.getElementById("reticle-title");
     const reticleSub = document.getElementById("reticle-sub");
 
+    const warpBanner = document.getElementById("warp-banner");
+    const warpPhaseTag = document.getElementById("warp-phase-tag");
+    const warpDestTitle = document.getElementById("warp-dest-title");
+    const warpDestSub = document.getElementById("warp-dest-sub");
+
     const discoveredSet = new Set();
     const secretsSet = new Set();
-    let currentDestId = null;
+    let mode = "bridge"; // bridge | cruise | traveling | docked
+    let activeDestId = null;
+
+    function updateMissionHud(label, isWarping) {
+      if (missionStateEl) missionStateEl.textContent = label;
+      if (missionPill) missionPill.classList.toggle("is-warping", Boolean(isWarping));
+    }
 
     function updateProgressHud() {
-      const visitedCount = discoveredSet.size;
-      const noteCount = secretsSet.size;
-      if (discoveryStat) {
-        discoveryStat.textContent = `EXPLORED ${visitedCount}/6 · NOTES ${noteCount}/3`;
-      }
-      if (gateVisitedStat) gateVisitedStat.textContent = `${visitedCount} / 6`;
-      if (gateSecretsStat) gateSecretsStat.textContent = `${noteCount} / 3`;
+      const visited = discoveredSet.size;
+      const notes = secretsSet.size;
+      if (discoveryStat) discoveryStat.textContent = `${visited}/6 DOCKED`;
+      if (gateVisitedStat) gateVisitedStat.textContent = `${visited} / 6`;
+      if (gateSecretsStat) gateSecretsStat.textContent = `${notes} / 3`;
 
-      document.querySelectorAll(".compass-node").forEach((node) => {
-        const id = node.dataset.dest;
-        node.classList.toggle("is-discovered", discoveredSet.has(id));
-        node.classList.toggle("is-active", id === currentDestId);
+      document.querySelectorAll(".cockpit-switch").forEach((sw) => {
+        const id = sw.dataset.dest;
+        sw.classList.toggle("is-discovered", discoveredSet.has(id));
+        sw.classList.toggle("is-active", id === activeDestId);
+      });
+      document.querySelectorAll(".target-marker").forEach((tm) => {
+        tm.classList.toggle("is-discovered", discoveredSet.has(tm.dataset.dest));
       });
     }
 
     function handleHover(dest, screenPos) {
       if (!reticle) return;
-      if (!dest || !screenPos) {
+      if (!dest || !screenPos || mode !== "cruise") {
         reticle.hidden = true;
         if (canvas) canvas.style.cursor = "default";
         return;
       }
       if (canvas) canvas.style.cursor = "pointer";
       reticle.hidden = false;
-      const clampedX = Math.max(130, Math.min(global.innerWidth - 130, screenPos.x));
-      const clampedY = Math.max(90, Math.min(global.innerHeight - 130, screenPos.y - 36));
-      reticle.style.left = `${clampedX}px`;
-      reticle.style.top = `${clampedY}px`;
-      reticle.style.setProperty("--reticle-accent", dest.accent);
+      const x = Math.max(120, Math.min(global.innerWidth - 120, screenPos.x));
+      const y = Math.max(90, Math.min(global.innerHeight - 130, screenPos.y - 26));
+      reticle.style.left = `${x}px`;
+      reticle.style.top = `${y}px`;
       if (reticleCoord) reticleCoord.textContent = dest.coord;
       if (reticleTitle) reticleTitle.textContent = dest.title;
       if (reticleSub) reticleSub.textContent = dest.subtitle;
+    }
+
+    function handleTelemetry(tel) {
+      if (!tel) return;
+      if (telVel) telVel.textContent = `${tel.speedC}c`;
+      if (telHdg) telHdg.textContent = `${tel.hdg}\u00b0`;
+      if (telPitch) telPitch.textContent = `${tel.pitch}\u00b0`;
     }
 
     let sceneController = null;
@@ -79,7 +104,8 @@
       reducedMotion,
       destinations,
       onHover: handleHover,
-      onSelect: (dest) => openDestination(dest.id),
+      onSelect: (dest) => initiateTravel(dest.id),
+      onTelemetry: handleTelemetry,
     };
 
     if (canvas && global.SUNANDA_WORLD_3D) {
@@ -95,98 +121,210 @@
         : sceneController.modeLabel;
     }
 
-    // Build Compass / Mini-Map Nodes
-    if (compassMap) {
-      compassMap.innerHTML = "";
-      destinations.forEach((d) => {
-        const btn = document.createElement("button");
-        btn.type = "button";
-        btn.className = "compass-node";
-        btn.dataset.dest = d.id;
-        btn.style.setProperty("--node-accent", d.accent);
-        btn.innerHTML = `<span class="cnode-num">0${d.index}</span><span class="cnode-name">${d.shortName}</span>`;
-        btn.addEventListener("click", () => openDestination(d.id));
-        compassMap.appendChild(btn);
-      });
-    }
+    // Build Canopy Floating Beacons + Lower Console Hardware Switches
+    const canopyPositions = {
+      house: { left: "18%", top: "30%" },
+      lab: { left: "39%", top: "24%" },
+      city: { left: "63%", top: "27%" },
+      music: { left: "82%", top: "36%" },
+      garden: { left: "26%", top: "68%" },
+      gate: { left: "71%", top: "68%" },
+    };
 
-    function enterOverworld() {
-      currentDestId = null;
-      if (threshold) threshold.classList.add("is-hidden");
-      if (worldHud) worldHud.hidden = false;
-      if (overworldPrompt) overworldPrompt.hidden = false;
-      if (locationStage) {
-        locationStage.classList.remove("is-active");
-        locationStage.hidden = true;
+    if (navSwitchBay) navSwitchBay.innerHTML = "";
+    if (canopyTargets) canopyTargets.innerHTML = "";
+
+    destinations.forEach((d) => {
+      if (navSwitchBay) {
+        const sw = document.createElement("button");
+        sw.type = "button";
+        sw.className = "cockpit-switch";
+        sw.dataset.dest = d.id;
+        sw.style.setProperty("--sw-accent", d.accent);
+        sw.innerHTML = `
+          <span class="sw-led"></span>
+          <span class="sw-meta">
+            <span class="sw-dist">${d.distanceAu}</span>
+            <span class="sw-name">${d.switchLabel}</span>
+          </span>
+        `;
+        sw.addEventListener("mouseenter", () => sceneController && sceneController.setTargetHover(d.id));
+        sw.addEventListener("mouseleave", () => sceneController && sceneController.setTargetHover(null));
+        sw.addEventListener("click", () => initiateTravel(d.id));
+        navSwitchBay.appendChild(sw);
       }
+
+      if (canopyTargets) {
+        const coords = canopyPositions[d.id] || { left: "50%", top: "50%" };
+        const tm = document.createElement("button");
+        tm.type = "button";
+        tm.className = "target-marker";
+        tm.dataset.dest = d.id;
+        tm.style.left = coords.left;
+        tm.style.top = coords.top;
+        tm.style.setProperty("--tm-accent", d.accent);
+        tm.innerHTML = `
+          <span class="tm-pip"></span>
+          <span class="tm-copy">
+            <span class="tm-coord">${d.coord}</span>
+            <span class="tm-title">${d.title}</span>
+          </span>
+        `;
+        tm.addEventListener("mouseenter", () => sceneController && sceneController.setTargetHover(d.id));
+        tm.addEventListener("mouseleave", () => sceneController && sceneController.setTargetHover(null));
+        tm.addEventListener("click", () => initiateTravel(d.id));
+        canopyTargets.appendChild(tm);
+      }
+    });
+
+    function showBridgeWelcome() {
+      mode = "bridge";
+      activeDestId = null;
+      if (sceneController) sceneController.returnToCruise();
+      if (threshold) threshold.classList.remove("is-hidden");
+      if (canopyTargets) canopyTargets.hidden = true;
+      if (locationStage) locationStage.hidden = true;
       if (returnWorldBtn) returnWorldBtn.hidden = true;
-      if (currentLocLabel) currentLocLabel.textContent = "OVERWORLD // CENTRAL SANCTUARY";
-      if (sceneController) sceneController.setOverworld();
+      if (warpBanner) warpBanner.hidden = true;
+      updateMissionHud("BRIDGE STANDBY", false);
       updateProgressHud();
     }
 
-    function returnToThreshold() {
-      currentDestId = null;
-      if (worldHud) worldHud.hidden = true;
-      if (overworldPrompt) overworldPrompt.hidden = true;
-      if (locationStage) {
-        locationStage.classList.remove("is-active");
-        locationStage.hidden = true;
-      }
-      if (threshold) threshold.classList.remove("is-hidden");
-      if (sceneController) sceneController.setThreshold();
+    function returnToCockpit() {
+      mode = "cruise";
+      activeDestId = null;
+      if (navSwitchBay) navSwitchBay.classList.remove("is-open");
+      if (mobileNavToggle) mobileNavToggle.setAttribute("aria-expanded", "false");
+      if (threshold) threshold.classList.add("is-hidden");
+      if (locationStage) locationStage.hidden = true;
+      if (warpBanner) warpBanner.hidden = true;
+      if (returnWorldBtn) returnWorldBtn.hidden = true;
+      if (canopyTargets) canopyTargets.hidden = false;
+      if (sceneController) sceneController.returnToCruise();
+      updateMissionHud("CRUISE FLIGHT", false);
+      updateProgressHud();
     }
 
-    function openDestination(destId) {
+    function initiateTravel(destId) {
       const dest = destinations.find((d) => d.id === destId);
       if (!dest) return;
-      currentDestId = destId;
-      discoveredSet.add(destId);
+      if (navSwitchBay) navSwitchBay.classList.remove("is-open");
+      if (mobileNavToggle) mobileNavToggle.setAttribute("aria-expanded", "false");
 
-      if (overworldPrompt) overworldPrompt.hidden = true;
-      if (reticle) reticle.hidden = true;
+      mode = "traveling";
+      activeDestId = dest.id;
+      if (threshold) threshold.classList.add("is-hidden");
+      if (canopyTargets) canopyTargets.hidden = true;
+      if (locationStage) locationStage.hidden = true;
+      if (returnWorldBtn) returnWorldBtn.hidden = true;
+      updateProgressHud();
+
+      if (!sceneController) {
+        openDockedVisor(dest);
+        return;
+      }
+
+      sceneController.travelTo(
+        dest.id,
+        (phase, targetDest) => {
+          if (warpDestTitle) warpDestTitle.textContent = targetDest.title;
+          if (phase === "accelerating") {
+            if (warpBanner) warpBanner.hidden = false;
+            if (warpPhaseTag) warpPhaseTag.textContent = "WARP DRIVE ENGAGED";
+            if (warpDestSub) warpDestSub.textContent = `Accelerating toward ${targetDest.coord}...`;
+            updateMissionHud(`WARP: ${targetDest.switchLabel}`, true);
+          } else if (phase === "docking") {
+            if (warpBanner) warpBanner.hidden = false;
+            if (warpPhaseTag) warpPhaseTag.textContent = "DOCKING MANEUVER";
+            if (warpDestSub) warpDestSub.textContent = `Matching orbital velocity with ${targetDest.title}...`;
+            updateMissionHud(`DOCKING: ${targetDest.switchLabel}`, true);
+          } else if (phase === "docked") {
+            if (warpBanner) warpBanner.hidden = true;
+          }
+        },
+        (targetDest) => openDockedVisor(targetDest)
+      );
+    }
+
+    function openDockedVisor(dest) {
+      mode = "docked";
+      activeDestId = dest.id;
+      discoveredSet.add(dest.id);
+      if (warpBanner) warpBanner.hidden = true;
+      if (canopyTargets) canopyTargets.hidden = true;
       if (returnWorldBtn) returnWorldBtn.hidden = false;
-      if (currentLocLabel) currentLocLabel.textContent = `${dest.coord} // ${dest.title}`;
-
-      document.querySelectorAll(".dest-view").forEach((view) => {
-        view.classList.toggle("is-active", view.id === `loc-${destId}`);
-      });
 
       if (locationStage) {
         locationStage.hidden = false;
-        global.requestAnimationFrame(() => locationStage.classList.add("is-active"));
+        locationStage.scrollTop = 0;
       }
-      if (sceneController) sceneController.focusDestination(destId);
+      document.querySelectorAll(".dest-view").forEach((view) => {
+        view.hidden = view.id !== `dest-${dest.id}`;
+      });
+      updateMissionHud(`DOCKED // ${dest.title}`, false);
       updateProgressHud();
     }
 
-    if (enterBtn) enterBtn.addEventListener("click", enterOverworld);
-    if (returnWorldBtn) returnWorldBtn.addEventListener("click", enterOverworld);
-    if (returnThresholdBtn) returnThresholdBtn.addEventListener("click", returnToThreshold);
+    if (enterBtn) enterBtn.addEventListener("click", returnToCockpit);
+    if (returnWorldBtn) returnWorldBtn.addEventListener("click", returnToCockpit);
+    if (topLogoBtn) topLogoBtn.addEventListener("click", showBridgeWelcome);
 
-    // Dismiss preloader
-    global.setTimeout(() => {
-      if (loader) loader.classList.add("is-dismissed");
-      if (thresholdCenter) thresholdCenter.classList.add("is-revealed");
-    }, reducedMotion ? 80 : 600);
+    document.querySelectorAll("[data-return-hub]").forEach((btn) => {
+      btn.addEventListener("click", returnToCockpit);
+    });
 
-    // Initialize audio bridge & 6 unique destination interactions
-    if (global.SUNANDA_WORLD_AUDIO) global.SUNANDA_WORLD_AUDIO.init();
+    if (mobileNavToggle && navSwitchBay) {
+      mobileNavToggle.addEventListener("click", () => {
+        const next = !navSwitchBay.classList.contains("is-open");
+        navSwitchBay.classList.toggle("is-open", next);
+        mobileNavToggle.setAttribute("aria-expanded", String(next));
+      });
+    }
+
+    global.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && mode === "docked") {
+        returnToCockpit();
+      }
+    });
+
+    if (global.SUNANDA_WORLD_AUDIO) {
+      global.SUNANDA_WORLD_AUDIO.init();
+    }
+
     if (global.SUNANDA_REALMS) {
       global.SUNANDA_REALMS.init({
-        onNoteOpened: (noteId) => {
-          secretsSet.add(noteId);
+        onNoteOpened(secretId) {
+          secretsSet.add(secretId);
           updateProgressHud();
         },
-        onAuraChange: (val) => {
-          if (sceneController && sceneController.setAuraBoost) {
-            sceneController.setAuraBoost(val);
+        onAuraChange(speed) {
+          if (sceneController && sceneController.setSpeedMultiplier) {
+            sceneController.setSpeedMultiplier(speed);
           }
         },
       });
     }
 
     updateProgressHud();
+
+    if (loader) {
+      if (reducedMotion) {
+        if (loaderFill) loaderFill.style.width = "100%";
+        if (loaderPct) loaderPct.textContent = "100%";
+        loader.classList.add("is-done");
+      } else {
+        let pct = 15;
+        const timer = global.setInterval(() => {
+          pct = Math.min(100, pct + Math.floor(Math.random() * 14 + 10));
+          if (loaderFill) loaderFill.style.width = `${pct}%`;
+          if (loaderPct) loaderPct.textContent = `${pct}%`;
+          if (pct >= 100) {
+            global.clearInterval(timer);
+            global.setTimeout(() => loader.classList.add("is-done"), 180);
+          }
+        }, 42);
+      }
+    }
   }
 
   if (document.readyState === "loading") {
