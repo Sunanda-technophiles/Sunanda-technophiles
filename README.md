@@ -1,8 +1,12 @@
 <!-- ======================================================================= -->
-<!-- 01. ANIMATED INTRODUCTION (PIXEL-ART DEVELOPER SILHOUETTE & TYPOGRAPHY) -->
+<!-- 01. ANIMATED INTRODUCTION & TERMINAL BOOT SEQUENCE                      -->
 <!-- ======================================================================= -->
 <p align="center">
   <img src="./assets/banners/hero-banner.svg" alt="SUNANDA DEY — Red Pixel-Art Developer Profile" width="100%" />
+</p>
+
+<p align="center">
+  <img src="./assets/banners/boot-sequence.svg" alt="SUNANDA_OS v2.0 — Hacker Terminal Boot Sequence" width="100%" />
 </p>
 
 <!-- ======================================================================= -->
@@ -281,6 +285,13 @@ sunanda@technophiles:~$ cat ./profile.conf
 
 <p align="center">
   <img src="./assets/ui/divider.svg" alt="" width="100%" />
+</p>
+
+<!-- ======================================================================= -->
+<!-- ASCII-ART TERMINAL IDENTITY SIGNATURE                                   -->
+<!-- ======================================================================= -->
+<p align="center">
+  <img src="./assets/banners/ascii-identity.svg" alt="SUNANDA DEY — Terminal ASCII-Art Identity" width="100%" />
 </p>
 
 <!-- ======================================================================= -->

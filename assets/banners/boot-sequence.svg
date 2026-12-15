@@ -1,0 +1,148 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 228" width="900" height="228" role="img" aria-label="SUNANDA_OS v2.0 Hacker Terminal Boot Sequence">
+  <defs>
+    <pattern id="boot-grid" width="20" height="20" patternUnits="userSpaceOnUse">
+      <path d="M 20 0 L 0 0 0 20" fill="none" stroke="#120206" stroke-width="1"/>
+    </pattern>
+    <linearGradient id="boot-scan" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#DC143C" stop-opacity="0"/>
+      <stop offset="50%" stop-color="#FF1E38" stop-opacity="0.09"/>
+      <stop offset="100%" stop-color="#DC143C" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="load-grad" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#8B0000"/>
+      <stop offset="65%" stop-color="#DC143C"/>
+      <stop offset="100%" stop-color="#FF1E38"/>
+    </linearGradient>
+    <style>
+      .mono {
+        font-family: "JetBrains Mono", "Fira Code", "SF Mono", Consolas, "Liberation Mono", Menlo, monospace;
+      }
+      @keyframes fadeLine {
+        0% { opacity: 0; }
+        100% { opacity: 1; }
+      }
+      @keyframes loadBar {
+        0% { transform: scaleX(0.04); }
+        30% { transform: scaleX(0.38); }
+        60% { transform: scaleX(0.72); }
+        85% { transform: scaleX(0.92); }
+        100% { transform: scaleX(1); }
+      }
+      @keyframes blinkCursor {
+        0%, 49% { opacity: 1; }
+        50%, 100% { opacity: 0; }
+      }
+      @keyframes pulseLed {
+        0%, 100% { opacity: 1; }
+        50% { opacity: 0.25; }
+      }
+      @keyframes scanSweep {
+        0% { transform: translateY(-28px); }
+        100% { transform: translateY(232px); }
+      }
+      .l1 { opacity: 0; animation: fadeLine 0.15s steps(2, end) 0.1s forwards; }
+      .l2 { opacity: 0; animation: fadeLine 0.15s steps(2, end) 0.45s forwards; }
+      .l3 { opacity: 0; animation: fadeLine 0.15s steps(2, end) 0.8s forwards; }
+      .l4 { opacity: 0; animation: fadeLine 0.15s steps(2, end) 1.15s forwards; }
+      .l5 { opacity: 0; animation: fadeLine 0.2s steps(2, end) 1.55s forwards; }
+      .bar-fill {
+        transform-box: fill-box;
+        transform-origin: left center;
+        transform: scaleX(0.04);
+        animation: loadBar 1.5s steps(20, end) 0.15s forwards;
+      }
+      .cursor { animation: blinkCursor 0.95s steps(1, end) infinite; }
+      .led { animation: pulseLed 1.8s ease-in-out infinite; }
+      .scan { animation: scanSweep 6s linear infinite; }
+    </style>
+  </defs>
+
+  <!-- Pure Black Terminal Surface -->
+  <rect width="900" height="228" fill="#000000"/>
+  <rect width="900" height="228" fill="url(#boot-grid)"/>
+  <rect x="10" y="6" width="880" height="216" fill="#040001" stroke="#2D060D" stroke-width="1.5"/>
+
+  <!-- Pixel Corner Accents -->
+  <g fill="#DC143C" shape-rendering="crispEdges">
+    <rect x="8" y="4" width="16" height="2"/><rect x="8" y="4" width="2" height="16"/>
+    <rect x="876" y="4" width="16" height="2"/><rect x="890" y="4" width="2" height="16"/>
+    <rect x="8" y="220" width="16" height="2"/><rect x="8" y="206" width="2" height="16"/>
+    <rect x="876" y="220" width="16" height="2"/><rect x="890" y="206" width="2" height="16"/>
+  </g>
+
+  <!-- Terminal Chrome Top Bar -->
+  <rect x="11" y="7" width="878" height="26" fill="#080103"/>
+  <line x1="11" y1="33" x2="889" y2="33" stroke="#2D060D" stroke-width="1"/>
+  <g shape-rendering="crispEdges">
+    <rect class="led" x="26" y="17" width="6" height="6" fill="#FF1E38"/>
+    <rect x="37" y="17" width="6" height="6" fill="#8B0000"/>
+    <rect x="48" y="17" width="6" height="6" fill="#3A0A12"/>
+  </g>
+  <text x="68" y="24" class="mono" font-size="11" font-weight="700" fill="#F5F5F5" letter-spacing="1.4">
+    SUNANDA_OS <tspan fill="#DC143C">v2.0</tspan> // SYSTEM_BOOT_SEQUENCE
+  </text>
+  <text x="872" y="24" text-anchor="end" class="mono" font-size="10.5" fill="#71717A" letter-spacing="1.2">
+    [KERNEL: READY]
+  </text>
+
+  <!-- Animated Boot Logs -->
+  <g class="mono" font-size="12">
+    <g class="l1">
+      <text x="28" y="56" fill="#D4D4D8">
+        <tspan fill="#DC143C" font-weight="700">[BOOT]</tspan> Initializing <tspan fill="#F5F5F5">SUNANDA_OS v2.0</tspan> (cs-eng-runtime // dark-terminal) ...
+      </text>
+      <text x="872" y="56" text-anchor="end" fill="#FF1E38" font-weight="700">[ OK ]</text>
+    </g>
+
+    <g class="l2">
+      <text x="28" y="77" fill="#D4D4D8">
+        <tspan fill="#DC143C" font-weight="700">[INIT]</tspan> Loading core stack: C, Python, JavaScript, HTML5, CSS3, REST APIs ...
+      </text>
+      <text x="872" y="77" text-anchor="end" fill="#FF1E38" font-weight="700">[ OK ]</text>
+    </g>
+
+    <g class="l3">
+      <text x="28" y="98" fill="#D4D4D8">
+        <tspan fill="#DC143C" font-weight="700">[SYNC]</tspan> Attaching modules: Flask, Tailwind CSS, AI/ML, Cybersecurity, Cloud ...
+      </text>
+      <text x="872" y="98" text-anchor="end" fill="#DC143C" font-weight="700">[LEARNING]</text>
+    </g>
+
+    <g class="l4">
+      <text x="28" y="119" fill="#D4D4D8">
+        <tspan fill="#DC143C" font-weight="700">[AUTH]</tspan> Verifying operator uplink: <tspan fill="#F5F5F5">@Sunanda-technophiles</tspan> ...
+      </text>
+      <text x="872" y="119" text-anchor="end" fill="#FF1E38" font-weight="700">[VERIFIED]</text>
+    </g>
+  </g>
+
+  <!-- Animated Loading Progress Bar -->
+  <text x="28" y="144" class="mono" font-size="11" fill="#A1A1AA" letter-spacing="1">
+    SYSTEM_LOAD
+  </text>
+  <rect x="122" y="134" width="644" height="12" fill="#0B0103" stroke="#3A0A12" stroke-width="1" shape-rendering="crispEdges"/>
+  <rect class="bar-fill" x="124" y="136" width="640" height="8" fill="url(#load-grad)" shape-rendering="crispEdges"/>
+  <text x="872" y="144" text-anchor="end" class="mono l5" font-size="11" font-weight="700" fill="#FF1E38" letter-spacing="1">
+    100% // ONLINE
+  </text>
+
+  <!-- Initialized Developer Identity Readout -->
+  <line x1="26" y1="160" x2="874" y2="160" stroke="#22050A" stroke-width="1"/>
+  <g class="l5 mono">
+    <text x="28" y="182" font-size="12.5" fill="#F5F5F5">
+      <tspan fill="#DC143C" font-weight="700">sunanda@technophiles:~$</tspan> whoami --identity
+    </text>
+    <rect class="cursor" x="342" y="170" width="9" height="13" fill="#FF1E38" shape-rendering="crispEdges"/>
+    <text x="28" y="205" font-size="11.5" fill="#D4D4D8">
+      <tspan fill="#FF1E38" font-weight="700">&gt;</tspan>
+      <tspan fill="#F5F5F5" font-weight="700"> Sunanda Dey</tspan>
+      <tspan fill="#71717A"> | </tspan>
+      CS&amp;E Engineer · Full-Stack Developer · Startup Builder
+      <tspan fill="#71717A"> | </tspan>
+      <tspan fill="#DC143C">Building Practical Digital Products</tspan>
+    </text>
+  </g>
+
+  <!-- Subtle Scanline Sweep -->
+  <rect class="scan" x="11" y="0" width="878" height="24" fill="url(#boot-scan)"/>
+</svg>
