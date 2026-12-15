@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 24" width="900" height="24" role="img" aria-hidden="true">
+  <style>
+    @keyframes pulseCenter {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.35; }
+    }
+    .center-node { animation: pulseCenter 2.4s ease-in-out infinite; }
+  </style>
+  <rect width="900" height="24" fill="#000000"/>
+  <line x1="20" y1="12" x2="418" y2="12" stroke="#2D070E" stroke-width="1"/>
+  <line x1="482" y1="12" x2="880" y2="12" stroke="#2D070E" stroke-width="1"/>
+  <g shape-rendering="crispEdges">
+    <rect x="424" y="10" width="8" height="4" fill="#5C0000"/>
+    <rect x="436" y="10" width="4" height="4" fill="#8B0000"/>
+    <rect class="center-node" x="446" y="6" width="8" height="12" fill="#DC143C"/>
+    <rect class="center-node" x="444" y="8" width="12" height="8" fill="#FF1E38"/>
+    <rect x="460" y="10" width="4" height="4" fill="#8B0000"/>
+    <rect x="468" y="10" width="8" height="4" fill="#5C0000"/>
+  </g>
+</svg>
