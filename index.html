@@ -3,10 +3,10 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>REDLINE MUSIC // SUNANDA_OS Audio Deck</title>
+    <title>Sunanda Dey — Portfolio &amp; Redline Music</title>
     <meta
       name="description"
-      content="Authorized cyberpunk terminal music deck for Sunanda Dey (@Sunanda-technophiles) powered by SoundCloud Widget API and Apple Music official embeds."
+      content="Sunanda Dey (@Sunanda-technophiles) — Computer Science & Engineering developer portfolio with dark cyberpunk aesthetics, snowfall canvas, and authorized Redline Music mini player."
     />
     <link rel="stylesheet" href="./player/styles.css" />
     <script defer src="./player/tracks.js"></script>
@@ -14,156 +14,214 @@
     <script defer src="./player/app.js"></script>
   </head>
   <body>
+    <!-- Fullscreen Drifting Snowfall Background -->
+    <canvas id="snow-canvas" aria-hidden="true"></canvas>
     <div class="scanline-overlay" aria-hidden="true"></div>
 
-    <div class="shell">
-      <!-- Top Terminal Chrome -->
-      <header class="topbar">
-        <div class="topbar-left">
-          <span class="led led-pulse" aria-hidden="true"></span>
-          <span class="brand">REDLINE_MUSIC <span class="crimson">//</span> v2.0</span>
-          <span class="tag">[AUTHORIZED STREAMS]</span>
+    <!-- Top Navigation Bar -->
+    <nav class="topnav">
+      <button type="button" id="menu-toggle" class="menu-pill" aria-expanded="false">
+        MENU <span class="crimson">+</span>
+      </button>
+      <div id="menu-links" class="menu-links" hidden>
+        <a href="#hero">HOME</a>
+        <a href="#arsenal">ARSENAL</a>
+        <a href="#projects">PROJECTS</a>
+        <a href="https://github.com/Sunanda-technophiles" target="_blank" rel="noopener noreferrer">GITHUB</a>
+      </div>
+    </nav>
+
+    <!-- Main Portfolio Hero (Inspired by Minimal Dark Terminal Portfolios) -->
+    <main class="container">
+      <section id="hero" class="hero">
+        <div class="hero-copy">
+          <h1 class="hero-title">
+            <span class="row-light">HI, I'M</span>
+            <span class="row-crimson">SUNANDA</span>
+            <span class="row-dim">DEY_</span>
+          </h1>
+
+          <p class="hero-bio">
+            Computer Science &amp; Engineering student and software developer building practical
+            web applications, REST API tools, and terminal-inspired interfaces. Exploring
+            full-stack engineering, AI/ML, and cybersecurity.
+          </p>
+
+          <div class="availability">
+            <span class="led led-pulse" aria-hidden="true"></span>
+            <span>ACTIVE // OPEN TO COLLABORATION</span>
+          </div>
+
+          <div class="hero-cta">
+            <a href="#arsenal" class="btn-solid">View Technical Arsenal</a>
+            <a
+              href="https://github.com/Sunanda-technophiles"
+              class="btn-outline"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              GitHub Profile
+            </a>
+          </div>
         </div>
-        <div class="topbar-right">
-          <a class="back-link" href="https://github.com/Sunanda-technophiles">
-            &lt;-- RETURN_TO_PROFILE (@Sunanda-technophiles)
+
+        <!-- Floating Terminal Window -->
+        <div class="hero-terminal" aria-label="Developer Terminal Window">
+          <div class="term-bar">
+            <div class="term-dots" aria-hidden="true">
+              <span class="dot dot-red"></span>
+              <span class="dot dot-amber"></span>
+              <span class="dot dot-dark"></span>
+            </div>
+            <span class="term-title">sunanda@portfolio — bash</span>
+            <span class="term-spacer"></span>
+          </div>
+          <div class="term-body">
+            <p><span class="crimson">sunanda@portfolio:~$</span> whoami<span class="cursor"></span></p>
+            <p class="term-out">&gt; Sunanda Dey (@Sunanda-technophiles)</p>
+            <p class="term-out">&gt; CS&amp;E · Software Dev · Startup Builder</p>
+            <p class="term-out">&gt; Stack: C, Python, JavaScript, HTML5, CSS3</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Technical Arsenal Section -->
+      <section id="arsenal" class="section">
+        <h2 class="section-heading"><code>0x01 // TECHNICAL ARSENAL</code></h2>
+        <div class="card-grid">
+          <article class="info-card">
+            <h3>LANGUAGES</h3>
+            <p>C · Python · JavaScript</p>
+          </article>
+          <article class="info-card">
+            <h3>FRONTEND</h3>
+            <p>HTML5 · CSS3 · JavaScript · Responsive UI</p>
+          </article>
+          <article class="info-card">
+            <h3>BACKEND &amp; DATA</h3>
+            <p>Python · REST APIs · JSON Payloads</p>
+          </article>
+          <article class="info-card">
+            <h3>DEV TOOLS</h3>
+            <p>Git · GitHub · VS Code · Linux · GitHub Actions</p>
+          </article>
+        </div>
+      </section>
+
+      <!-- Public Repositories Section -->
+      <section id="projects" class="section">
+        <h2 class="section-heading"><code>0x02 // PUBLIC REPOSITORIES</code></h2>
+        <div class="card-grid two-col">
+          <a
+            class="repo-card"
+            href="https://github.com/Sunanda-technophiles/assignment-2-nutrient-analyzer"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <h3>assignment-2-nutrient-analyzer</h3>
+            <p>Web app taking a food name and quantity and fetching nutrition data from the Edamam Nutrition Analysis API.</p>
+            <span class="repo-tags">HTML · CSS · JavaScript · Edamam API</span>
+          </a>
+          <a
+            class="repo-card"
+            href="https://github.com/Sunanda-technophiles/Sunanda-technophiles"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <h3>Sunanda-technophiles</h3>
+            <p>Dark-terminal GitHub profile with custom pixel-art SVGs, live telemetry, and 12h contribution snake automation.</p>
+            <span class="repo-tags">Markdown · HTML · SVG · GitHub Actions</span>
           </a>
         </div>
-      </header>
+      </section>
+    </main>
 
-      <main class="grid">
-        <!-- Left Deck: Active Track + Official Provider Embed + Controls -->
-        <section class="panel deck-panel" aria-label="Active Audio Deck">
-          <div class="panel-header">
-            <span>DECK_01 // NOW_PLAYING.exe</span>
+    <!-- =================================================================== -->
+    <!-- FLOATING BOTTOM-RIGHT REDLINE MINI MUSIC PLAYER                     -->
+    <!-- =================================================================== -->
+    <aside id="mini-player" class="mini-player" aria-label="Redline Music Player">
+      <!-- Expandable Playlist & Official Provider Drawer -->
+      <div id="player-drawer" class="player-drawer" aria-hidden="true">
+        <div class="drawer-header">
+          <span>REDLINE_MUSIC // QUEUE (07)</span>
+          <div class="provider-row" role="group" aria-label="Provider Mode">
+            <button type="button" class="mode-btn is-active" data-mode="auto">AUTO</button>
+            <button type="button" class="mode-btn" data-mode="soundcloud">SC</button>
+            <button type="button" class="mode-btn" data-mode="appleMusic">AM</button>
+          </div>
+        </div>
+
+        <div id="status-box" class="status-box" role="status" aria-live="polite">
+          <div class="status-row">
             <span id="status-badge" class="status-badge status-idle">IDLE</span>
+            <strong id="status-label">READY</strong>
           </div>
+          <p id="status-detail" class="status-detail">Press Play or choose a track. Autoplay is off.</p>
+          <div id="status-actions" class="status-actions"></div>
+        </div>
 
-          <div class="track-hero">
-            <div class="artwork-wrap">
-              <img
-                id="track-artwork"
-                src="./assets/sunanda-pixel-art.png"
-                alt="Track artwork"
-              />
-              <span id="track-num-pill" class="track-num-pill">#01</span>
-            </div>
+        <!-- Official Provider Iframe (kept mounted so audio continues when drawer collapses) -->
+        <div class="embed-stage">
+          <div id="provider-mount" class="provider-mount"></div>
+        </div>
 
-            <div class="track-meta">
-              <div class="meta-kicker">&gt; ACTIVE_CHANNEL</div>
-              <h1 id="track-title" class="track-title">Criminal</h1>
-              <p id="track-artist" class="track-artist">Britney Spears</p>
-
-              <div class="provider-row" role="group" aria-label="Provider Mode">
-                <span class="provider-label">PROVIDER:</span>
-                <button type="button" class="mode-btn is-active" data-mode="auto">AUTO</button>
-                <button type="button" class="mode-btn" data-mode="soundcloud">SOUNDCLOUD</button>
-                <button type="button" class="mode-btn" data-mode="appleMusic">APPLE MUSIC</button>
-              </div>
-            </div>
+        <!-- Seek & Volume (active for SoundCloud Widget API) -->
+        <div class="drawer-sliders">
+          <div class="slider-row">
+            <span id="time-current" class="time-code">00:00</span>
+            <input type="range" id="seek-slider" min="0" max="1000" value="0" aria-label="Track progress" />
+            <span id="time-total" class="time-code">00:00</span>
           </div>
-
-          <!-- Provider Status Banner -->
-          <div id="status-box" class="status-box" role="status" aria-live="polite">
-            <div class="status-row">
-              <span id="status-led" class="led"></span>
-              <strong id="status-label">INITIALIZING</strong>
-            </div>
-            <p id="status-detail" class="status-detail">
-              Select a track or press Play. Autoplay is disabled.
-            </p>
-            <div id="status-actions" class="status-actions"></div>
+          <div class="slider-row">
+            <span class="time-code">VOL</span>
+            <input type="range" id="volume-slider" min="0" max="100" value="80" aria-label="Volume" />
+            <span id="volume-readout" class="time-code">80%</span>
           </div>
-
-          <!-- Official Provider Iframe Mount -->
-          <div class="embed-stage">
-            <div id="provider-mount" class="provider-mount"></div>
-          </div>
-
-          <!-- Programmatic Controls (Enabled when provider API supports control) -->
-          <div class="controls-bar">
-            <div class="btn-cluster">
-              <button type="button" id="btn-prev" class="ctrl-btn" title="Previous Track">
-                |&lt;&lt; PREV
-              </button>
-              <button type="button" id="btn-play" class="ctrl-btn ctrl-primary" title="Play / Pause">
-                &#9654; PLAY
-              </button>
-              <button type="button" id="btn-next" class="ctrl-btn" title="Next Track">
-                NEXT &gt;&gt;|
-              </button>
-            </div>
-
-            <div class="progress-wrap">
-              <span id="time-current" class="time-code">00:00</span>
-              <input
-                type="range"
-                id="seek-slider"
-                min="0"
-                max="1000"
-                value="0"
-                aria-label="Track progress"
-              />
-              <span id="time-total" class="time-code">00:00</span>
-            </div>
-
-            <div class="volume-wrap">
-              <label for="volume-slider" class="vol-label">VOL</label>
-              <input
-                type="range"
-                id="volume-slider"
-                min="0"
-                max="100"
-                value="80"
-                aria-label="Volume"
-              />
-              <span id="volume-readout" class="time-code">80%</span>
-            </div>
-          </div>
-
           <div id="controls-note" class="controls-note"></div>
+        </div>
 
-          <!-- Visualizer (Animates strictly when playback is confirmed) -->
-          <div class="visualizer-box">
-            <div class="visualizer-head">
-              <span>SIGNAL_VISUALIZER</span>
-              <span id="visualizer-state">STANDBY</span>
-            </div>
-            <div id="visualizer-bars" class="visualizer-bars" aria-hidden="true"></div>
+        <ol id="playlist-list" class="playlist-list"></ol>
+      </div>
+
+      <!-- Compact Bottom-Right Dock (Matches Minimal Floating Widget) -->
+      <div class="mini-dock">
+        <button
+          type="button"
+          id="drawer-toggle"
+          class="dock-collapse-btn"
+          title="Expand / Collapse Playlist"
+          aria-expanded="false"
+        >
+          +
+        </button>
+
+        <img
+          id="track-artwork"
+          class="dock-art"
+          src="./assets/sunanda-pixel-art.png"
+          alt="Track artwork"
+        />
+
+        <div class="dock-meta" id="dock-meta-btn" title="Click to open playlist">
+          <div id="track-title" class="dock-title">CRIMINAL</div>
+          <div class="dock-sub">
+            <span id="visualizer-bars" class="mini-eq" aria-hidden="true"></span>
+            <span id="track-artist" class="dock-artist">Britney Spears</span>
           </div>
-        </section>
+        </div>
 
-        <!-- Right Panel: Terminal Playlist Queue -->
-        <aside class="panel queue-panel" aria-label="Playlist Queue">
-          <div class="panel-header">
-            <span>QUEUE // 07_TRACKS.lst</span>
-            <span class="tag">[ORDERED]</span>
-          </div>
-
-          <div class="terminal-cmd">
-            <span class="crimson">sunanda@redline:~$</span> ls -1 ./playlist --providers
-          </div>
-
-          <ol id="playlist-list" class="playlist-list"></ol>
-
-          <div class="policy-box">
-            <div class="policy-title">[COMPLIANCE &amp; PROVIDER NOTES]</div>
-            <ul>
-              <li>Streams use official SoundCloud Widget API &amp; Apple Music embeds only.</li>
-              <li>No audio scraping, unauthorized downloads, or fake playback states.</li>
-              <li>Tracks unavailable on SoundCloud automatically indicate <code>SC: N/A</code> and stream via Apple Music.</li>
-              <li>Apple Music embeds play 30s official previews unless signed in with an active subscription.</li>
-            </ul>
-          </div>
-        </aside>
-      </main>
-
-      <footer class="footer">
-        <span>REDLINE MUSIC // SUNANDA-TECHNOPHILES</span>
-        <a id="external-track-link" href="https://music.apple.com/" target="_blank" rel="noopener noreferrer">
-          OPEN ACTIVE TRACK IN PROVIDER --&gt;
-        </a>
-      </footer>
-    </div>
+        <div class="dock-controls">
+          <button type="button" id="btn-prev" class="dock-icon-btn" title="Previous Track" aria-label="Previous Track">
+            |&#9664;
+          </button>
+          <button type="button" id="btn-play" class="dock-play-btn" title="Play / Pause" aria-label="Play or Pause">
+            &#9654;
+          </button>
+          <button type="button" id="btn-next" class="dock-icon-btn" title="Next Track" aria-label="Next Track">
+            &#9654;|
+          </button>
+        </div>
+      </div>
+    </aside>
   </body>
 </html>

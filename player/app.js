@@ -1,31 +1,96 @@
 /**
- * REDLINE MUSIC — Controller logic for authorized multi-provider playback.
- * Never fakes playback or autoplays on initial load.
+ * REDLINE MUSIC — Portfolio Snowfall + Floating Bottom-Right Mini Player.
+ * Uses official SoundCloud Widget API & Apple Music embeds; never fakes playback.
  */
 (function () {
   "use strict";
 
+  // 1. Drifting Snowfall Background (pure black + subtle white/crimson flakes)
+  function initSnowfall() {
+    const canvas = document.getElementById("snow-canvas");
+    if (!canvas) return;
+    const ctx = canvas.getContext("2d");
+    let width = (canvas.width = window.innerWidth);
+    let height = (canvas.height = window.innerHeight);
+
+    const flakes = Array.from({ length: 95 }, (_, i) => ({
+      x: Math.random() * width,
+      y: Math.random() * height,
+      r: 0.8 + Math.random() * 1.9,
+      vy: 0.35 + Math.random() * 0.85,
+      vx: -0.25 + Math.random() * 0.5,
+      alpha: 0.18 + Math.random() * 0.55,
+      crimson: i % 7 === 0,
+    }));
+
+    window.addEventListener("resize", () => {
+      width = canvas.width = window.innerWidth;
+      height = canvas.height = window.innerHeight;
+    });
+
+    function tick() {
+      ctx.clearRect(0, 0, width, height);
+      for (const f of flakes) {
+        f.x += f.vx;
+        f.y += f.vy;
+        if (f.y > height) {
+          f.y = -4;
+          f.x = Math.random() * width;
+        }
+        if (f.x > width) f.x = 0;
+        if (f.x < 0) f.x = width;
+
+        ctx.fillStyle = f.crimson
+          ? `rgba(220, 20, 60, ${f.alpha})`
+          : `rgba(245, 245, 245, ${f.alpha})`;
+        ctx.beginPath();
+        ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      window.requestAnimationFrame(tick);
+    }
+    tick();
+  }
+
+  // 2. Top Nav Menu Toggle
+  function initMenu() {
+    const toggle = document.getElementById("menu-toggle");
+    const links = document.getElementById("menu-links");
+    if (!toggle || !links) return;
+    toggle.addEventListener("click", () => {
+      const open = links.hasAttribute("hidden");
+      if (open) {
+        links.removeAttribute("hidden");
+      } else {
+        links.setAttribute("hidden", "");
+      }
+      toggle.setAttribute("aria-expanded", String(open));
+    });
+  }
+
+  // 3. Floating Mini Player + Expandable Queue Drawer
   const tracks = window.REDLINE_TRACKS || [];
   const providers = window.REDLINE_PROVIDERS;
 
   const state = {
     currentIdx: 0,
-    preferredMode: "auto", // "auto" | "soundcloud" | "appleMusic"
+    preferredMode: "auto",
     activeProvider: null,
     playbackState: "idle",
     durationMs: 0,
     volume: 80,
     isSeeking: false,
+    drawerOpen: false,
   };
 
-  // DOM References
   const el = {
+    drawer: document.getElementById("player-drawer"),
+    drawerToggle: document.getElementById("drawer-toggle"),
+    dockMetaBtn: document.getElementById("dock-meta-btn"),
     artwork: document.getElementById("track-artwork"),
-    numPill: document.getElementById("track-num-pill"),
     title: document.getElementById("track-title"),
     artist: document.getElementById("track-artist"),
     statusBadge: document.getElementById("status-badge"),
-    statusLed: document.getElementById("status-led"),
     statusLabel: document.getElementById("status-label"),
     statusDetail: document.getElementById("status-detail"),
     statusActions: document.getElementById("status-actions"),
@@ -40,11 +105,17 @@
     volumeReadout: document.getElementById("volume-readout"),
     controlsNote: document.getElementById("controls-note"),
     vizBars: document.getElementById("visualizer-bars"),
-    vizState: document.getElementById("visualizer-state"),
     playlist: document.getElementById("playlist-list"),
-    externalLink: document.getElementById("external-track-link"),
     modeButtons: Array.from(document.querySelectorAll(".mode-btn")),
   };
+
+  function setDrawerOpen(open) {
+    state.drawerOpen = open;
+    el.drawer.classList.toggle("is-open", open);
+    el.drawer.setAttribute("aria-hidden", String(!open));
+    el.drawerToggle.setAttribute("aria-expanded", String(open));
+    el.drawerToggle.textContent = open ? "-" : "+";
+  }
 
   function formatMs(ms) {
     if (!ms || ms < 0) return "00:00";
@@ -54,17 +125,14 @@
     return `${String(min).padStart(2, "0")}:${String(sec).padStart(2, "0")}`;
   }
 
-  function buildVisualizer() {
+  function buildMiniEqualizer() {
     el.vizBars.innerHTML = "";
-    for (let i = 0; i < 28; i += 1) {
+    for (let i = 0; i < 6; i += 1) {
       const bar = document.createElement("span");
       bar.className = "vbar";
-      const maxH = 14 + ((i * 11) % 20);
-      const dur = (0.55 + ((i % 5) * 0.14)).toFixed(2);
-      const delay = ((i % 7) * 0.08).toFixed(2);
-      bar.style.setProperty("--max-h", `${maxH}px`);
-      bar.style.setProperty("--dur", `${dur}s`);
-      bar.style.setProperty("--delay", `${delay}s`);
+      bar.style.setProperty("--max-h", `${6 + ((i * 3) % 6)}px`);
+      bar.style.setProperty("--dur", `${(0.5 + (i % 3) * 0.15).toFixed(2)}s`);
+      bar.style.setProperty("--delay", `${(i * 0.08).toFixed(2)}s`);
       el.vizBars.appendChild(bar);
     }
   }
@@ -74,9 +142,7 @@
       return providers.get(state.preferredMode);
     }
     const sc = providers.get("soundcloud");
-    if (sc && sc.hasTrack(track)) {
-      return sc;
-    }
+    if (sc && sc.hasTrack(track)) return sc;
     return providers.get("appleMusic");
   }
 
@@ -87,7 +153,6 @@
       const btn = document.createElement("button");
       btn.type = "button";
       btn.className = "track-item" + (idx === state.currentIdx ? " is-selected" : "");
-      btn.dataset.idx = String(idx);
 
       const scOk = providers.get("soundcloud").hasTrack(track);
       const amOk = providers.get("appleMusic").hasTrack(track);
@@ -99,8 +164,8 @@
           <span class="track-info-artist"></span>
         </span>
         <span class="track-badges">
-          <span class="pbadge ${scOk ? "" : "is-off"}" title="${scOk ? "SoundCloud verified" : "Unavailable on SoundCloud"}">${scOk ? "SC" : "SC:N/A"}</span>
-          <span class="pbadge ${amOk ? "" : "is-off"}" title="${amOk ? "Apple Music official embed" : "Unavailable on Apple Music"}">AM</span>
+          <span class="pbadge ${scOk ? "" : "is-off"}">${scOk ? "SC" : "SC:N/A"}</span>
+          <span class="pbadge ${amOk ? "" : "is-off"}">AM</span>
         </span>
       `;
       btn.querySelector(".track-info-title").textContent = track.title;
@@ -135,13 +200,12 @@
     el.volumeSlider.disabled = !enabled;
 
     if (!hasCurrent) {
-      el.controlsNote.textContent = "Playback controls disabled — track unavailable on selected provider.";
+      el.controlsNote.textContent = "Track unavailable on selected provider.";
     } else if (!canControl) {
       el.controlsNote.textContent =
-        "Native embed mode: use Play/Pause/Volume directly inside the Apple Music player above. Next/Prev switch tracks.";
+        "Apple Music embed active: open drawer (+) and use in-widget Play button (30s preview without subscription).";
     } else {
-      el.controlsNote.textContent =
-        "SoundCloud Widget API active: Play, Pause, Seek, Volume, and Next/Prev enabled.";
+      el.controlsNote.textContent = "SoundCloud Widget API active: Play, Pause, Seek, Volume enabled.";
     }
   }
 
@@ -150,9 +214,7 @@
     el.statusLabel.textContent = status.label;
     el.statusDetail.textContent = status.detail || "";
     el.statusActions.innerHTML = "";
-
     el.statusBadge.className = "status-badge";
-    el.statusLed.classList.remove("led-pulse");
 
     const isPlaying = status.state === "playing";
     const isEmbed = status.state === "embed_ready";
@@ -161,43 +223,31 @@
     if (isPlaying) {
       el.statusBadge.textContent = "PLAYING";
       el.statusBadge.classList.add("status-playing");
-      el.statusLed.classList.add("led-pulse");
-      el.btnPlay.innerHTML = "&#10074;&#10074; PAUSE";
+      el.btnPlay.innerHTML = "&#10074;&#10074;";
     } else if (isEmbed) {
-      el.statusBadge.textContent = "EMBED ACTIVE";
+      el.statusBadge.textContent = "EMBED";
       el.statusBadge.classList.add("status-embed");
-      el.btnPlay.innerHTML = "&#9654; IN WIDGET";
+      el.btnPlay.innerHTML = "&#9654;";
     } else if (isUnavailable) {
       el.statusBadge.textContent = "UNAVAILABLE";
       el.statusBadge.classList.add("status-unavailable");
-      el.btnPlay.innerHTML = "&#9654; PLAY";
+      el.btnPlay.innerHTML = "&#9654;";
     } else {
       el.statusBadge.textContent = status.state.toUpperCase();
       el.statusBadge.classList.add("status-idle");
-      el.btnPlay.innerHTML = "&#9654; PLAY";
+      el.btnPlay.innerHTML = "&#9654;";
     }
 
-    // Visualizer animates ONLY when SoundCloud confirms actual audio playback
     const vizActive = isPlaying && state.activeProvider && state.activeProvider.supportsVisualizer;
     el.vizBars.classList.toggle("is-active", Boolean(vizActive));
-    if (vizActive) {
-      el.vizState.textContent = "LIVE // SOUNDCLOUD_STREAM";
-    } else if (isEmbed) {
-      el.vizState.textContent = "STANDBY // EXTERNAL WIDGET CONTROLS";
-    } else if (isUnavailable) {
-      el.vizState.textContent = "OFFLINE // UNAVAILABLE";
-    } else {
-      el.vizState.textContent = "STANDBY";
-    }
 
-    // Offer 1-click fallback to Apple Music if SoundCloud is unavailable
     const track = tracks[state.currentIdx];
     const apple = providers.get("appleMusic");
     if (isUnavailable && state.activeProvider && state.activeProvider.id !== "appleMusic" && apple.hasTrack(track)) {
       const switchBtn = document.createElement("button");
       switchBtn.type = "button";
       switchBtn.className = "status-action-btn";
-      switchBtn.textContent = "> SWITCH TO APPLE MUSIC EMBED";
+      switchBtn.textContent = "> SWITCH TO APPLE MUSIC";
       switchBtn.addEventListener("click", () => {
         state.preferredMode = "appleMusic";
         selectTrack(state.currentIdx);
@@ -219,20 +269,18 @@
     state.activeProvider = provider;
     state.durationMs = 0;
 
-    el.numPill.textContent = `#${String(track.index).padStart(2, "0")}`;
     el.title.textContent = track.title;
     el.artist.textContent = track.artist;
     el.artwork.src = track.artwork;
-    el.artwork.alt = `${track.title} by ${track.artist} artwork`;
+    el.artwork.alt = `${track.title} by ${track.artist}`;
     el.seekSlider.value = "0";
     el.timeCurrent.textContent = "00:00";
     el.timeTotal.textContent = "00:00";
 
-    const extUrl =
-      (provider && provider.getExternalUrl(track)) ||
-      (track.providers.appleMusic && track.providers.appleMusic.externalUrl) ||
-      "https://music.apple.com/";
-    el.externalLink.href = extUrl;
+    // Auto-open drawer when Apple Music embed is active so the user can see the native widget
+    if (provider && !provider.supportsProgrammaticControls) {
+      setDrawerOpen(true);
+    }
 
     renderPlaylist();
     updateModeButtons(track);
@@ -255,19 +303,16 @@
           }
         },
         onMetadata: (meta) => {
-          if (meta && meta.artwork) {
-            el.artwork.src = meta.artwork;
-          }
+          if (meta && meta.artwork) el.artwork.src = meta.artwork;
         },
-        onEnded: () => {
-          // Advance cleanly after natural track completion
-          selectTrack(state.currentIdx + 1);
-        },
+        onEnded: () => selectTrack(state.currentIdx + 1),
       }
     );
   }
 
-  function bindEvents() {
+  function bindPlayerEvents() {
+    el.drawerToggle.addEventListener("click", () => setDrawerOpen(!state.drawerOpen));
+    el.dockMetaBtn.addEventListener("click", () => setDrawerOpen(!state.drawerOpen));
     el.btnPrev.addEventListener("click", () => selectTrack(state.currentIdx - 1));
     el.btnNext.addEventListener("click", () => selectTrack(state.currentIdx + 1));
 
@@ -287,8 +332,7 @@
     el.seekSlider.addEventListener("change", () => {
       state.isSeeking = false;
       if (!state.activeProvider || !state.activeProvider.supportsProgrammaticControls) return;
-      const ratio = Number(el.seekSlider.value) / 1000;
-      state.activeProvider.seekTo(ratio);
+      state.activeProvider.seekTo(Number(el.seekSlider.value) / 1000);
     });
 
     el.volumeSlider.addEventListener("input", () => {
@@ -308,8 +352,10 @@
   }
 
   function init() {
-    buildVisualizer();
-    bindEvents();
+    initSnowfall();
+    initMenu();
+    buildMiniEqualizer();
+    bindPlayerEvents();
     selectTrack(0);
   }
 

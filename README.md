@@ -263,12 +263,8 @@
   <a href="https://sunanda-technophiles.github.io/Sunanda-technophiles/">
     <img src="./assets/banners/now-playing.svg" alt="REDLINE MUSIC // NOW PLAYING.exe — 7 Authorized Tracks via SoundCloud & Apple Music" width="100%" />
   </a>
-</p>
-
-<p align="center">
-  <a href="https://sunanda-technophiles.github.io/Sunanda-technophiles/">
-    <img src="./assets/channels/enter-redline.svg" alt="ENTER REDLINE MUSIC" height="40" />
-  </a>
+  <br />
+  <sub><code>GitHub README blocks live audio &amp; fixed widgets — click above to open the interactive portfolio + floating bottom-right player on GitHub Pages.</code></sub>
 </p>
 
 <!-- ======================================================================= -->
