@@ -1,11 +1,10 @@
 /**
- * REDLINE MUSIC — Portfolio Snowfall + Floating Bottom-Right Mini Player.
- * Uses official SoundCloud Widget API & Apple Music embeds; never fakes playback.
+ * Sunanda Dey Portfolio — Snowfall + Pixel Scramble + Interactive Terminal + Floating Mini Player.
  */
 (function () {
   "use strict";
 
-  // 1. Drifting Snowfall Background (pure black + subtle white/crimson flakes)
+  // 1. Drifting Snowfall Background (soft snow + subtle cyan/crimson/violet flakes)
   function initSnowfall() {
     const canvas = document.getElementById("snow-canvas");
     if (!canvas) return;
@@ -13,14 +12,22 @@
     let width = (canvas.width = window.innerWidth);
     let height = (canvas.height = window.innerHeight);
 
-    const flakes = Array.from({ length: 95 }, (_, i) => ({
+    const palette = [
+      "rgba(245, 245, 245,",
+      "rgba(245, 245, 245,",
+      "rgba(245, 245, 245,",
+      "rgba(220, 20, 60,",
+      "rgba(255, 30, 56,",
+      "rgba(139, 0, 0,",
+    ];
+    const flakes = Array.from({ length: 115 }, (_, i) => ({
       x: Math.random() * width,
       y: Math.random() * height,
-      r: 0.8 + Math.random() * 1.9,
+      r: 0.7 + Math.random() * 1.9,
       vy: 0.35 + Math.random() * 0.85,
       vx: -0.25 + Math.random() * 0.5,
-      alpha: 0.18 + Math.random() * 0.55,
-      crimson: i % 7 === 0,
+      alpha: 0.22 + Math.random() * 0.58,
+      colorPrefix: palette[i % palette.length],
     }));
 
     window.addEventListener("resize", () => {
@@ -40,9 +47,7 @@
         if (f.x > width) f.x = 0;
         if (f.x < 0) f.x = width;
 
-        ctx.fillStyle = f.crimson
-          ? `rgba(220, 20, 60, ${f.alpha})`
-          : `rgba(245, 245, 245, ${f.alpha})`;
+        ctx.fillStyle = `${f.colorPrefix} ${f.alpha})`;
         ctx.beginPath();
         ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
         ctx.fill();
@@ -52,23 +57,125 @@
     tick();
   }
 
-  // 2. Top Nav Menu Toggle
-  function initMenu() {
-    const toggle = document.getElementById("menu-toggle");
-    const links = document.getElementById("menu-links");
-    if (!toggle || !links) return;
-    toggle.addEventListener("click", () => {
-      const open = links.hasAttribute("hidden");
-      if (open) {
-        links.removeAttribute("hidden");
-      } else {
-        links.setAttribute("hidden", "");
-      }
-      toggle.setAttribute("aria-expanded", String(open));
+  // 2. Pixel-Scramble Hero Animation (inspired by reference screenshot)
+  function runScramble() {
+    const glyphSet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789#$%_";
+    const lines = document.querySelectorAll(".scramble-line");
+    lines.forEach((line, lineIdx) => {
+      const target = line.dataset.text || line.textContent;
+      let iteration = 0;
+      window.clearInterval(line._scrambleTimer);
+      line._scrambleTimer = window.setInterval(() => {
+        line.textContent = target
+          .split("")
+          .map((ch, idx) => {
+            if (ch === " " || ch === "," || ch === "'") return ch;
+            if (idx < iteration) return ch;
+            return glyphSet[Math.floor(Math.random() * glyphSet.length)];
+          })
+          .join("");
+
+        iteration += 0.35;
+        if (iteration >= target.length) {
+          line.textContent = target;
+          window.clearInterval(line._scrambleTimer);
+        }
+      }, 36 + lineIdx * 8);
     });
   }
 
-  // 3. Floating Mini Player + Expandable Queue Drawer
+  function initScrambleHero() {
+    runScramble();
+    const hero = document.getElementById("scramble-hero");
+    if (hero) {
+      hero.addEventListener("mouseenter", runScramble);
+    }
+  }
+
+  // 3. Top MENU + Pill Toggle
+  function initMenu() {
+    const toggle = document.getElementById("menu-toggle");
+    const icon = document.getElementById("menu-icon");
+    const links = document.getElementById("menu-links");
+    const musicLink = document.getElementById("nav-music-link");
+    if (!toggle || !links) return;
+    const setMenu = (open) => {
+      if (open) {
+        links.removeAttribute("hidden");
+        if (icon) icon.textContent = "-";
+      } else {
+        links.setAttribute("hidden", "");
+        if (icon) icon.textContent = "+";
+      }
+      toggle.setAttribute("aria-expanded", String(open));
+    };
+    toggle.addEventListener("click", () => setMenu(links.hasAttribute("hidden")));
+    links.querySelectorAll("a").forEach((a) => {
+      a.addEventListener("click", (ev) => {
+        if (a === musicLink) {
+          ev.preventDefault();
+          setDrawerOpen(true);
+        }
+        setMenu(false);
+      });
+    });
+  }
+
+  // 4. Interactive Bash Terminal
+  function initTerminal() {
+    const form = document.getElementById("term-form");
+    const input = document.getElementById("term-input");
+    const output = document.getElementById("term-output");
+    if (!form || !input || !output) return;
+
+    const commands = {
+      help: "Commands: whoami | stack | projects | focus | music | next | prev | clear",
+      whoami: "Sunanda Dey (@Sunanda-technophiles) — CS&E, Software Dev & Startup Builder",
+      stack: "Applied: C, Python, JavaScript, HTML5, CSS3, REST APIs, Git, GitHub, VS Code, Linux",
+      projects: "1) assignment-2-nutrient-analyzer (Edamam API)  2) Sunanda-technophiles (Profile & Pages)",
+      focus: "Building full-stack products; exploring AI/ML, Generative AI, Cybersecurity & Cloud",
+    };
+
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const raw = input.value.trim();
+      if (!raw) return;
+      const cmd = raw.toLowerCase();
+      input.value = "";
+
+      if (cmd === "clear") {
+        output.innerHTML = "";
+        return;
+      }
+
+      const cmdRow = document.createElement("div");
+      cmdRow.className = "term-line";
+      cmdRow.innerHTML = `<span class="term-prompt">sunanda@os:~$</span> <span></span>`;
+      cmdRow.querySelector("span:last-child").textContent = raw;
+      output.appendChild(cmdRow);
+
+      const resRow = document.createElement("div");
+      resRow.className = "term-out";
+      if (cmd === "music") {
+        setDrawerOpen(true);
+        resRow.textContent = "Opened REDLINE MUSIC drawer (7 authorized tracks).";
+      } else if (cmd === "next") {
+        selectTrack(state.currentIdx + 1);
+        resRow.textContent = `Switched to #${tracks[state.currentIdx].index} ${tracks[state.currentIdx].title}.`;
+      } else if (cmd === "prev") {
+        selectTrack(state.currentIdx - 1);
+        resRow.textContent = `Switched to #${tracks[state.currentIdx].index} ${tracks[state.currentIdx].title}.`;
+      } else if (commands[cmd]) {
+        resRow.textContent = commands[cmd];
+      } else {
+        resRow.textContent = `command not found: ${raw}. Try 'help'.`;
+      }
+      output.appendChild(resRow);
+      output.scrollTop = output.scrollHeight;
+    });
+  }
+
+  // 5. Floating Bottom-Right Mini Player + Queue Drawer
   const tracks = window.REDLINE_TRACKS || [];
   const providers = window.REDLINE_PROVIDERS;
 
@@ -105,6 +212,8 @@
     volumeReadout: document.getElementById("volume-readout"),
     controlsNote: document.getElementById("controls-note"),
     vizBars: document.getElementById("visualizer-bars"),
+    drawerViz: document.getElementById("drawer-visualizer"),
+    drawerVizState: document.getElementById("drawer-viz-state"),
     playlist: document.getElementById("playlist-list"),
     modeButtons: Array.from(document.querySelectorAll(".mode-btn")),
   };
@@ -134,6 +243,17 @@
       bar.style.setProperty("--dur", `${(0.5 + (i % 3) * 0.15).toFixed(2)}s`);
       bar.style.setProperty("--delay", `${(i * 0.08).toFixed(2)}s`);
       el.vizBars.appendChild(bar);
+    }
+    if (el.drawerViz) {
+      el.drawerViz.innerHTML = "";
+      for (let i = 0; i < 24; i += 1) {
+        const dbar = document.createElement("span");
+        dbar.className = "dvbar";
+        dbar.style.setProperty("--max-h", `${8 + ((i * 7) % 16)}px`);
+        dbar.style.setProperty("--dur", `${(0.45 + (i % 5) * 0.12).toFixed(2)}s`);
+        dbar.style.setProperty("--delay", `${((i % 6) * 0.07).toFixed(2)}s`);
+        el.drawerViz.appendChild(dbar);
+      }
     }
   }
 
@@ -203,7 +323,7 @@
       el.controlsNote.textContent = "Track unavailable on selected provider.";
     } else if (!canControl) {
       el.controlsNote.textContent =
-        "Apple Music embed active: open drawer (+) and use in-widget Play button (30s preview without subscription).";
+        "Apple Music embed active: use Play inside the widget above (30s preview without subscription).";
     } else {
       el.controlsNote.textContent = "SoundCloud Widget API active: Play, Pause, Seek, Volume enabled.";
     }
@@ -240,6 +360,18 @@
 
     const vizActive = isPlaying && state.activeProvider && state.activeProvider.supportsVisualizer;
     el.vizBars.classList.toggle("is-active", Boolean(vizActive));
+    if (el.drawerViz && el.drawerVizState) {
+      el.drawerViz.classList.toggle("is-active", Boolean(vizActive));
+      if (vizActive) {
+        el.drawerVizState.textContent = "LIVE // SOUNDCLOUD";
+      } else if (isEmbed) {
+        el.drawerVizState.textContent = "STANDBY (WIDGET)";
+      } else if (isUnavailable) {
+        el.drawerVizState.textContent = "OFFLINE";
+      } else {
+        el.drawerVizState.textContent = "STANDBY";
+      }
+    }
 
     const track = tracks[state.currentIdx];
     const apple = providers.get("appleMusic");
@@ -277,7 +409,6 @@
     el.timeCurrent.textContent = "00:00";
     el.timeTotal.textContent = "00:00";
 
-    // Auto-open drawer when Apple Music embed is active so the user can see the native widget
     if (provider && !provider.supportsProgrammaticControls) {
       setDrawerOpen(true);
     }
@@ -353,9 +484,12 @@
 
   function init() {
     initSnowfall();
+    initScrambleHero();
     initMenu();
+    initTerminal();
     buildMiniEqualizer();
     bindPlayerEvents();
+    setDrawerOpen(false);
     selectTrack(0);
   }
 

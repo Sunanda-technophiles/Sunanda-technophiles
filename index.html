@@ -3,169 +3,449 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Sunanda Dey — Portfolio &amp; Redline Music</title>
+    <title>SUNANDA WORLD — A World Beyond Code</title>
     <meta
       name="description"
-      content="Sunanda Dey (@Sunanda-technophiles) — Computer Science & Engineering developer portfolio with dark cyberpunk aesthetics, snowfall canvas, and authorized Redline Music mini player."
+      content="Sunanda World — an interactive spatial universe belonging to Sunanda Dey (@Sunanda-technophiles)."
     />
-    <link rel="stylesheet" href="./player/styles.css" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=JetBrains+Mono:wght@400;600&family=Space+Grotesk:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./world/world.css" />
+    <script defer src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
     <script defer src="./player/tracks.js"></script>
     <script defer src="./player/providers.js"></script>
-    <script defer src="./player/app.js"></script>
+    <script defer src="./world/destinations.js"></script>
+    <script defer src="./world/scene-3d.js"></script>
+    <script defer src="./world/scene-fallback.js"></script>
+    <script defer src="./world/audio-dock.js"></script>
+    <script defer src="./world/realms.js"></script>
+    <script defer src="./world/main.js"></script>
   </head>
   <body>
-    <!-- Fullscreen Drifting Snowfall Background -->
-    <canvas id="snow-canvas" aria-hidden="true"></canvas>
-    <div class="scanline-overlay" aria-hidden="true"></div>
+    <canvas id="world-canvas" aria-hidden="true"></canvas>
+    <div class="vignette-layer" aria-hidden="true"></div>
 
-    <!-- Top Navigation Bar -->
-    <nav class="topnav">
-      <button type="button" id="menu-toggle" class="menu-pill" aria-expanded="false">
-        MENU <span class="crimson">+</span>
-      </button>
-      <div id="menu-links" class="menu-links" hidden>
-        <a href="#hero">HOME</a>
-        <a href="#arsenal">ARSENAL</a>
-        <a href="#projects">PROJECTS</a>
-        <a href="https://github.com/Sunanda-technophiles" target="_blank" rel="noopener noreferrer">GITHUB</a>
+    <!-- Atmospheric Preloader -->
+    <div id="world-loader" class="world-loader" role="status" aria-live="polite">
+      <div class="loader-sigil" aria-hidden="true">
+        <span class="loader-ring"></span>
+        <span class="loader-ring inner"></span>
+        <span class="loader-core"></span>
       </div>
-    </nav>
+      <span class="loader-text">AWAKENING SUNANDA WORLD</span>
+    </div>
 
-    <!-- Main Portfolio Hero (Inspired by Minimal Dark Terminal Portfolios) -->
-    <main class="container">
-      <section id="hero" class="hero">
-        <div class="hero-copy">
-          <h1 class="hero-title">
-            <span class="row-light">HI, I'M</span>
-            <span class="row-crimson">SUNANDA</span>
-            <span class="row-dim">DEY_</span>
-          </h1>
+    <!-- =================================================================== -->
+    <!-- THRESHOLD ENTRANCE                                                  -->
+    <!-- =================================================================== -->
+    <section id="threshold-overlay" class="threshold-overlay" aria-label="Sunanda World Entrance">
+      <header class="world-hud-top">
+        <div class="hud-coord">
+          <span class="hud-dot" aria-hidden="true"></span>
+          <span>SUNANDA DEY // @SUNANDA-TECHNOPHILES</span>
+        </div>
+        <span id="renderer-badge" class="hud-mode-tag">INITIALIZING</span>
+      </header>
 
-          <p class="hero-bio">
-            Computer Science &amp; Engineering student and software developer building practical
-            web applications, REST API tools, and terminal-inspired interfaces. Exploring
-            full-stack engineering, AI/ML, and cybersecurity.
-          </p>
+      <div id="threshold-center" class="threshold-center">
+        <span class="world-eyebrow">A WORLD BEYOND CODE</span>
+        <h1 class="world-title">SUNANDA WORLD</h1>
+        <p class="world-whisper">
+          Six living spaces shaped by Computer Science &amp; Engineering, music, and creative code.
+        </p>
+        <button type="button" id="enter-world-btn" class="enter-portal-btn">
+          <span class="portal-orb" aria-hidden="true"></span>
+          <span>ENTER MY WORLD</span>
+        </button>
+      </div>
 
-          <div class="availability">
-            <span class="led led-pulse" aria-hidden="true"></span>
-            <span>ACTIVE // OPEN TO COLLABORATION</span>
+      <footer class="threshold-footer">
+        <span>MOVE CURSOR TO SHIFT HORIZON</span>
+        <span>SOFTWARE · DIGITAL PRODUCTS · EXPLORATION</span>
+      </footer>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- EXPLORABLE WORLD HUD & COMPASS MINI-MAP                             -->
+    <!-- =================================================================== -->
+    <header id="world-hud" class="world-hud" hidden>
+      <div class="hud-bar">
+        <div class="hud-left">
+          <button type="button" id="return-threshold-btn" class="hud-brand-btn" title="Return to Threshold">
+            SUNANDA WORLD
+          </button>
+          <span id="hud-location-label" class="hud-loc-label">OVERWORLD // CENTRAL SANCTUARY</span>
+        </div>
+        <div class="hud-right">
+          <span id="hud-discovery-stat" class="hud-stat">EXPLORED 0/6 · NOTES 0/3</span>
+          <button type="button" id="return-overworld-btn" class="hud-action-btn" hidden>
+            &lt;-- RETURN TO OVERWORLD
+          </button>
+        </div>
+      </div>
+
+      <nav id="compass-map" class="compass-map" aria-label="World Destinations Map"></nav>
+    </header>
+
+    <div id="overworld-prompt" class="overworld-prompt" hidden>
+      HOVER OR CLICK ANY FLOATING MONUMENT TO ENTER A SPACE (OR USE THE COMPASS ABOVE)
+    </div>
+
+    <!-- Floating Hover Identity Reticle -->
+    <div id="hover-reticle" class="hover-reticle" hidden>
+      <div id="reticle-coord" class="reticle-coord"></div>
+      <div id="reticle-title" class="reticle-title"></div>
+      <div id="reticle-sub" class="reticle-sub"></div>
+      <div class="reticle-cta">[CLICK TO ENTER]</div>
+    </div>
+
+    <!-- =================================================================== -->
+    <!-- 6 VISUALLY DISTINCT DESTINATION REALMS                              -->
+    <!-- =================================================================== -->
+    <main id="location-stage" class="location-stage" hidden>
+      <!-- 01. THE CREATOR'S HOUSE -->
+      <section id="loc-house" class="dest-view" aria-label="The Creator's House">
+        <span class="dest-eyebrow" style="color: var(--gold)">01 // PERSONAL IDENTITY</span>
+        <h2 class="dest-heading">The Creator's House</h2>
+
+        <div class="house-layout">
+          <div class="house-alcove">
+            <img src="./assets/sunanda-pixel-art.png" alt="Sunanda Dey — Pixel-Art Studio Portrait" />
+            <div class="alcove-caption">
+              <strong>SUNANDA DEY</strong>
+              <span>Computer Science &amp; Engineering · @Sunanda-technophiles</span>
+            </div>
+          </div>
+          <div class="house-manifesto">
+            <h3>Software Developer · Creative Technologist · Startup Builder</h3>
+            <p>
+              I study Computer Science &amp; Engineering and build software driven by real-world utility
+              and visual atmosphere. I enjoy bridging technical rigor with expressive, minimal digital craft.
+            </p>
+            <div class="chronicle-rail">
+              <div class="chronicle-step">
+                <strong>01 // PROGRAMMING FOUNDATIONS</strong>
+                <span>Started with algorithmic thinking and systems fundamentals in C and Python.</span>
+              </div>
+              <div class="chronicle-step">
+                <strong>02 // WEB &amp; API ENGINEERING</strong>
+                <span>Built responsive web applications using HTML5, CSS3, JavaScript, and live REST APIs.</span>
+              </div>
+              <div class="chronicle-step">
+                <strong>03 // CREATIVE PERSONALITY &amp; HORIZON</strong>
+                <span>Exploring Python/Flask backends, Tailwind CSS, AI/ML, cybersecurity, and product design.</span>
+              </div>
+            </div>
+            <button type="button" id="house-note-btn" class="secret-trigger">
+              Read Builder's Note
+            </button>
+            <div id="house-note-reveal" class="desk-note" hidden>
+              <strong>[BUILDER'S NOTE // PHILOSOPHY]:</strong> Every project should solve something real
+              and feel thoughtfully designed — never inflated, never generic.
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 02. THE CODE LAB (Interactive SVG Circuit Graph + Workbench) -->
+      <section id="loc-lab" class="dest-view" aria-label="The Code Lab">
+        <span class="dest-eyebrow" style="color: var(--teal)">02 // TECHNICAL CRAFT</span>
+        <h2 class="dest-heading">The Code Lab</h2>
+
+        <div class="lab-layout">
+          <div class="lab-console">
+            <div class="circuit-wrap">
+              <svg class="circuit-lines" viewBox="0 0 460 220" aria-hidden="true">
+                <line x1="230" y1="110" x2="78" y2="42" stroke="rgba(92,225,230,0.35)" stroke-width="1.5"/>
+                <line x1="230" y1="110" x2="382" y2="42" stroke="rgba(92,225,230,0.35)" stroke-width="1.5"/>
+                <line x1="230" y1="110" x2="78" y2="178" stroke="rgba(92,225,230,0.35)" stroke-width="1.5"/>
+                <line x1="230" y1="110" x2="382" y2="178" stroke="rgba(92,225,230,0.35)" stroke-width="1.5"/>
+                <line x1="230" y1="110" x2="230" y2="28" stroke="rgba(226,183,110,0.45)" stroke-width="1.5"/>
+                <circle cx="230" cy="110" r="24" fill="#06101e" stroke="#5ce1e6" stroke-width="1.5"/>
+                <text x="230" y="114" text-anchor="middle" fill="#f4efe6" font-family="monospace" font-size="10">STACK</text>
+              </svg>
+
+              <button type="button" class="circuit-node pos-top" data-branch="emerging">EMERGING</button>
+              <button type="button" class="circuit-node pos-tl is-active" data-branch="languages">LANGUAGES</button>
+              <button type="button" class="circuit-node pos-tr" data-branch="frontend">FRONTEND</button>
+              <button type="button" class="circuit-node pos-bl" data-branch="backend">BACKEND</button>
+              <button type="button" class="circuit-node pos-br" data-branch="tools">DEV TOOLS</button>
+            </div>
+
+            <div class="specimen-readout">
+              <div class="specimen-head">
+                <strong id="circuit-title">Programming Languages</strong>
+                <span id="circuit-status">[APPLIED CORE]</span>
+              </div>
+              <p id="circuit-summary">
+                Foundational CS&amp;E problem solving in C and Python, paired with interactive JavaScript.
+              </p>
+              <div id="circuit-tags" class="tag-row"></div>
+            </div>
           </div>
 
-          <div class="hero-cta">
-            <a href="#arsenal" class="btn-solid">View Technical Arsenal</a>
+          <div class="lab-tuner">
+            <div class="lab-terminal">
+              <div id="lab-term-output" class="lab-term-out">
+                <div class="lab-out">Workbench active. Try: applied, learning, tools, emerging, philosophy</div>
+              </div>
+              <form id="lab-term-form" class="lab-term-form" autocomplete="off">
+                <label for="lab-term-input" class="lab-prompt">lab:~$</label>
+                <input id="lab-term-input" type="text" placeholder="help" spellcheck="false" />
+              </form>
+            </div>
+
+            <div class="tuner-box">
+              <div style="font-size: 0.78rem; color: var(--teal); margin-bottom: 6px; font-family: var(--mono);">
+                ATMOSPHERE ENERGY TUNER
+              </div>
+              <p style="font-size: 0.78rem; color: var(--ivory-muted); margin-bottom: 10px;">
+                Modulate the live orbital speed &amp; starfield brightness of SUNANDA WORLD.
+              </p>
+              <div class="slider-row">
+                <label for="aura-tuner" class="time-code" style="min-width: 64px;">ENERGY</label>
+                <input id="aura-tuner" type="range" min="0.4" max="2.5" step="0.1" value="1.0" />
+                <span id="aura-tuner-val" class="time-code">1.0x</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 03. PROJECT CITY (Skyline + Unique Visual Environments per Project) -->
+      <section id="loc-city" class="dest-view" aria-label="Project City">
+        <span class="dest-eyebrow" style="color: #38bdf8">03 // SHIPPED WORKS</span>
+        <h2 class="dest-heading">Project City</h2>
+
+        <div class="city-skyline two-towers" role="tablist" aria-label="Shipped GitHub Repositories">
+          <button type="button" class="city-tower t1 is-active" data-repo="assignment-2-nutrient-analyzer">
+            <span class="tower-code">DISTRICT_01 // WEB UTILITY</span>
+            <span class="tower-name">Nutrient Analyzer</span>
+          </button>
+          <button type="button" class="city-tower t2" data-repo="Sunanda-technophiles">
+            <span class="tower-code">DISTRICT_02 // DIGITAL WORLD</span>
+            <span class="tower-name">Sunanda World &amp; Profile</span>
+          </button>
+        </div>
+
+        <div id="city-env-stage" class="city-env-stage env-nutrient">
+          <div class="city-env-grid">
+            <!-- Left: Real Repository Spec -->
+            <div>
+              <div id="city-env-label" class="city-env-label">ENVIRONMENT // NUTRIENT_LAB</div>
+              <h3 id="city-proj-title" class="city-proj-title">assignment-2-nutrient-analyzer</h3>
+              <p id="city-proj-meta" class="city-proj-meta">PUBLIC GITHUB REPOSITORY</p>
+              <p id="city-proj-desc" class="city-proj-desc"></p>
+              <ul id="city-proj-highlights" class="city-highlights"></ul>
+              <div id="city-proj-tags" class="tag-row"></div>
+              <a
+                id="city-proj-link"
+                class="blueprint-link"
+                href="https://github.com/Sunanda-technophiles/assignment-2-nutrient-analyzer"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                INSPECT REPOSITORY ON GITHUB &#8599;
+              </a>
+            </div>
+
+            <!-- Right: Unique Visual Environment Preview per Project -->
+            <div class="city-visual-pane">
+              <div id="preview-nutrient" class="proj-env-card nutrient-mock">
+                <div class="mock-head">NUTRIENT ANALYZER // EDAMAM API</div>
+                <div class="mock-input-bar">1 · avocado</div>
+                <div class="mock-metrics">
+                  <div><span>ENERGY</span><strong>ENERC_KCAL</strong></div>
+                  <div><span>PROTEIN</span><strong>PROCNT</strong></div>
+                  <div><span>CARBS</span><strong>CHOCDF</strong></div>
+                  <div><span>FIBER</span><strong>FIBTG</strong></div>
+                </div>
+              </div>
+
+              <div id="preview-sanctuary" class="proj-env-card sanctuary-mock" hidden>
+                <div class="mock-head">SUNANDA WORLD // ARCHITECTURE</div>
+                <div class="mock-layers">
+                  <div class="mlayer">LAYER 03 · 3D WebGL Astrolabe + 2D Fallback</div>
+                  <div class="mlayer">LAYER 02 · SoundCloud &amp; Apple Music Adapters</div>
+                  <div class="mlayer">LAYER 01 · 12h Platane/snk GitHub Actions CI</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 04. THE MUSIC DIMENSION -->
+      <section id="loc-music" class="dest-view" aria-label="The Music Dimension">
+        <span class="dest-eyebrow" style="color: var(--rose)">04 // AUDIO SANCTUARY</span>
+        <h2 class="dest-heading">The Music Dimension</h2>
+
+        <div class="music-chamber">
+          <div class="resonance-stage">
+            <img id="res-art" class="res-art" src="./assets/sunanda-pixel-art.png" alt="Active track artwork" />
+            <h3 id="res-title" style="font-family: var(--serif); font-size: 1.7rem;">Criminal</h3>
+            <p id="res-artist" style="color: var(--ivory-muted); font-size: 0.9rem;">Britney Spears</p>
+            <div id="res-visualizer" class="res-visualizer" aria-hidden="true"></div>
+            <p id="res-status" style="font-family: var(--mono); font-size: 0.68rem; color: var(--rose);">READY</p>
+            <div class="res-controls">
+              <button type="button" id="res-prev" class="res-btn">|&lt;&lt; PREV</button>
+              <button type="button" id="res-play" class="res-btn">PLAY</button>
+              <button type="button" id="res-next" class="res-btn">NEXT &gt;&gt;|</button>
+              <button type="button" id="res-open-dock" class="res-btn">OPEN WIDGET</button>
+            </div>
+          </div>
+
+          <div id="music-resonance-list" class="res-list"></div>
+        </div>
+      </section>
+
+      <!-- 05. THE DREAM GARDEN (Visual Constellation Storytelling) -->
+      <section id="loc-garden" class="dest-view" aria-label="The Dream Garden">
+        <span class="dest-eyebrow" style="color: var(--emerald)">05 // CREATIVE MIND</span>
+        <h2 class="dest-heading">The Dream Garden</h2>
+
+        <div class="garden-stage">
+          <div class="garden-canvas-box">
+            <svg class="garden-stems" viewBox="0 0 460 250" aria-hidden="true">
+              <path d="M230,240 Q230,170 110,125" fill="none" stroke="rgba(52,211,153,0.35)" stroke-width="1.5"/>
+              <path d="M230,240 Q230,150 230,52" fill="none" stroke="rgba(226,183,110,0.4)" stroke-width="1.5"/>
+              <path d="M230,240 Q230,170 350,125" fill="none" stroke="rgba(92,225,230,0.35)" stroke-width="1.5"/>
+              <path d="M230,240 Q180,200 130,200" fill="none" stroke="rgba(157,123,255,0.35)" stroke-width="1.5"/>
+              <path d="M230,240 Q280,200 330,200" fill="none" stroke="rgba(225,75,101,0.35)" stroke-width="1.5"/>
+            </svg>
+
+            <button
+              type="button"
+              class="garden-node g-top is-active"
+              data-chapter="CHAPTER I // ATMOSPHERE"
+              data-title="Creative Web Craft"
+              data-reflection="I enjoy designing digital spaces where typography, subtle motion, and lighting turn simple web pages into places with mood and personality."
+            >
+              Creative Web
+            </button>
+
+            <button
+              type="button"
+              class="garden-node g-left"
+              data-chapter="CHAPTER II // INTELLIGENCE"
+              data-title="AI &amp; Machine Learning"
+              data-reflection="Curious about how machine learning and generative AI can become practical tools inside real software built for everyday problems."
+            >
+              AI &amp; ML
+            </button>
+
+            <button
+              type="button"
+              class="garden-node g-right"
+              data-chapter="CHAPTER III // RESILIENCE"
+              data-title="Cybersecurity"
+              data-reflection="Understanding how systems fail and how defensive engineering protects users from the ground up."
+            >
+              Cybersecurity
+            </button>
+
+            <button
+              type="button"
+              class="garden-node g-bl"
+              data-chapter="CHAPTER IV // PRODUCTS"
+              data-title="Startup Building"
+              data-reflection="Drawn to the builder mindset: taking an idea from sketch to shipped software that people can actually use."
+            >
+              Startup Mind
+            </button>
+
+            <button
+              type="button"
+              class="garden-node g-br spark"
+              data-note="true"
+              data-chapter="CHAPTER V // QUIET SPARK"
+              data-title="Music &amp; Curiosity"
+              data-reflection="Soundtracks like Darkside, Skyfall, and Fairytale set the atmosphere while writing code late at night — reminding me technology is human at heart."
+            >
+              Quiet Spark &#10022;
+            </button>
+          </div>
+
+          <div class="garden-scroll">
+            <span id="bloom-chapter" class="dest-eyebrow" style="color: var(--emerald)">CHAPTER I // ATMOSPHERE</span>
+            <h3 id="bloom-title">Creative Web Craft</h3>
+            <p id="bloom-body" style="color: var(--ivory-muted);">
+              I enjoy designing digital spaces where typography, subtle motion, and lighting turn simple
+              web pages into places with mood and personality.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- 06. THE CONNECTION GATE -->
+      <section id="loc-gate" class="dest-view" aria-label="The Connection Gate">
+        <span class="dest-eyebrow" style="color: var(--violet)">06 // OPEN SIGNALS</span>
+        <h2 class="dest-heading">The Connection Gate</h2>
+
+        <div class="gate-arch">
+          <h3 style="font-family: var(--serif); font-size: 1.8rem; color: var(--ivory);">
+            Connect with Sunanda Dey
+          </h3>
+          <p style="color: var(--ivory-muted); margin-top: 8px;">
+            Open to software collaborations, product building conversations, and learning alongside fellow engineers.
+          </p>
+
+          <div class="gate-conduits">
             <a
+              class="gate-btn"
               href="https://github.com/Sunanda-technophiles"
-              class="btn-outline"
               target="_blank"
               rel="noopener noreferrer"
             >
-              GitHub Profile
+              GitHub (@Sunanda-technophiles) &#8599;
             </a>
+            <a class="gate-btn" href="mailto:vsunandadey07@gmail.com">
+              Send Email &#8599;
+            </a>
+            <button type="button" id="copy-email-btn" class="gate-btn">
+              Copy Email Address
+            </button>
           </div>
-        </div>
 
-        <!-- Floating Terminal Window -->
-        <div class="hero-terminal" aria-label="Developer Terminal Window">
-          <div class="term-bar">
-            <div class="term-dots" aria-hidden="true">
-              <span class="dot dot-red"></span>
-              <span class="dot dot-amber"></span>
-              <span class="dot dot-dark"></span>
-            </div>
-            <span class="term-title">sunanda@portfolio — bash</span>
-            <span class="term-spacer"></span>
+          <div class="gate-stats">
+            <span>SPACES EXPLORED: <strong id="gate-visited-stat" style="color: var(--teal);">0 / 6</strong></span>
+            <span>NOTES OPENED: <strong id="gate-secrets-stat" style="color: var(--gold);">0 / 3</strong></span>
           </div>
-          <div class="term-body">
-            <p><span class="crimson">sunanda@portfolio:~$</span> whoami<span class="cursor"></span></p>
-            <p class="term-out">&gt; Sunanda Dey (@Sunanda-technophiles)</p>
-            <p class="term-out">&gt; CS&amp;E · Software Dev · Startup Builder</p>
-            <p class="term-out">&gt; Stack: C, Python, JavaScript, HTML5, CSS3</p>
-          </div>
-        </div>
-      </section>
-
-      <!-- Technical Arsenal Section -->
-      <section id="arsenal" class="section">
-        <h2 class="section-heading"><code>0x01 // TECHNICAL ARSENAL</code></h2>
-        <div class="card-grid">
-          <article class="info-card">
-            <h3>LANGUAGES</h3>
-            <p>C · Python · JavaScript</p>
-          </article>
-          <article class="info-card">
-            <h3>FRONTEND</h3>
-            <p>HTML5 · CSS3 · JavaScript · Responsive UI</p>
-          </article>
-          <article class="info-card">
-            <h3>BACKEND &amp; DATA</h3>
-            <p>Python · REST APIs · JSON Payloads</p>
-          </article>
-          <article class="info-card">
-            <h3>DEV TOOLS</h3>
-            <p>Git · GitHub · VS Code · Linux · GitHub Actions</p>
-          </article>
-        </div>
-      </section>
-
-      <!-- Public Repositories Section -->
-      <section id="projects" class="section">
-        <h2 class="section-heading"><code>0x02 // PUBLIC REPOSITORIES</code></h2>
-        <div class="card-grid two-col">
-          <a
-            class="repo-card"
-            href="https://github.com/Sunanda-technophiles/assignment-2-nutrient-analyzer"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <h3>assignment-2-nutrient-analyzer</h3>
-            <p>Web app taking a food name and quantity and fetching nutrition data from the Edamam Nutrition Analysis API.</p>
-            <span class="repo-tags">HTML · CSS · JavaScript · Edamam API</span>
-          </a>
-          <a
-            class="repo-card"
-            href="https://github.com/Sunanda-technophiles/Sunanda-technophiles"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <h3>Sunanda-technophiles</h3>
-            <p>Dark-terminal GitHub profile with custom pixel-art SVGs, live telemetry, and 12h contribution snake automation.</p>
-            <span class="repo-tags">Markdown · HTML · SVG · GitHub Actions</span>
-          </a>
         </div>
       </section>
     </main>
 
     <!-- =================================================================== -->
-    <!-- FLOATING BOTTOM-RIGHT REDLINE MINI MUSIC PLAYER                     -->
+    <!-- PERSISTENT AUDIO SANCTUARY PILL                                     -->
     <!-- =================================================================== -->
-    <aside id="mini-player" class="mini-player" aria-label="Redline Music Player">
-      <!-- Expandable Playlist & Official Provider Drawer -->
-      <div id="player-drawer" class="player-drawer" aria-hidden="true">
-        <div class="drawer-header">
-          <span>REDLINE_MUSIC // QUEUE (07)</span>
-          <div class="provider-row" role="group" aria-label="Provider Mode">
+    <aside class="audio-dock-wrap" aria-label="Ambient Audio Sanctuary">
+      <div id="audio-drawer" class="audio-drawer" aria-hidden="true">
+        <div class="drawer-head">
+          <span>SOUND_SANCTUARY // 07</span>
+          <div class="provider-switch" role="group" aria-label="Provider Mode">
             <button type="button" class="mode-btn is-active" data-mode="auto">AUTO</button>
             <button type="button" class="mode-btn" data-mode="soundcloud">SC</button>
             <button type="button" class="mode-btn" data-mode="appleMusic">AM</button>
           </div>
         </div>
 
-        <div id="status-box" class="status-box" role="status" aria-live="polite">
+        <div class="status-box" role="status" aria-live="polite">
           <div class="status-row">
             <span id="status-badge" class="status-badge status-idle">IDLE</span>
             <strong id="status-label">READY</strong>
           </div>
           <p id="status-detail" class="status-detail">Press Play or choose a track. Autoplay is off.</p>
-          <div id="status-actions" class="status-actions"></div>
+          <div id="status-actions"></div>
         </div>
 
-        <!-- Official Provider Iframe (kept mounted so audio continues when drawer collapses) -->
         <div class="embed-stage">
           <div id="provider-mount" class="provider-mount"></div>
         </div>
 
-        <!-- Seek & Volume (active for SoundCloud Widget API) -->
         <div class="drawer-sliders">
           <div class="slider-row">
             <span id="time-current" class="time-code">00:00</span>
@@ -183,43 +463,31 @@
         <ol id="playlist-list" class="playlist-list"></ol>
       </div>
 
-      <!-- Compact Bottom-Right Dock (Matches Minimal Floating Widget) -->
-      <div class="mini-dock">
+      <div class="audio-pill">
         <button
           type="button"
-          id="drawer-toggle"
-          class="dock-collapse-btn"
-          title="Expand / Collapse Playlist"
+          id="audio-toggle-btn"
+          class="audio-toggle-btn"
+          title="Expand / Collapse Audio Sanctuary"
           aria-expanded="false"
         >
           +
         </button>
 
-        <img
-          id="track-artwork"
-          class="dock-art"
-          src="./assets/sunanda-pixel-art.png"
-          alt="Track artwork"
-        />
+        <img id="audio-artwork" class="audio-art" src="./assets/sunanda-pixel-art.png" alt="Track artwork" />
 
-        <div class="dock-meta" id="dock-meta-btn" title="Click to open playlist">
-          <div id="track-title" class="dock-title">CRIMINAL</div>
-          <div class="dock-sub">
-            <span id="visualizer-bars" class="mini-eq" aria-hidden="true"></span>
-            <span id="track-artist" class="dock-artist">Britney Spears</span>
+        <div id="audio-meta-btn" class="audio-meta" title="Toggle playlist">
+          <div id="audio-title" class="audio-title">Criminal</div>
+          <div class="audio-sub">
+            <span id="mini-eq" class="mini-eq" aria-hidden="true"></span>
+            <span id="audio-artist" class="audio-artist">Britney Spears</span>
           </div>
         </div>
 
-        <div class="dock-controls">
-          <button type="button" id="btn-prev" class="dock-icon-btn" title="Previous Track" aria-label="Previous Track">
-            |&#9664;
-          </button>
-          <button type="button" id="btn-play" class="dock-play-btn" title="Play / Pause" aria-label="Play or Pause">
-            &#9654;
-          </button>
-          <button type="button" id="btn-next" class="dock-icon-btn" title="Next Track" aria-label="Next Track">
-            &#9654;|
-          </button>
+        <div class="audio-controls">
+          <button type="button" id="audio-prev" class="audio-nav-btn" aria-label="Previous Track">|&#9664;</button>
+          <button type="button" id="audio-play" class="audio-play-btn" aria-label="Play or Pause">&#9654;</button>
+          <button type="button" id="audio-next" class="audio-nav-btn" aria-label="Next Track">&#9654;|</button>
         </div>
       </div>
     </aside>

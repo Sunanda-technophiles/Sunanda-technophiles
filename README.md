@@ -17,6 +17,12 @@
 </p>
 
 <p align="center">
+  <a href="https://sunanda-technophiles.github.io/Sunanda-technophiles/">
+    <img src="./assets/channels/enter-sunanda-os.svg" alt="ENTER SUNANDA.OS — Interactive GitHub Pages Portfolio" height="40" />
+  </a>
+</p>
+
+<p align="center">
   <img src="./assets/ui/divider.svg" alt="" width="100%" />
 </p>
 

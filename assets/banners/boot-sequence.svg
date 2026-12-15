@@ -9,9 +9,9 @@
       <stop offset="100%" stop-color="#DC143C" stop-opacity="0"/>
     </linearGradient>
     <linearGradient id="load-grad" x1="0" y1="0" x2="1" y2="0">
-      <stop offset="0%" stop-color="#8B0000"/>
-      <stop offset="65%" stop-color="#DC143C"/>
-      <stop offset="100%" stop-color="#FF1E38"/>
+      <stop offset="0%" stop-color="#FF1E38"/>
+      <stop offset="50%" stop-color="#A855F7"/>
+      <stop offset="100%" stop-color="#00E5FF"/>
     </linearGradient>
     <style>
       .mono {
@@ -74,14 +74,14 @@
   <rect x="11" y="7" width="878" height="26" fill="#080103"/>
   <line x1="11" y1="33" x2="889" y2="33" stroke="#2D060D" stroke-width="1"/>
   <g shape-rendering="crispEdges">
-    <rect class="led" x="26" y="17" width="6" height="6" fill="#FF1E38"/>
-    <rect x="37" y="17" width="6" height="6" fill="#8B0000"/>
-    <rect x="48" y="17" width="6" height="6" fill="#3A0A12"/>
+    <rect class="led" x="26" y="17" width="6" height="6" fill="#FF5F56"/>
+    <rect x="37" y="17" width="6" height="6" fill="#FFBD2E"/>
+    <rect x="48" y="17" width="6" height="6" fill="#27C93F"/>
   </g>
   <text x="68" y="24" class="mono" font-size="11" font-weight="700" fill="#F5F5F5" letter-spacing="1.4">
     SUNANDA_OS <tspan fill="#DC143C">v2.0</tspan> // SYSTEM_BOOT_SEQUENCE
   </text>
-  <text x="872" y="24" text-anchor="end" class="mono" font-size="10.5" fill="#71717A" letter-spacing="1.2">
+  <text x="872" y="24" text-anchor="end" class="mono" font-size="10.5" fill="#00E5FF" letter-spacing="1.2">
     [KERNEL: READY]
   </text>
 
@@ -91,28 +91,28 @@
       <text x="28" y="56" fill="#D4D4D8">
         <tspan fill="#DC143C" font-weight="700">[BOOT]</tspan> Initializing <tspan fill="#F5F5F5">SUNANDA_OS v2.0</tspan> (cs-eng-runtime // dark-terminal) ...
       </text>
-      <text x="872" y="56" text-anchor="end" fill="#FF1E38" font-weight="700">[ OK ]</text>
+      <text x="872" y="56" text-anchor="end" fill="#10B981" font-weight="700">[ OK ]</text>
     </g>
 
     <g class="l2">
       <text x="28" y="77" fill="#D4D4D8">
         <tspan fill="#DC143C" font-weight="700">[INIT]</tspan> Loading core stack: C, Python, JavaScript, HTML5, CSS3, REST APIs ...
       </text>
-      <text x="872" y="77" text-anchor="end" fill="#FF1E38" font-weight="700">[ OK ]</text>
+      <text x="872" y="77" text-anchor="end" fill="#10B981" font-weight="700">[ OK ]</text>
     </g>
 
     <g class="l3">
       <text x="28" y="98" fill="#D4D4D8">
         <tspan fill="#DC143C" font-weight="700">[SYNC]</tspan> Attaching modules: Flask, Tailwind CSS, AI/ML, Cybersecurity, Cloud ...
       </text>
-      <text x="872" y="98" text-anchor="end" fill="#DC143C" font-weight="700">[LEARNING]</text>
+      <text x="872" y="98" text-anchor="end" fill="#00E5FF" font-weight="700">[LEARNING]</text>
     </g>
 
     <g class="l4">
       <text x="28" y="119" fill="#D4D4D8">
         <tspan fill="#DC143C" font-weight="700">[AUTH]</tspan> Verifying operator uplink: <tspan fill="#F5F5F5">@Sunanda-technophiles</tspan> ...
       </text>
-      <text x="872" y="119" text-anchor="end" fill="#FF1E38" font-weight="700">[VERIFIED]</text>
+      <text x="872" y="119" text-anchor="end" fill="#A855F7" font-weight="700">[VERIFIED]</text>
     </g>
   </g>
 
@@ -122,7 +122,7 @@
   </text>
   <rect x="122" y="134" width="644" height="12" fill="#0B0103" stroke="#3A0A12" stroke-width="1" shape-rendering="crispEdges"/>
   <rect class="bar-fill" x="124" y="136" width="640" height="8" fill="url(#load-grad)" shape-rendering="crispEdges"/>
-  <text x="872" y="144" text-anchor="end" class="mono l5" font-size="11" font-weight="700" fill="#FF1E38" letter-spacing="1">
+  <text x="872" y="144" text-anchor="end" class="mono l5" font-size="11" font-weight="700" fill="#10B981" letter-spacing="1">
     100% // ONLINE
   </text>
 
@@ -132,7 +132,7 @@
     <text x="28" y="182" font-size="12.5" fill="#F5F5F5">
       <tspan fill="#DC143C" font-weight="700">sunanda@technophiles:~$</tspan> whoami --identity
     </text>
-    <rect class="cursor" x="342" y="170" width="9" height="13" fill="#FF1E38" shape-rendering="crispEdges"/>
+    <rect class="cursor" x="342" y="170" width="9" height="13" fill="#10B981" shape-rendering="crispEdges"/>
     <text x="28" y="205" font-size="11.5" fill="#D4D4D8">
       <tspan fill="#FF1E38" font-weight="700">&gt;</tspan>
       <tspan fill="#F5F5F5" font-weight="700"> Sunanda Dey</tspan>

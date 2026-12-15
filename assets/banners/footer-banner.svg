@@ -1,9 +1,11 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 116" width="900" height="116" role="img" aria-label="End of Transmission - Sunanda Dey">
   <defs>
     <linearGradient id="f-line" x1="0" y1="0" x2="1" y2="0">
-      <stop offset="0%" stop-color="#3A0A12" stop-opacity="0"/>
-      <stop offset="50%" stop-color="#DC143C" stop-opacity="1"/>
-      <stop offset="100%" stop-color="#3A0A12" stop-opacity="0"/>
+      <stop offset="0%" stop-color="#FF1E38" stop-opacity="0"/>
+      <stop offset="35%" stop-color="#FF1E38" stop-opacity="1"/>
+      <stop offset="55%" stop-color="#A855F7" stop-opacity="1"/>
+      <stop offset="75%" stop-color="#00E5FF" stop-opacity="1"/>
+      <stop offset="100%" stop-color="#00E5FF" stop-opacity="0"/>
     </linearGradient>
     <style>
       .mono { font-family: "JetBrains Mono", "Fira Code", "SF Mono", Consolas, monospace; }
@@ -30,11 +32,11 @@
 
   <!-- Left Pixel Equalizer -->
   <g shape-rendering="crispEdges">
-    <rect class="bar b1" x="48" y="42" width="5" height="34" fill="#5C0000"/>
-    <rect class="bar b2" x="57" y="42" width="5" height="34" fill="#8B0000"/>
-    <rect class="bar b3" x="66" y="42" width="5" height="34" fill="#FF1E38"/>
-    <rect class="bar b2" x="75" y="42" width="5" height="34" fill="#DC143C"/>
-    <rect class="bar b1" x="84" y="42" width="5" height="34" fill="#5C0000"/>
+    <rect class="bar b1" x="48" y="42" width="5" height="34" fill="#FF1E38"/>
+    <rect class="bar b2" x="57" y="42" width="5" height="34" fill="#A855F7"/>
+    <rect class="bar b3" x="66" y="42" width="5" height="34" fill="#00E5FF"/>
+    <rect class="bar b2" x="75" y="42" width="5" height="34" fill="#10B981"/>
+    <rect class="bar b1" x="84" y="42" width="5" height="34" fill="#F59E0B"/>
   </g>
 
   <!-- Pixelated Red Footer Title -->
@@ -48,10 +50,10 @@
 
   <!-- Right Pixel Equalizer -->
   <g shape-rendering="crispEdges">
-    <rect class="bar b1" x="808" y="42" width="5" height="34" fill="#5C0000"/>
-    <rect class="bar b2" x="817" y="42" width="5" height="34" fill="#DC143C"/>
-    <rect class="bar b3" x="826" y="42" width="5" height="34" fill="#FF1E38"/>
-    <rect class="bar b2" x="835" y="42" width="5" height="34" fill="#8B0000"/>
-    <rect class="bar b1" x="844" y="42" width="5" height="34" fill="#5C0000"/>
+    <rect class="bar b1" x="808" y="42" width="5" height="34" fill="#F59E0B"/>
+    <rect class="bar b2" x="817" y="42" width="5" height="34" fill="#10B981"/>
+    <rect class="bar b3" x="826" y="42" width="5" height="34" fill="#00E5FF"/>
+    <rect class="bar b2" x="835" y="42" width="5" height="34" fill="#A855F7"/>
+    <rect class="bar b1" x="844" y="42" width="5" height="34" fill="#FF1E38"/>
   </g>
 </svg>
