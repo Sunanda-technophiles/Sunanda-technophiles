@@ -2,11 +2,13 @@ name: Generate Contribution Snake
 
 on:
   schedule:
-    - cron: "0 0 * * *"
+    - cron: "0 */12 * * *"
   workflow_dispatch:
   push:
     branches:
       - main
+    paths-ignore:
+      - "assets/github-snake*.svg"
 
 permissions:
   contents: write
@@ -18,19 +20,20 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Generate dark crimson contribution snake
+      - name: Generate dark and light contribution snake SVGs
         uses: Platane/snk@v3
         with:
           github_user_name: ${{ github.repository_owner }}
           outputs: |
-            assets/github-snake-dark.svg?color_snake=#ff1e38&color_dots=#140407,#4a0404,#8b0000,#c41e3a,#dc143c&color_background=#000000
+            assets/github-snake.svg?palette=github-light&color_snake=#dc143c&color_dots=#ebedf0,#fecdd3,#fb7185,#e11d48,#8b0000
+            assets/github-snake-dark.svg?palette=github-dark&color_snake=#ff1e38&color_dots=#140407,#4a0404,#8b0000,#c41e3a,#dc143c
 
-      - name: Commit updated snake SVG
+      - name: Commit updated snake SVGs
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add assets/github-snake-dark.svg
+          git add assets/github-snake.svg assets/github-snake-dark.svg
           if ! git diff --cached --quiet; then
-            git commit -m "chore: update contribution snake animation"
+            git commit -m "chore: update contribution snake animations"
             git push
           fi
