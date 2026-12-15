@@ -15,9 +15,9 @@
     </td>
     <td width="58%" align="left" valign="middle">
       <h3>SUNANDA DEY &nbsp;<sub><code>@Sunanda-technophiles</code></sub></h3>
-      <p><strong>Full Stack Developer &nbsp;·&nbsp; Creative Developer &nbsp;·&nbsp; Tech Enthusiast</strong></p>
-      <p>Building beautiful digital experiences with code — focused on web development, software engineering, and clean interface craft.</p>
-      <p><sub><code>WEB DEVELOPMENT</code> &nbsp;·&nbsp; <code>FULL STACK</code> &nbsp;·&nbsp; <code>SOFTWARE ENGINEERING</code></sub></p>
+      <p><strong>Computer Science &amp; Engineering &nbsp;·&nbsp; Software Developer &nbsp;·&nbsp; Startup Builder</strong></p>
+      <p>Building practical digital products and clean web software while exploring AI/ML, cybersecurity, and full-stack systems.</p>
+      <p><sub><code>SOFTWARE ENGINEERING</code> &nbsp;·&nbsp; <code>FULL-STACK DEV</code> &nbsp;·&nbsp; <code>PRODUCT BUILDING</code></sub></p>
     </td>
   </tr>
 </table>
@@ -36,18 +36,19 @@
 ```bash
 sunanda@technophiles:~$ cat ./profile.conf
 
-[IDENTITY]
-  NAME        = "SUNANDA DEY"
-  USERNAME    = "Sunanda-technophiles"
-  ROLE        = "Full Stack Developer | Creative Developer"
+[ENGINEER]
+  NAME         = "Sunanda Dey"
+  BACKGROUND   = "Computer Science & Engineering"
+  IDENTITY     = "Software Developer | Technology Enthusiast | Startup Builder"
 
-[FOCUS]
-  DOMAINS     = ["Web Development", "Full Stack Development", "Software Engineering"]
-  CURRENT     = "Building projects & exploring modern technologies"
-  APPROACH    = "Clean interfaces, thoughtful architecture, continuous learning"
+[ENGINEERING]
+  FOCUS        = "Real-world problem solving, clean architecture, digital products"
+  APPLIED      = "Responsive web apps, REST API integration, GitHub Actions & SVG tooling"
+  BUILDING_NOW = "Full-stack backends with Python, Flask, databases & authentication"
 
-[STATUS]
-  MODE        = "ACTIVE // OPEN TO COLLABORATION"
+[EXPLORING]
+  DOMAINS      = ["AI/ML", "Generative AI", "Cybersecurity", "Cloud Computing"]
+  MISSION      = "Bridge strong CS fundamentals with practical product engineering"
 ```
 
 <p align="center">
@@ -55,7 +56,7 @@ sunanda@technophiles:~$ cat ./profile.conf
 </p>
 
 <!-- ======================================================================= -->
-<!-- 04–07. TECHNICAL MATRIX (ORIGINAL PIXEL-ART TERMINAL CARDS)             -->
+<!-- 04–08. TECHNICAL SKILLS MATRIX (APPLIED VS. LEARNING)                   -->
 <!-- ======================================================================= -->
 <p align="center">
   <img src="./assets/headers/tech-matrix.svg" alt="0x02 // TECH MATRIX" width="100%" />
@@ -63,19 +64,87 @@ sunanda@technophiles:~$ cat ./profile.conf
 
 <table width="100%">
   <tr>
-    <td width="50%" align="center" valign="top">
-      <img src="./assets/stack/languages.svg" alt="01 // Programming Languages: C, Python, JavaScript, TypeScript" width="100%" />
+    <td width="50%" valign="top">
+      <h4><code>01 // PROGRAMMING LANGUAGES</code></h4>
+      <p>
+        <strong>Core &amp; Applied:</strong><br />
+        <code>C</code> &nbsp;·&nbsp; <code>Python</code> &nbsp;·&nbsp; <code>JavaScript</code>
+      </p>
     </td>
-    <td width="50%" align="center" valign="top">
-      <img src="./assets/stack/frontend.svg" alt="02 // Frontend Stack: HTML5, CSS3, React, Next.js" width="100%" />
+    <td width="50%" valign="top">
+      <h4><code>02 // FRONTEND DEVELOPMENT</code></h4>
+      <p>
+        <strong>Applied:</strong> <code>HTML5</code> &nbsp;·&nbsp; <code>CSS3</code> &nbsp;·&nbsp; <code>JavaScript</code> &nbsp;·&nbsp; <code>Responsive Design</code><br />
+        <strong>Learning:</strong> <code>Tailwind CSS</code>
+      </p>
     </td>
   </tr>
   <tr>
-    <td width="50%" align="center" valign="top">
-      <img src="./assets/stack/backend.svg" alt="03 // Backend Stack: Node.js" width="100%" />
+    <td width="50%" valign="top">
+      <h4><code>03 // BACKEND DEVELOPMENT</code></h4>
+      <p>
+        <strong>Applied:</strong> <code>Python</code> &nbsp;·&nbsp; <code>REST APIs</code> <sub>(API integration)</sub><br />
+        <strong>Learning:</strong> <code>Flask</code> &nbsp;·&nbsp; <code>Database Management</code> &nbsp;·&nbsp; <code>Authentication</code>
+      </p>
     </td>
-    <td width="50%" align="center" valign="top">
-      <img src="./assets/stack/tools.svg" alt="04 // Database and Dev Tools: Git, GitHub, VS Code" width="100%" />
+    <td width="50%" valign="top">
+      <h4><code>04 // DEVELOPER TOOLS</code></h4>
+      <p>
+        <strong>Workflow &amp; Environment:</strong><br />
+        <code>Git</code> &nbsp;·&nbsp; <code>GitHub</code> &nbsp;·&nbsp; <code>VS Code</code> &nbsp;·&nbsp; <code>Linux</code> &nbsp;·&nbsp; <code>Antigravity</code>
+      </p>
+    </td>
+  </tr>
+  <tr>
+    <td colspan="2" valign="top">
+      <h4><code>05 // EMERGING TECHNOLOGIES</code> &nbsp;<sub><code>[EXPLORING]</code></sub></h4>
+      <p>
+        <code>AI/ML</code> &nbsp;·&nbsp; <code>Generative AI</code> &nbsp;·&nbsp; <code>Cybersecurity</code> &nbsp;·&nbsp; <code>Cloud Computing</code>
+      </p>
+    </td>
+  </tr>
+</table>
+
+<p align="center">
+  <img src="./assets/ui/divider.svg" alt="" width="100%" />
+</p>
+
+<!-- ======================================================================= -->
+<!-- TECHNICAL INTERESTS                                                     -->
+<!-- ======================================================================= -->
+<p align="center">
+  <img src="./assets/headers/interests.svg" alt=">> TECHNICAL INTERESTS" width="100%" />
+</p>
+
+<table width="100%">
+  <tr>
+    <td width="50%" valign="top">
+      <strong><code>&gt;</code> Software Engineering</strong><br />
+      <sub>Clean systems design, maintainable codebases, and practical problem solving.</sub>
+    </td>
+    <td width="50%" valign="top">
+      <strong><code>&gt;</code> AI &amp; Machine Learning</strong><br />
+      <sub>Exploring applied ML workflows, generative AI tooling, and intelligent products.</sub>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <strong><code>&gt;</code> Cybersecurity</strong><br />
+      <sub>Security-first thinking, defensive fundamentals, and resilient application design.</sub>
+    </td>
+    <td width="50%" valign="top">
+      <strong><code>&gt;</code> Product Development</strong><br />
+      <sub>Turning raw ideas into focused, usable web applications for real users.</sub>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <strong><code>&gt;</code> Creative Web Technologies</strong><br />
+      <sub>Terminal-inspired UI, custom SVGs, responsive layouts, and visual craft.</sub>
+    </td>
+    <td width="50%" valign="top">
+      <strong><code>&gt;</code> Technology Entrepreneurship</strong><br />
+      <sub>Building like a startup engineer: fast iteration, utility, and product clarity.</sub>
     </td>
   </tr>
 </table>
