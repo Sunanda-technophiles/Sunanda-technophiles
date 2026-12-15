@@ -19,6 +19,10 @@
 </div>
 
 <p align="center">
+  <img src="./assets/sunanda-pixel-art.png" alt="SUNANDA DEY — Pixel-Art Cyberpunk Workspace Portrait" width="92%" />
+</p>
+
+<p align="center">
   <img src="./assets/ui/divider.svg" alt="" width="100%" />
 </p>
 
@@ -183,33 +187,28 @@ sunanda@technophiles:~$ cat ./profile.conf
 
 <table width="100%">
   <tr>
-    <td width="50%" valign="top">
-      <h4><code>&gt; Sunanda-technophiles</code></h4>
-      <p>Custom dark-terminal GitHub profile repository with original pixel-art SVGs and automated contribution snake workflow.</p>
-      <p>
-        <a href="https://github.com/Sunanda-technophiles/Sunanda-technophiles">
-          <img src="./assets/channels/view-repo.svg" alt="Open Profile Repository" height="36" />
-        </a>
-      </p>
+    <td width="50%" align="center" valign="top">
+      <a href="https://github.com/Sunanda-technophiles/assignment-2-nutrient-analyzer">
+        <img src="./assets/projects/nutrient-analyzer.svg" alt="assignment-2-nutrient-analyzer — Nutrient Analyzer (HTML, CSS, JavaScript, Edamam API)" width="100%" />
+      </a>
+      <br />
+      <sub><a href="https://github.com/Sunanda-technophiles/assignment-2-nutrient-analyzer"><code>Sunanda-technophiles/assignment-2-nutrient-analyzer</code></a> &nbsp;•&nbsp; HTML · CSS · JavaScript · Edamam API</sub>
     </td>
-    <td width="50%" valign="top">
-      <h4><code>&gt; ALL PUBLIC REPOSITORIES</code></h4>
-      <p>Pinned builds and active experiments are tracked directly in my GitHub repository index below.</p>
-      <p>
-        <a href="https://github.com/Sunanda-technophiles?tab=repositories">
-          <img src="./assets/channels/browse-index.svg" alt="Browse All Repositories" height="36" />
-        </a>
-      </p>
+    <td width="50%" align="center" valign="top">
+      <a href="https://github.com/Sunanda-technophiles/Sunanda-technophiles">
+        <img src="./assets/projects/profile-readme.svg" alt="Sunanda-technophiles — GitHub Profile (Markdown, HTML, SVG, GitHub Actions)" width="100%" />
+      </a>
+      <br />
+      <sub><a href="https://github.com/Sunanda-technophiles/Sunanda-technophiles"><code>Sunanda-technophiles/Sunanda-technophiles</code></a> &nbsp;•&nbsp; Markdown · HTML · SVG · GitHub Actions</sub>
     </td>
   </tr>
 </table>
 
-<!--
-  TEMPLATE FOR FUTURE PINNED REPOSITORIES (replace REPO_NAME when published):
-  <a href="https://github.com/Sunanda-technophiles/REPO_NAME">
-    <img src="https://github-readme-stats.vercel.app/api/pin/?username=Sunanda-technophiles&repo=REPO_NAME&bg_color=000000&title_color=dc143c&icon_color=dc143c&text_color=d4d4d8&border_color=3a0a12" alt="REPO_NAME" />
+<p align="center">
+  <a href="https://github.com/Sunanda-technophiles?tab=repositories">
+    <img src="./assets/channels/browse-index.svg" alt="Browse All Repositories" height="36" />
   </a>
--->
+</p>
 
 <p align="center">
   <img src="./assets/ui/divider.svg" alt="" width="100%" />
