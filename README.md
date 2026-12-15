@@ -31,80 +31,59 @@
 </p>
 
 <!-- ======================================================================= -->
-<!-- 03. ABOUT ME (TERMINAL CODE BLOCK)                                      -->
+<!-- 03. ABOUT ME (HACKER COMMAND CENTER)                                    -->
 <!-- ======================================================================= -->
 <p align="center">
   <img src="./assets/headers/about.svg" alt="0x01 // ABOUT ME" width="100%" />
 </p>
 
-```bash
-sunanda@technophiles:~$ cat ./profile.conf
-
-[ENGINEER]
-  NAME         = "Sunanda Dey"
-  BACKGROUND   = "Computer Science & Engineering"
-  IDENTITY     = "Software Developer | Technology Enthusiast | Startup Builder"
-
-[ENGINEERING]
-  FOCUS        = "Real-world problem solving, clean architecture, digital products"
-  APPLIED      = "Responsive web apps, REST API integration, GitHub Actions & SVG tooling"
-  BUILDING_NOW = "Full-stack backends with Python, Flask, databases & authentication"
-
-[EXPLORING]
-  DOMAINS      = ["AI/ML", "Generative AI", "Cybersecurity", "Cloud Computing"]
-  MISSION      = "Bridge strong CS fundamentals with practical product engineering"
-```
+<table width="100%">
+  <tr>
+    <td width="50%" align="center" valign="top">
+      <img src="./assets/panels/whoami.svg" alt="whoami — Sunanda Dey, Computer Science & Engineering, Software Dev & Startup Builder" width="100%" />
+    </td>
+    <td width="50%" align="center" valign="top">
+      <img src="./assets/panels/system-info.svg" alt="system-info — SUNANDA_OS v2.0, C, Python, JavaScript, HTML5, CSS3, REST APIs, Git, GitHub, VS Code" width="100%" />
+    </td>
+  </tr>
+  <tr>
+    <td colspan="2" align="center" valign="top">
+      <img src="./assets/panels/current-focus.svg" alt="current-focus — Building with Python, Flask, Tailwind CSS, Databases, Auth; Exploring AI/ML, Generative AI, Cybersecurity, Cloud" width="100%" />
+    </td>
+  </tr>
+</table>
 
 <p align="center">
   <img src="./assets/ui/divider.svg" alt="" width="100%" />
 </p>
 
 <!-- ======================================================================= -->
-<!-- 04–08. TECHNICAL SKILLS MATRIX (APPLIED VS. LEARNING)                   -->
+<!-- 04–08. TECHNICAL ARSENAL (VERIFIED APPLIED STACK)                       -->
 <!-- ======================================================================= -->
 <p align="center">
-  <img src="./assets/headers/tech-matrix.svg" alt="0x02 // TECH MATRIX" width="100%" />
+  <img src="./assets/headers/arsenal.svg" alt="0x02 // TECHNICAL ARSENAL" width="100%" />
 </p>
 
 <table width="100%">
   <tr>
-    <td width="50%" valign="top">
-      <h4><code>01 // PROGRAMMING LANGUAGES</code></h4>
-      <p>
-        <strong>Core &amp; Applied:</strong><br />
-        <code>C</code> &nbsp;·&nbsp; <code>Python</code> &nbsp;·&nbsp; <code>JavaScript</code>
-      </p>
+    <td width="50%" align="center" valign="top">
+      <img src="./assets/arsenal/languages.svg" alt="MOD_01 // Programming Languages: C, Python, JavaScript" width="100%" />
     </td>
-    <td width="50%" valign="top">
-      <h4><code>02 // FRONTEND DEVELOPMENT</code></h4>
-      <p>
-        <strong>Applied:</strong> <code>HTML5</code> &nbsp;·&nbsp; <code>CSS3</code> &nbsp;·&nbsp; <code>JavaScript</code> &nbsp;·&nbsp; <code>Responsive Design</code><br />
-        <strong>Learning:</strong> <code>Tailwind CSS</code>
-      </p>
+    <td width="50%" align="center" valign="top">
+      <img src="./assets/arsenal/frontend.svg" alt="MOD_02 // Frontend: HTML5, CSS3, JavaScript, Responsive UI" width="100%" />
     </td>
   </tr>
   <tr>
-    <td width="50%" valign="top">
-      <h4><code>03 // BACKEND DEVELOPMENT</code></h4>
-      <p>
-        <strong>Applied:</strong> <code>Python</code> &nbsp;·&nbsp; <code>REST APIs</code> <sub>(API integration)</sub><br />
-        <strong>Learning:</strong> <code>Flask</code> &nbsp;·&nbsp; <code>Database Management</code> &nbsp;·&nbsp; <code>Authentication</code>
-      </p>
+    <td width="50%" align="center" valign="top">
+      <img src="./assets/arsenal/backend.svg" alt="MOD_03 // Backend & APIs: Python, REST APIs" width="100%" />
     </td>
-    <td width="50%" valign="top">
-      <h4><code>04 // DEVELOPER TOOLS</code></h4>
-      <p>
-        <strong>Workflow &amp; Environment:</strong><br />
-        <code>Git</code> &nbsp;·&nbsp; <code>GitHub</code> &nbsp;·&nbsp; <code>VS Code</code> &nbsp;·&nbsp; <code>Linux</code> &nbsp;·&nbsp; <code>Antigravity</code>
-      </p>
+    <td width="50%" align="center" valign="top">
+      <img src="./assets/arsenal/databases.svg" alt="MOD_04 // Databases: JSON Payloads (No external SQL/NoSQL DB deployed yet)" width="100%" />
     </td>
   </tr>
   <tr>
-    <td colspan="2" valign="top">
-      <h4><code>05 // EMERGING TECHNOLOGIES</code> &nbsp;<sub><code>[EXPLORING]</code></sub></h4>
-      <p>
-        <code>AI/ML</code> &nbsp;·&nbsp; <code>Generative AI</code> &nbsp;·&nbsp; <code>Cybersecurity</code> &nbsp;·&nbsp; <code>Cloud Computing</code>
-      </p>
+    <td colspan="2" align="center" valign="top">
+      <img src="./assets/arsenal/tools.svg" alt="MOD_05 // Development Tools: Git, GitHub, VS Code, Linux, GitHub Actions, Antigravity" width="100%" />
     </td>
   </tr>
 </table>

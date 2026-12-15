@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 110" width="440" height="110" role="img" aria-label="MOD_04 // DATABASES">
+  <defs><style>.mono { font-family: "JetBrains Mono", "Fira Code", "SF Mono", Consolas, monospace; } @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.25; } } .led { animation: pulse 2s ease-in-out infinite; }</style></defs>
+  <rect width="440" height="110" fill="#000000"/>
+  <rect x="1" y="1" width="438" height="108" fill="#040001" stroke="#2D060D" stroke-width="1.5"/>
+  <g fill="#DC143C" shape-rendering="crispEdges"><rect x="1" y="1" width="10" height="2"/><rect x="1" y="1" width="2" height="10"/><rect x="429" y="1" width="10" height="2"/><rect x="437" y="1" width="2" height="10"/></g>
+  <rect x="2" y="2" width="436" height="25" fill="#080103"/><line x1="2" y1="27" x2="438" y2="27" stroke="#2D060D" stroke-width="1"/>
+  <rect class="led" x="12" y="11" width="7" height="7" fill="#FF1E38" shape-rendering="crispEdges"/>
+  <text x="26" y="18" class="mono" font-size="10.5" font-weight="700" fill="#F5F5F5" letter-spacing="1">MOD_04 // DATABASES</text>
+  <text x="424" y="18" text-anchor="end" class="mono" font-size="9.5" fill="#DC143C" letter-spacing="1">[LOCAL]</text>
+  <rect x="16" y="38" width="198" height="40" fill="#090103" stroke="#3A0A12" stroke-width="1"/><rect x="16" y="38" width="3" height="40" fill="#DC143C" shape-rendering="crispEdges"/><g fill="#DC143C" shape-rendering="crispEdges"><rect x="32" y="46" width="6" height="3"/><rect x="44" y="46" width="6" height="3"/><rect x="29" y="49" width="3" height="3"/><rect x="29" y="52" width="3" height="3"/><rect x="26" y="55" width="3" height="3"/><rect x="47" y="55" width="3" height="3"/><rect x="26" y="58" width="3" height="3"/><rect x="47" y="58" width="3" height="3"/><rect x="29" y="61" width="3" height="3"/><rect x="44" y="61" width="3" height="3"/><rect x="29" y="64" width="3" height="3"/><rect x="44" y="64" width="3" height="3"/><rect x="32" y="67" width="6" height="3"/><rect x="44" y="67" width="6" height="3"/></g>
+  <text x="58" y="58" class="mono" font-size="11.5" font-weight="700" fill="#F5F5F5">JSON</text>
+  <text x="58" y="71" class="mono" font-size="9" fill="#A1A1AA">API Payloads</text>
+  <rect x="222" y="38" width="198" height="40" fill="#060102" stroke="#26060C" stroke-width="1" stroke-dasharray="4 3"/><text x="234" y="56" class="mono" font-size="10" font-weight="700" fill="#DC143C">[EXTERNAL_DB: NONE]</text><text x="234" y="70" class="mono" font-size="9" fill="#71717A">No SQL/NoSQL deployed yet</text>
+  <text x="16" y="98" class="mono" font-size="9.5" fill="#71717A" letter-spacing="1">// STRUCTURED DATA &amp; STORAGE STATUS</text>
+</svg>

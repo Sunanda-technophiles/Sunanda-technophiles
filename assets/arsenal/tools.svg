@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 108" width="900" height="108" role="img" aria-label="MOD_05 // DEVELOPMENT TOOLS">
+  <defs>
+    <style>
+      .mono { font-family: "JetBrains Mono", "Fira Code", "SF Mono", Consolas, monospace; }
+      @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.25; } }
+      .led { animation: pulse 2s ease-in-out 0.4s infinite; }
+    </style>
+  </defs>
+  <rect width="900" height="108" fill="#000000"/>
+  <rect x="1" y="1" width="898" height="106" fill="#040001" stroke="#2D060D" stroke-width="1.5"/>
+  <g fill="#DC143C" shape-rendering="crispEdges">
+    <rect x="1" y="1" width="12" height="2"/><rect x="1" y="1" width="2" height="12"/>
+    <rect x="887" y="1" width="12" height="2"/><rect x="897" y="1" width="2" height="12"/>
+    <rect x="1" y="105" width="12" height="2"/><rect x="1" y="95" width="2" height="12"/>
+    <rect x="887" y="105" width="12" height="2"/><rect x="897" y="95" width="2" height="12"/>
+  </g>
+  <rect x="2" y="2" width="896" height="25" fill="#080103"/>
+  <line x1="2" y1="27" x2="898" y2="27" stroke="#2D060D" stroke-width="1"/>
+  <rect class="led" x="14" y="11" width="7" height="7" fill="#FF1E38" shape-rendering="crispEdges"/>
+  <text x="28" y="18" class="mono" font-size="10.5" font-weight="700" fill="#F5F5F5" letter-spacing="1.2">MOD_05 // DEVELOPMENT TOOLS</text>
+  <text x="882" y="18" text-anchor="end" class="mono" font-size="9.5" fill="#DC143C" letter-spacing="1.2">[ENVIRONMENT: READY]</text>
+  <rect x="16" y="40" width="138" height="40" fill="#090103" stroke="#3A0A12" stroke-width="1"/><rect x="16" y="40" width="3" height="40" fill="#DC143C" shape-rendering="crispEdges"/><g fill="#DC143C" shape-rendering="crispEdges"><rect x="35" y="48" width="6" height="3"/><rect x="32" y="51" width="3" height="3"/><rect x="41" y="51" width="3" height="3"/><rect x="29" y="54" width="3" height="3"/><rect x="35" y="54" width="6" height="3"/><rect x="44" y="54" width="3" height="3"/><rect x="26" y="57" width="3" height="3"/><rect x="35" y="57" width="6" height="3"/><rect x="47" y="57" width="3" height="3"/><rect x="26" y="60" width="3" height="3"/><rect x="32" y="60" width="3" height="3"/><rect x="41" y="60" width="3" height="3"/><rect x="47" y="60" width="3" height="3"/><rect x="29" y="63" width="3" height="3"/><rect x="44" y="63" width="3" height="3"/><rect x="32" y="66" width="3" height="3"/><rect x="41" y="66" width="3" height="3"/><rect x="35" y="69" width="6" height="3"/></g>
+  <text x="58" y="64" class="mono" font-size="11.5" font-weight="700" fill="#F5F5F5">Git</text>
+  
+  <rect x="162" y="40" width="138" height="40" fill="#090103" stroke="#3A0A12" stroke-width="1"/><rect x="162" y="40" width="3" height="40" fill="#DC143C" shape-rendering="crispEdges"/><g fill="#DC143C" shape-rendering="crispEdges"><rect x="178" y="48" width="12" height="3"/><rect x="175" y="51" width="3" height="3"/><rect x="190" y="51" width="3" height="3"/><rect x="172" y="54" width="3" height="3"/><rect x="178" y="54" width="3" height="3"/><rect x="187" y="54" width="3" height="3"/><rect x="193" y="54" width="3" height="3"/><rect x="172" y="57" width="3" height="3"/><rect x="193" y="57" width="3" height="3"/><rect x="172" y="60" width="3" height="3"/><rect x="178" y="60" width="3" height="3"/><rect x="187" y="60" width="3" height="3"/><rect x="193" y="60" width="3" height="3"/><rect x="175" y="63" width="3" height="3"/><rect x="181" y="63" width="6" height="3"/><rect x="190" y="63" width="3" height="3"/><rect x="178" y="66" width="3" height="3"/><rect x="187" y="66" width="3" height="3"/><rect x="178" y="69" width="12" height="3"/></g>
+  <text x="204" y="64" class="mono" font-size="11.5" font-weight="700" fill="#F5F5F5">GitHub</text>
+  
+  <rect x="308" y="40" width="138" height="40" fill="#090103" stroke="#3A0A12" stroke-width="1"/><rect x="308" y="40" width="3" height="40" fill="#DC143C" shape-rendering="crispEdges"/><g fill="#DC143C" shape-rendering="crispEdges"><rect x="336" y="48" width="6" height="3"/><rect x="318" y="51" width="3" height="3"/><rect x="333" y="51" width="9" height="3"/><rect x="321" y="54" width="3" height="3"/><rect x="330" y="54" width="6" height="3"/><rect x="339" y="54" width="3" height="3"/><rect x="324" y="57" width="9" height="3"/><rect x="339" y="57" width="3" height="3"/><rect x="324" y="60" width="9" height="3"/><rect x="339" y="60" width="3" height="3"/><rect x="321" y="63" width="3" height="3"/><rect x="330" y="63" width="6" height="3"/><rect x="339" y="63" width="3" height="3"/><rect x="318" y="66" width="3" height="3"/><rect x="333" y="66" width="9" height="3"/><rect x="336" y="69" width="6" height="3"/></g>
+  <text x="350" y="64" class="mono" font-size="11.5" font-weight="700" fill="#F5F5F5">VS Code</text>
+  
+  <rect x="454" y="40" width="138" height="40" fill="#090103" stroke="#3A0A12" stroke-width="1"/><rect x="454" y="40" width="3" height="40" fill="#DC143C" shape-rendering="crispEdges"/><g fill="#DC143C" shape-rendering="crispEdges"><rect x="470" y="48" width="12" height="3"/><rect x="467" y="51" width="3" height="3"/><rect x="482" y="51" width="3" height="3"/><rect x="467" y="54" width="18" height="3"/><rect x="464" y="57" width="3" height="3"/><rect x="470" y="57" width="12" height="3"/><rect x="485" y="57" width="3" height="3"/><rect x="464" y="60" width="3" height="3"/><rect x="470" y="60" width="12" height="3"/><rect x="485" y="60" width="3" height="3"/><rect x="467" y="63" width="3" height="3"/><rect x="482" y="63" width="3" height="3"/><rect x="464" y="66" width="6" height="3"/><rect x="482" y="66" width="6" height="3"/></g>
+  <g fill="#FF8FA3" shape-rendering="crispEdges"><rect x="470" y="51" width="12" height="3"/></g>
+  <text x="496" y="64" class="mono" font-size="11.5" font-weight="700" fill="#F5F5F5">Linux</text>
+  
+  <rect x="600" y="40" width="138" height="40" fill="#090103" stroke="#3A0A12" stroke-width="1"/><rect x="600" y="40" width="3" height="40" fill="#DC143C" shape-rendering="crispEdges"/><g fill="#DC143C" shape-rendering="crispEdges"><rect x="619" y="48" width="6" height="3"/><rect x="616" y="51" width="3" height="3"/><rect x="625" y="51" width="3" height="3"/><rect x="613" y="54" width="3" height="3"/><rect x="628" y="54" width="3" height="3"/><rect x="610" y="57" width="3" height="3"/><rect x="619" y="57" width="6" height="3"/><rect x="631" y="57" width="3" height="3"/><rect x="610" y="60" width="3" height="3"/><rect x="619" y="60" width="6" height="3"/><rect x="631" y="60" width="3" height="3"/><rect x="613" y="63" width="3" height="3"/><rect x="628" y="63" width="3" height="3"/><rect x="616" y="66" width="3" height="3"/><rect x="625" y="66" width="3" height="3"/><rect x="619" y="69" width="6" height="3"/></g>
+  <g fill="#FF8FA3" shape-rendering="crispEdges"><rect x="619" y="51" width="6" height="3"/></g>
+  <text x="642" y="64" class="mono" font-size="11.5" font-weight="700" fill="#F5F5F5">GH Actions</text>
+  
+  <rect x="746" y="40" width="138" height="40" fill="#090103" stroke="#3A0A12" stroke-width="1"/><rect x="746" y="40" width="3" height="40" fill="#DC143C" shape-rendering="crispEdges"/><g fill="#DC143C" shape-rendering="crispEdges"><rect x="765" y="48" width="6" height="3"/><rect x="762" y="51" width="3" height="3"/><rect x="771" y="51" width="3" height="3"/><rect x="759" y="54" width="6" height="3"/><rect x="771" y="54" width="6" height="3"/><rect x="756" y="57" width="3" height="3"/><rect x="765" y="57" width="6" height="3"/><rect x="777" y="57" width="3" height="3"/><rect x="756" y="60" width="24" height="3"/><rect x="756" y="63" width="3" height="3"/><rect x="777" y="63" width="3" height="3"/><rect x="756" y="66" width="3" height="3"/><rect x="777" y="66" width="3" height="3"/></g>
+  <g fill="#FF8FA3" shape-rendering="crispEdges"><rect x="765" y="51" width="6" height="3"/></g>
+  <text x="788" y="64" class="mono" font-size="11.5" font-weight="700" fill="#F5F5F5">Antigravity</text>
+  
+  <text x="16" y="97" class="mono" font-size="9.5" fill="#71717A" letter-spacing="1">// DAILY WORKFLOW, VERSION CONTROL, OS &amp; CI/CD AUTOMATION</text>
+</svg>
