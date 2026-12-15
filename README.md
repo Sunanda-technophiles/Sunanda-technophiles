@@ -10,21 +10,11 @@
 </p>
 
 <!-- ======================================================================= -->
-<!-- 02. DEVELOPER IDENTITY & PORTRAIT                                       -->
+<!-- 02. DEVELOPER IDENTITY DOSSIER                                          -->
 <!-- ======================================================================= -->
-<table width="100%">
-  <tr>
-    <td width="42%" align="center" valign="middle">
-      <img src="./assets/sunanda-pixel-art.png" alt="SUNANDA DEY — Pixel-Art Developer Portrait" width="330" />
-    </td>
-    <td width="58%" align="left" valign="middle">
-      <h3>SUNANDA DEY &nbsp;<sub><code>@Sunanda-technophiles</code></sub></h3>
-      <p><strong>Computer Science &amp; Engineering &nbsp;·&nbsp; Software Developer &nbsp;·&nbsp; Startup Builder</strong></p>
-      <p>Building practical digital products and clean web software while exploring AI/ML, cybersecurity, and full-stack systems.</p>
-      <p><sub><code>SOFTWARE ENGINEERING</code> &nbsp;·&nbsp; <code>FULL-STACK DEV</code> &nbsp;·&nbsp; <code>PRODUCT BUILDING</code></sub></p>
-    </td>
-  </tr>
-</table>
+<p align="center">
+  <img src="./assets/banners/identity-dossier.svg" alt="SUNANDA DEY (@Sunanda-technophiles) — CS&E Engineer, Software Developer, Startup Builder" width="100%" />
+</p>
 
 <p align="center">
   <img src="./assets/ui/divider.svg" alt="" width="100%" />
