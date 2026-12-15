@@ -6,21 +6,21 @@
 </p>
 
 <!-- ======================================================================= -->
-<!-- 02. DEVELOPER IDENTITY & TAGLINE                                        -->
+<!-- 02. DEVELOPER IDENTITY & PORTRAIT                                       -->
 <!-- ======================================================================= -->
-<div align="center">
-
-  <h3><code>@Sunanda-technophiles</code> &nbsp;•&nbsp; Full Stack Developer &nbsp;|&nbsp; Creative Developer &nbsp;|&nbsp; Tech Enthusiast</h3>
-
-  <p>
-    <sub><em>"Building beautiful digital experiences with code — minimal, intentional, and engineered for the modern web."</em></sub>
-  </p>
-
-</div>
-
-<p align="center">
-  <img src="./assets/sunanda-pixel-art.png" alt="SUNANDA DEY — Pixel-Art Cyberpunk Workspace Portrait" width="92%" />
-</p>
+<table width="100%">
+  <tr>
+    <td width="42%" align="center" valign="middle">
+      <img src="./assets/sunanda-pixel-art.png" alt="SUNANDA DEY — Pixel-Art Developer Portrait" width="330" />
+    </td>
+    <td width="58%" align="left" valign="middle">
+      <h3>SUNANDA DEY &nbsp;<sub><code>@Sunanda-technophiles</code></sub></h3>
+      <p><strong>Full Stack Developer &nbsp;·&nbsp; Creative Developer &nbsp;·&nbsp; Tech Enthusiast</strong></p>
+      <p>Building beautiful digital experiences with code — focused on web development, software engineering, and clean interface craft.</p>
+      <p><sub><code>WEB DEVELOPMENT</code> &nbsp;·&nbsp; <code>FULL STACK</code> &nbsp;·&nbsp; <code>SOFTWARE ENGINEERING</code></sub></p>
+    </td>
+  </tr>
+</table>
 
 <p align="center">
   <img src="./assets/ui/divider.svg" alt="" width="100%" />
