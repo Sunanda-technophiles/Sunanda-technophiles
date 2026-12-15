@@ -1,0 +1,120 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 176" width="900" height="176" role="img" aria-label="NOW PLAYING.exe — Darkside, Criminal, Skyfall, Mockingbird, Shape of You, Rasputin">
+  <defs>
+    <pattern id="np-grid" width="16" height="16" patternUnits="userSpaceOnUse">
+      <path d="M 16 0 L 0 0 0 16" fill="none" stroke="#110205" stroke-width="1"/>
+    </pattern>
+    <linearGradient id="btn-glow" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#240208"/>
+      <stop offset="100%" stop-color="#0B0002"/>
+    </linearGradient>
+    <style>
+      .mono { font-family: "JetBrains Mono", "Fira Code", "SF Mono", Consolas, monospace; }
+      @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
+      @keyframes eqA { 0%, 100% { transform: scaleY(0.35); } 50% { transform: scaleY(1); } }
+      @keyframes eqB { 0%, 100% { transform: scaleY(0.9); } 50% { transform: scaleY(0.28); } }
+      @keyframes eqC { 0%, 100% { transform: scaleY(0.5); } 50% { transform: scaleY(1); } }
+      @keyframes btnPulse { 0%, 100% { stroke-opacity: 1; } 50% { stroke-opacity: 0.45; } }
+      .led { animation: pulse 1.6s ease-in-out infinite; }
+      .bar { transform-box: fill-box; transform-origin: bottom; }
+      .e1 { animation: eqA 1.1s steps(3, end) infinite; }
+      .e2 { animation: eqB 0.9s steps(3, end) infinite; }
+      .e3 { animation: eqC 1.3s steps(4, end) infinite; }
+      .glow-btn { animation: btnPulse 2.2s ease-in-out infinite; }
+    </style>
+  </defs>
+
+  <!-- Pure Black Terminal Container -->
+  <rect width="900" height="176" fill="#000000"/>
+  <rect width="900" height="176" fill="url(#np-grid)"/>
+  <rect x="10" y="6" width="880" height="164" fill="#040001" stroke="#2D060D" stroke-width="1.5"/>
+
+  <!-- Crimson Pixel Corner Brackets -->
+  <g fill="#DC143C" shape-rendering="crispEdges">
+    <rect x="8" y="4" width="16" height="2"/><rect x="8" y="4" width="2" height="16"/>
+    <rect x="876" y="4" width="16" height="2"/><rect x="890" y="4" width="2" height="16"/>
+    <rect x="8" y="168" width="16" height="2"/><rect x="8" y="154" width="2" height="16"/>
+    <rect x="876" y="168" width="16" height="2"/><rect x="890" y="154" width="2" height="16"/>
+  </g>
+
+  <!-- Terminal Header Bar -->
+  <rect x="11" y="7" width="878" height="24" fill="#080103"/>
+  <line x1="11" y1="31" x2="889" y2="31" stroke="#2D060D" stroke-width="1"/>
+  <rect class="led" x="24" y="16" width="6" height="6" fill="#FF1E38" shape-rendering="crispEdges"/>
+  <text x="38" y="23" class="mono" font-size="10.5" font-weight="700" fill="#F5F5F5" letter-spacing="1.4">
+    NOW PLAYING.exe <tspan fill="#71717A" font-weight="400">//</tspan> <tspan fill="#DC143C">AUDIO_DAEMON</tspan>
+  </text>
+  <text x="874" y="23" text-anchor="end" class="mono" font-size="10" fill="#71717A" letter-spacing="1.2">
+    [SPOTIFY // EXTERNAL_LINK]
+  </text>
+
+  <!-- Left Pixel-Art Audio Deck Icon (56x56) -->
+  <g transform="translate(24, 46)" shape-rendering="crispEdges">
+    <rect x="0" y="0" width="64" height="64" fill="#080103" stroke="#3A0A12" stroke-width="1.2"/>
+    <!-- Pixel Disc / Deck -->
+    <rect x="16" y="10" width="32" height="4" fill="#8B0000"/>
+    <rect x="12" y="14" width="40" height="4" fill="#DC143C"/>
+    <rect x="10" y="18" width="44" height="28" fill="#120205" stroke="#DC143C" stroke-width="2"/>
+    <rect x="12" y="46" width="40" height="4" fill="#DC143C"/>
+    <rect x="16" y="50" width="32" height="4" fill="#8B0000"/>
+    <rect x="24" y="24" width="16" height="16" fill="#8B0000"/>
+    <rect x="28" y="28" width="8" height="8" fill="#FF1E38"/>
+    <rect x="30" y="30" width="4" height="4" fill="#000000"/>
+  </g>
+
+  <!-- Track & Artist Info -->
+  <text x="104" y="58" class="mono" font-size="10" fill="#DC143C" font-weight="700" letter-spacing="1.4">
+    &gt; FEATURED_TRACK
+  </text>
+  <text x="104" y="82" class="mono" font-size="20" font-weight="800" fill="#F5F5F5" letter-spacing="0.8">
+    Darkside
+  </text>
+  <text x="104" y="102" class="mono" font-size="11.5" fill="#A1A1AA">
+    Alan Walker <tspan fill="#52525B">·</tspan> <tspan fill="#71717A">Cyberdeck Rotation</tspan>
+  </text>
+
+  <!-- Minimal Waveform Visual -->
+  <g shape-rendering="crispEdges">
+    <rect x="392" y="83" width="3" height="6" fill="#6B0014"/><rect x="397" y="81" width="3" height="10" fill="#6B0014"/><rect x="402" y="78" width="3" height="16" fill="#6B0014"/><rect x="407" y="75" width="3" height="22" fill="#DC143C"/><rect x="412" y="79" width="3" height="14" fill="#6B0014"/><rect x="417" y="72" width="3" height="28" fill="#FF1E38"/><rect x="422" y="77" width="3" height="18" fill="#DC143C"/><rect x="427" y="80" width="3" height="12" fill="#6B0014"/><rect x="432" y="73" width="3" height="26" fill="#DC143C"/><rect x="437" y="70" width="3" height="32" fill="#FF1E38"/><rect x="442" y="76" width="3" height="20" fill="#DC143C"/><rect x="447" y="79" width="3" height="14" fill="#6B0014"/><rect x="452" y="74" width="3" height="24" fill="#DC143C"/><rect x="457" y="71" width="3" height="30" fill="#FF1E38"/><rect x="462" y="78" width="3" height="16" fill="#6B0014"/><rect x="467" y="81" width="3" height="10" fill="#6B0014"/><rect x="472" y="76" width="3" height="20" fill="#DC143C"/><rect x="477" y="72" width="3" height="28" fill="#FF1E38"/><rect x="482" y="74" width="3" height="24" fill="#DC143C"/><rect x="487" y="79" width="3" height="14" fill="#6B0014"/><rect x="492" y="77" width="3" height="18" fill="#DC143C"/><rect x="497" y="73" width="3" height="26" fill="#DC143C"/><rect x="502" y="69" width="3" height="34" fill="#FF1E38"/><rect x="507" y="75" width="3" height="22" fill="#DC143C"/><rect x="512" y="79" width="3" height="14" fill="#6B0014"/><rect x="517" y="76" width="3" height="20" fill="#DC143C"/><rect x="522" y="73" width="3" height="26" fill="#DC143C"/><rect x="527" y="78" width="3" height="16" fill="#6B0014"/><rect x="532" y="80" width="3" height="12" fill="#6B0014"/><rect x="537" y="74" width="3" height="24" fill="#DC143C"/><rect x="542" y="71" width="3" height="30" fill="#FF1E38"/><rect x="547" y="76" width="3" height="20" fill="#DC143C"/><rect x="552" y="79" width="3" height="14" fill="#6B0014"/><rect x="557" y="77" width="3" height="18" fill="#DC143C"/><rect x="562" y="73" width="3" height="26" fill="#DC143C"/><rect x="567" y="75" width="3" height="22" fill="#DC143C"/><rect x="572" y="80" width="3" height="12" fill="#6B0014"/><rect x="577" y="78" width="3" height="16" fill="#6B0014"/><rect x="582" y="75" width="3" height="22" fill="#DC143C"/><rect x="587" y="79" width="3" height="14" fill="#6B0014"/><rect x="592" y="81" width="3" height="10" fill="#6B0014"/><rect x="597" y="78" width="3" height="16" fill="#6B0014"/><rect x="602" y="80" width="3" height="12" fill="#6B0014"/><rect x="607" y="82" width="3" height="8" fill="#6B0014"/>
+  </g>
+  <text x="392" y="114" class="mono" font-size="9.5" fill="#71717A" letter-spacing="1">
+    SIGNAL_WAVEFORM // 320KBPS
+  </text>
+
+  <!-- Glowing CLICK TO LISTEN Button -->
+  <g>
+    <rect x="648" y="52" width="226" height="48" fill="none" stroke="#8B0000" stroke-width="3" opacity="0.35"/>
+    <rect class="glow-btn" x="650" y="54" width="222" height="44" fill="url(#btn-glow)" stroke="#FF1E38" stroke-width="1.5"/>
+    <rect x="650" y="54" width="4" height="44" fill="#FF1E38" shape-rendering="crispEdges"/>
+    <text x="762" y="81" text-anchor="middle" class="mono" font-size="12" font-weight="700" fill="#F5F5F5" letter-spacing="1.2">
+      <tspan fill="#FF1E38">&#9654;</tspan> CLICK TO LISTEN
+    </text>
+  </g>
+
+  <!-- Queue Divider & Tracklist -->
+  <line x1="24" y1="126" x2="876" y2="126" stroke="#1C0408" stroke-width="1"/>
+  <text x="24" y="148" class="mono" font-size="10.5" fill="#A1A1AA">
+    <tspan fill="#DC143C" font-weight="700">PLAYLIST_QUEUE:</tspan>
+    <tspan fill="#D4D4D8"> 01. Criminal</tspan>
+    <tspan fill="#52525B"> · </tspan>
+    <tspan fill="#FF1E38" font-weight="700">02. Darkside</tspan>
+    <tspan fill="#52525B"> · </tspan>
+    <tspan fill="#D4D4D8">03. Skyfall</tspan>
+    <tspan fill="#52525B"> · </tspan>
+    <tspan fill="#D4D4D8">04. Mockingbird</tspan>
+    <tspan fill="#52525B"> · </tspan>
+    <tspan fill="#D4D4D8">05. Shape of You</tspan>
+    <tspan fill="#52525B"> · </tspan>
+    <tspan fill="#D4D4D8">06. Rasputin</tspan>
+  </text>
+
+  <!-- Subtle Right Equalizer Decoration -->
+  <g shape-rendering="crispEdges">
+    <rect class="bar e1" x="824" y="135" width="4" height="18" fill="#5C0000"/>
+    <rect class="bar e2" x="831" y="135" width="4" height="18" fill="#DC143C"/>
+    <rect class="bar e3" x="838" y="135" width="4" height="18" fill="#FF1E38"/>
+    <rect class="bar e2" x="845" y="135" width="4" height="18" fill="#8B0000"/>
+    <rect class="bar e1" x="852" y="135" width="4" height="18" fill="#DC143C"/>
+    <rect class="bar e3" x="859" y="135" width="4" height="18" fill="#FF1E38"/>
+    <rect class="bar e2" x="866" y="135" width="4" height="18" fill="#8B0000"/>
+  </g>
+</svg>

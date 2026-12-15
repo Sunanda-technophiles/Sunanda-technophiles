@@ -257,6 +257,16 @@
 </p>
 
 <!-- ======================================================================= -->
+<!-- AUDIO DAEMON // NOW PLAYING.exe (SPOTIFY EXTERNAL LINK)                 -->
+<!-- Replace href below with your personal Spotify playlist URL when ready   -->
+<!-- ======================================================================= -->
+<p align="center">
+  <a href="https://open.spotify.com/search/Darkside%20Alan%20Walker">
+    <img src="./assets/banners/now-playing.svg" alt="NOW PLAYING.exe — Darkside by Alan Walker (Queue: Criminal, Darkside, Skyfall, Mockingbird, Shape of You, Rasputin) — Click to Listen on Spotify" width="100%" />
+  </a>
+</p>
+
+<!-- ======================================================================= -->
 <!-- ASCII-ART TERMINAL IDENTITY SIGNATURE                                   -->
 <!-- ======================================================================= -->
 <p align="center">
