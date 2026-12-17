@@ -438,7 +438,26 @@
       });
     }
 
+    function setCreatorSurfaceActive(isActive) {
+      document.body.classList.toggle("is-creator-surface", Boolean(isActive));
+      if (!creatorSurfaceVideo) return;
+      if (isActive && !reducedMotion) {
+        try {
+          creatorSurfaceVideo.currentTime = 0;
+          const p = creatorSurfaceVideo.play();
+          if (p && typeof p.catch === "function") p.catch(() => {});
+        } catch (_err) {
+          /* Poster fallback covers restricted autoplay */
+        }
+      } else {
+        creatorSurfaceVideo.pause();
+      }
+    }
+
     function showBridgeWelcome() {
+      ++travelVideoToken;
+      hideTravelVideo();
+      setCreatorSurfaceActive(false);
       mode = "bridge";
       activeDestId = null;
       syncBodyMode(mode);
@@ -458,6 +477,7 @@
     function returnToCockpit() {
       ++travelVideoToken;
       hideTravelVideo();
+      setCreatorSurfaceActive(false);
       mode = "cruise";
       activeDestId = null;
       syncBodyMode(mode);
@@ -479,6 +499,10 @@
     const travelVideo = document.getElementById("travel-video");
     const travelVideoPhase = document.getElementById("travel-video-phase");
     const travelVideoDestination = document.getElementById("travel-video-destination");
+    const skipTravelBtn = document.getElementById("skip-travel-btn");
+    const creatorSurfaceVideo = document.getElementById("creator-surface-video");
+    const creatorEmberFx = document.getElementById("creator-ember-fx");
+    const replayCreatorDescentBtn = document.getElementById("replay-creator-descent-btn");
 
     // Put the six Google Flow destination clips in assets/world/videos/.
     // Filenames are intentionally explicit so they are easy to replace.
@@ -492,31 +516,63 @@
     };
 
     let travelVideoToken = 0;
+    let activeTravelDest = null;
 
     function hideTravelVideo() {
       if (!travelVideoStage || !travelVideo) return;
+      travelVideo.ontimeupdate = null;
+      travelVideo.onended = null;
+      travelVideo.onerror = null;
       travelVideo.pause();
       travelVideo.removeAttribute("src");
       travelVideo.load();
       travelVideoStage.hidden = true;
+      activeTravelDest = null;
+    }
+
+    if (skipTravelBtn) {
+      skipTravelBtn.addEventListener("click", () => {
+        if (!activeTravelDest) return;
+        const dest = activeTravelDest;
+        ++travelVideoToken;
+        hideTravelVideo();
+        openDockedVisor(dest);
+      });
     }
 
     function playDestinationClip(dest, token) {
       const clip = travelClips[dest.id];
       if (!travelVideoStage || !travelVideo || !clip || reducedMotion) return false;
 
+      activeTravelDest = dest;
       travelVideoStage.hidden = false;
       travelVideoStage.setAttribute("aria-hidden", "false");
-      travelVideoPhase.textContent = "WARP TRANSIT";
+      travelVideoPhase.textContent = dest.id === "house" ? "ORBITAL APPROACH // SEC-01" : "WARP TRANSIT";
       travelVideoDestination.textContent = dest.title;
       travelVideo.src = clip;
       travelVideo.currentTime = 0;
       travelVideo.load();
 
+      if (dest.id === "house" && creatorSurfaceVideo) {
+        creatorSurfaceVideo.load();
+      }
+
       const fallbackToScene = () => {
         if (token !== travelVideoToken) return;
         hideTravelVideo();
         runFallbackTravel(dest);
+      };
+
+      travelVideo.ontimeupdate = () => {
+        if (token !== travelVideoToken || dest.id !== "house") return;
+        const ct = travelVideo.currentTime;
+        if (ct >= 8.8) {
+          travelVideoPhase.textContent = "FINAL APPROACH // LANDING PAD H-01";
+        } else if (ct >= 5.2) {
+          travelVideoPhase.textContent = "THERMAL ATMOSPHERIC PLUNGE";
+        } else {
+          travelVideoPhase.textContent = "ORBITAL APPROACH // SEC-01";
+        }
       };
 
       travelVideo.onerror = fallbackToScene;
@@ -566,6 +622,7 @@
       if (navSwitchBay) navSwitchBay.classList.remove("is-open");
       if (mobileNavToggle) mobileNavToggle.setAttribute("aria-expanded", "false");
 
+      setCreatorSurfaceActive(false);
       mode = "traveling";
       activeDestId = dest.id;
       syncBodyMode(mode);
@@ -587,11 +644,12 @@
       mode = "docked";
       activeDestId = dest.id;
       syncBodyMode(mode);
+      setCreatorSurfaceActive(dest.id === "house");
       discoveredSet.add(dest.id);
       if (warpBanner) warpBanner.hidden = true;
       if (canopyTargets) canopyTargets.hidden = true;
       if (canopyActions) canopyActions.hidden = true;
-      if (returnWorldBtn) returnWorldBtn.hidden = false;
+      if (returnWorldBtn) returnWorldBtn.hidden = dest.id === "house";
 
       if (locationStage) {
         locationStage.hidden = false;
@@ -600,8 +658,79 @@
       document.querySelectorAll(".dest-view").forEach((view) => {
         view.hidden = view.id !== `dest-${dest.id}`;
       });
-      updateMissionHud(`DOCKED // ${dest.title}`, false);
+      updateMissionHud(
+        dest.id === "house" ? "SURFACE // PAD H-01 CREATOR PLANET" : `DOCKED // ${dest.title}`,
+        false
+      );
       updateProgressHud();
+    }
+
+    // Sync Creator Planet world landmark pins <-> editorial chapters cleanly
+    const creatorPins = Array.from(document.querySelectorAll("[data-creator-pin]"));
+    const houseTabs = Array.from(document.querySelectorAll("[data-rail='house']"));
+    if (creatorPins.length && houseTabs.length) {
+      const syncCreatorChapter = (tabKey) => {
+        creatorPins.forEach((pin) => pin.classList.toggle("is-active", pin.dataset.creatorPin === tabKey));
+      };
+      houseTabs.forEach((tab) => {
+        tab.addEventListener("click", () => syncCreatorChapter(tab.dataset.tab));
+      });
+      creatorPins.forEach((pin) => {
+        pin.addEventListener("click", () => {
+          const targetTab = houseTabs.find((t) => t.dataset.tab === pin.dataset.creatorPin);
+          if (targetTab) targetTab.click();
+        });
+      });
+    }
+
+    if (replayCreatorDescentBtn) {
+      replayCreatorDescentBtn.addEventListener("click", () => initiateTravel("house"));
+    }
+
+    // Subtle sunlit volcanic ember motes on Creator Planet surface
+    if (creatorEmberFx && !reducedMotion) {
+      const eCtx = creatorEmberFx.getContext("2d");
+      const embers = Array.from({ length: 42 }, () => ({
+        x: Math.random(),
+        y: Math.random(),
+        vy: 0.015 + Math.random() * 0.032,
+        vx: (Math.random() - 0.5) * 0.008,
+        r: 0.8 + Math.random() * 1.6,
+        alpha: 0.18 + Math.random() * 0.45,
+      }));
+      let eW = 0;
+      let eH = 0;
+      let lastEmberTs = 0;
+      const resizeEmbers = () => {
+        const dpr = Math.min(2, global.devicePixelRatio || 1);
+        eW = Math.max(320, creatorEmberFx.clientWidth || global.innerWidth);
+        eH = Math.max(180, creatorEmberFx.clientHeight || global.innerHeight);
+        creatorEmberFx.width = Math.round(eW * dpr);
+        creatorEmberFx.height = Math.round(eH * dpr);
+        if (eCtx) eCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      };
+      resizeEmbers();
+      global.addEventListener("resize", resizeEmbers);
+      const tickEmbers = (ts) => {
+        global.requestAnimationFrame(tickEmbers);
+        if (!eCtx || mode !== "docked" || activeDestId !== "house") return;
+        const dt = Math.min(0.05, lastEmberTs ? (ts - lastEmberTs) * 0.001 : 0.016);
+        lastEmberTs = ts;
+        eCtx.clearRect(0, 0, eW, eH);
+        embers.forEach((em) => {
+          em.y -= em.vy * dt;
+          em.x += em.vx * dt;
+          if (em.y < -0.02) {
+            em.y = 1.02;
+            em.x = Math.random();
+          }
+          eCtx.fillStyle = `rgba(255, 198, 132, ${em.alpha.toFixed(2)})`;
+          eCtx.beginPath();
+          eCtx.arc(em.x * eW, em.y * eH, em.r, 0, Math.PI * 2);
+          eCtx.fill();
+        });
+      };
+      global.requestAnimationFrame(tickEmbers);
     }
 
     syncBodyMode(mode);

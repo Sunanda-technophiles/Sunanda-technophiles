@@ -168,78 +168,157 @@
         <span id="travel-video-phase" class="tvh-phase">WARP TRANSIT</span>
         <strong id="travel-video-destination" class="tvh-dest">CREATOR PLANET</strong>
       </div>
+      <button id="skip-travel-btn" type="button" class="tvh-skip">SKIP DESCENT &rarr;</button>
     </div>
 
     <!-- LAYER 3B: HOLOGRAPHIC CANOPY VISOR STAGE (Docked Planet Interfaces) -->
     <main id="location-stage" class="holo-visor-stage" hidden>
-      <!-- 01. CREATOR PLANET -->
-      <article id="dest-house" class="dest-view visor-panel" hidden>
-        <div class="visor-head">
-          <div>
-            <span class="visor-code">SEC-01 // CLASS M ORIGIN WORLD</span>
-            <h2>CREATOR PLANET</h2>
-          </div>
-          <button type="button" class="visor-undock" data-return-hub="true">&larr; UNDOCK &amp; RETURN</button>
+      <!-- 01. CREATOR PLANET (Immersive Video Surface Sanctuary) -->
+      <article id="dest-house" class="dest-view creator-sanctuary" hidden>
+        <div id="creator-surface-stage" class="creator-surface-stage" aria-hidden="true">
+          <video
+            id="creator-surface-video"
+            class="creator-surface-video"
+            src="assets/world/videos/creator-surface-loop.mp4"
+            poster="assets/world/videos/creator-surface-poster.jpg"
+            loop
+            muted
+            playsinline
+            preload="auto"
+          ></video>
+          <canvas id="creator-ember-fx" class="creator-ember-fx"></canvas>
+          <div class="creator-scrim"></div>
         </div>
 
-        <div class="visor-split">
-          <aside class="visor-rail" aria-label="Creator Planet Modules">
-            <button type="button" class="rail-btn is-active" data-rail="house" data-tab="about">Pilot Identity</button>
-            <button type="button" class="rail-btn" data-rail="house" data-tab="journey">Flight Log</button>
-            <button type="button" class="rail-btn" data-rail="house" data-tab="education">CS&amp;E Training</button>
-            <button type="button" class="rail-btn" data-rail="house" data-tab="beyond">Beyond Code</button>
-          </aside>
+        <!-- Environmental World Landmarks Mapped Onto Planet Geography -->
+        <div class="creator-landmarks" aria-label="Creator Planet Landmarks">
+          <button type="button" class="creator-pin is-active" data-creator-pin="about" style="left: 44%; top: 23%;">
+            <span class="cp-beacon"></span>
+            <span class="cp-label"><small>01 · VALLEY CITADEL</small><strong>IDENTITY</strong></span>
+          </button>
+          <button type="button" class="creator-pin" data-creator-pin="journey" style="left: 83%; top: 71%;">
+            <span class="cp-beacon"></span>
+            <span class="cp-label"><small>02 · MOLTEN VALLEY</small><strong>FLIGHT LOG</strong></span>
+          </button>
+          <button type="button" class="creator-pin" data-creator-pin="education" style="left: 87%; top: 25%;">
+            <span class="cp-beacon"></span>
+            <span class="cp-label"><small>03 · SOLAR HORIZON</small><strong>CS&amp;E ROOTS</strong></span>
+          </button>
+          <button type="button" class="creator-pin" data-creator-pin="beyond" style="left: 56%; top: 47%;">
+            <span class="cp-beacon"></span>
+            <span class="cp-label"><small>04 · VESSEL SC-01</small><strong>CREATIVE CORE</strong></span>
+          </button>
 
-          <div class="creator-grid">
-            <div class="portrait-bay">
-              <img src="assets/world/creator-portrait.jpg" alt="Portrait of Pilot Sunanda Dey" />
-              <div class="portrait-meta">
-                <span>CALLSIGN: @Sunanda-technophiles</span>
-                <span>STATUS: ACTIVE BUILDER</span>
+          <button type="button" class="pad-board-btn" data-return-hub="true" style="left: 55%; top: 74%;">
+            <span>BOARD SC-01 &middot; RETURN TO ORBIT</span>
+            <span aria-hidden="true">&rarr;</span>
+          </button>
+        </div>
+
+        <!-- Editorial Narrative Sanctuary (Left Valley Overlook) -->
+        <div class="sanctuary-shell">
+          <header class="sanctuary-top">
+            <div class="sanctuary-kicker">
+              <span class="sk-dot"></span>
+              <span>SEC-01 // ORIGIN WORLD &middot; PAD H-01</span>
+            </div>
+            <div class="sanctuary-top-actions">
+              <button id="replay-creator-descent-btn" type="button" class="sanctuary-ghost-btn">
+                <span aria-hidden="true">&#8635;</span> REPLAY DESCENT
+              </button>
+              <button type="button" class="sanctuary-return-btn" data-return-hub="true">
+                &larr; RETURN TO COCKPIT
+              </button>
+            </div>
+          </header>
+
+          <nav class="sanctuary-chapters" aria-label="Creator Planet Chapters">
+            <button type="button" class="rail-btn sanctuary-tab is-active" data-rail="house" data-tab="about">01. Identity</button>
+            <button type="button" class="rail-btn sanctuary-tab" data-rail="house" data-tab="journey">02. Journey</button>
+            <button type="button" class="rail-btn sanctuary-tab" data-rail="house" data-tab="education">03. CS&amp;E</button>
+            <button type="button" class="rail-btn sanctuary-tab" data-rail="house" data-tab="beyond">04. Creative Side</button>
+          </nav>
+
+          <div class="sanctuary-folio">
+            <div data-realm-panel="house" data-panel="about">
+              <div class="sanctuary-author">
+                <figure class="sanctuary-portrait">
+                  <img src="assets/world/creator-portrait.jpg" alt="Portrait of Pilot Sunanda Dey" />
+                </figure>
+                <div>
+                  <p class="greet">Hello traveler, welcome to my home world</p>
+                  <h2 class="sanctuary-name">Sunanda Dey</h2>
+                  <p class="role-line">@Sunanda-technophiles &middot; CS&amp;E Builder</p>
+                </div>
+              </div>
+              <p class="prose">
+                I am a Computer Science &amp; Engineering student, software developer, creative
+                technologist, and startup builder turning quiet ideas from blank editors into
+                working digital products.
+              </p>
+              <p class="prose">
+                I write code in C, Python, JavaScript, HTML5, and CSS3 while diving deeper into
+                full-stack architecture, AI/ML, cybersecurity, and interactive web worlds where craft
+                and clarity live side by side.
+              </p>
+              <div class="sig-row">
+                <span class="script-sig">Sunanda</span>
+                <span class="sanctuary-tag">Software Engineering &middot; Product Craft</span>
               </div>
             </div>
 
-            <div class="creator-copy">
-              <div data-realm-panel="house" data-panel="about">
-                <p class="greet">Hello traveler, I'm</p>
-                <h3>Sunanda Dey<span class="accent-red">_</span></h3>
-                <p class="role-line">Software Developer &middot; Creative Technologist &middot; Startup Builder</p>
-                <p class="prose">
-                  A Computer Science &amp; Engineering builder piloting ideas from blank editors to
-                  working digital products. I build software with C, Python, JavaScript, and web
-                  interfaces while exploring AI/ML, cybersecurity, and practical startup craft.
-                </p>
-                <div class="sig-row">
-                  <span class="script-sig">Sunanda</span>
-                  <span class="chip">Computer Science &amp; Engineering</span>
-                </div>
-              </div>
+            <div data-realm-panel="house" data-panel="journey" hidden>
+              <p class="sanctuary-eyebrow">CHAPTER 02 // ORIGINS &amp; EVOLUTION</p>
+              <h2 class="sanctuary-heading">From First Logic to Living Worlds</h2>
+              <ul class="sanctuary-timeline">
+                <li>
+                  <span class="st-stage">STAGE 01 // CORE FOUNDATIONS</span>
+                  <strong>Problem-Solving in C &amp; Python</strong>
+                  <p>Built algorithmic discipline, memory intuition, and clean scripting habits before touching frameworks.</p>
+                </li>
+                <li>
+                  <span class="st-stage">STAGE 02 // WEB &amp; REAL APIS</span>
+                  <strong>Interactive Interfaces &amp; Nutrient Analyzer</strong>
+                  <p>Engineered structured DOM apps integrating live external REST endpoints such as the Edamam Nutrition Analysis API.</p>
+                </li>
+                <li>
+                  <span class="st-stage">STAGE 03 // SYSTEMS, AUTOMATION &amp; CREATIVE TECH</span>
+                  <strong>SUNANDA WORLD &amp; Authorized Audio</strong>
+                  <p>Combined 12-hour GitHub Actions snake workflows, real-time 3D WebGL shaders, and live SoundCloud + Apple Music streams.</p>
+                </li>
+              </ul>
+            </div>
 
-              <div data-realm-panel="house" data-panel="journey" hidden>
-                <h3>Flight Log &amp; Evolution</h3>
-                <ul class="log-timeline">
-                  <li><strong>Stage 01 — Core Logic</strong><span>Built foundational problem-solving discipline through C &amp; Python.</span></li>
-                  <li><strong>Stage 02 — Web &amp; APIs</strong><span>Engineered DOM &amp; REST apps including Nutrient Analyzer with the Edamam API.</span></li>
-                  <li><strong>Stage 03 — Craft &amp; Automation</strong><span>Added GitHub Actions snake automation, WebGL environments, and SoundCloud + Apple Music streams.</span></li>
-                </ul>
-              </div>
+            <div data-realm-panel="house" data-panel="education" hidden>
+              <p class="sanctuary-eyebrow">CHAPTER 03 // ACADEMIC &amp; TECHNICAL DISCIPLINE</p>
+              <h2 class="sanctuary-heading">Computer Science &amp; Engineering</h2>
+              <p class="prose">
+                Rooted in CS&amp;E fundamentals: systems architecture, structured problem decomposition,
+                responsive frontend craft, and honest verification over hype.
+              </p>
+              <p class="prose">
+                Beyond core languages already shipped in repositories, I am actively practicing
+                backend workflows with Flask, utility styling with Tailwind CSS, Database Management,
+                Authentication flows, and foundational concepts across AI/ML, Generative AI, Cybersecurity,
+                and Cloud Computing.
+              </p>
+            </div>
 
-              <div data-realm-panel="house" data-panel="education" hidden>
-                <h3>Computer Science &amp; Engineering</h3>
-                <p class="prose">
-                  Focused on core software systems, structured engineering fundamentals, clean UI craft,
-                  security awareness, and continuous self-directed product building.
-                </p>
-              </div>
-
-              <div data-realm-panel="house" data-panel="beyond" hidden>
-                <h3>Captain's Reflection</h3>
-                <p class="prose">
-                  Every station in this vessel exists because technology feels richer when utility
-                  and atmosphere live together.
-                </p>
-                <button id="house-note-btn" type="button" class="holo-btn">Decode Captain's Log</button>
-                <blockquote id="house-note-reveal" class="note-card" hidden>
+            <div data-realm-panel="house" data-panel="beyond" hidden>
+              <p class="sanctuary-eyebrow">CHAPTER 04 // PERSONALITY &amp; HORIZONS</p>
+              <h2 class="sanctuary-heading">Curiosity, Sound &amp; Ambition</h2>
+              <p class="prose">
+                I care about building digital products that solve practical problems while still feeling
+                memorable and atmospheric — pairing clean engineering with music, sci-fi worldbuilding,
+                and entrepreneurial curiosity.
+              </p>
+              <p class="prose">
+                Explore the rest of the sector from your cockpit whenever you are ready: Project Planets
+                for real shipped repos, Code Station for applied skills, or Music Satellite for sound.
+              </p>
+              <div class="sanctuary-secret-row">
+                <button id="house-note-btn" type="button" class="sanctuary-action-btn">Decode Captain's Log</button>
+                <blockquote id="house-note-reveal" class="sanctuary-note" hidden>
                   "Never mistake noise for mastery. Ship real tools, stay honest about what you are learning, and keep the craft crisp."
                 </blockquote>
               </div>
