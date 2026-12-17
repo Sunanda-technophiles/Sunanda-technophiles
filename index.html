@@ -45,20 +45,38 @@
       </div>
     </div>
 
-    <!-- LAYER 1: DEEP-SPACE 3D / 2D CANVAS VIEWPORT -->
+    <!-- LAYER 1: CINEMATIC BRIDGE VIDEO STAGE + LIVE HOLOGRAM CANVAS -->
+    <div id="bridge-stage" class="bridge-stage bridge-cover-box" aria-hidden="true">
+      <video
+        id="bridge-video-loop"
+        class="bridge-video bridge-video-loop"
+        src="assets/world/bridge-loop.mp4"
+        poster="assets/world/bridge-poster.jpg"
+        loop
+        muted
+        playsinline
+        preload="auto"
+      ></video>
+      <video
+        id="bridge-video"
+        class="bridge-video bridge-video-entry"
+        src="assets/world/bridge-entry.mp4"
+        poster="assets/world/bridge-poster.jpg"
+        autoplay
+        muted
+        playsinline
+        preload="auto"
+      ></video>
+      <canvas id="bridge-live-fx" class="bridge-live-fx"></canvas>
+      <div class="bridge-holo-glow"></div>
+      <div class="bridge-vignette"></div>
+    </div>
+
     <canvas id="world-canvas" aria-label="Deep Space Panoramic Viewport"></canvas>
 
-    <!-- LAYER 2: PHYSICAL SPACECRAFT COCKPIT ARCHITECTURE (GLASS + STRUTS + HUD) -->
+    <!-- LAYER 2: OPTICAL CANOPY GLASS -->
     <div class="cockpit-architecture" aria-hidden="true">
       <div class="canopy-glare"></div>
-      <div class="strut-pillar strut-left"></div>
-      <div class="strut-pillar strut-right"></div>
-      <div class="canopy-crosshair">
-        <span class="ch-tick ch-t"></span>
-        <span class="ch-tick ch-r"></span>
-        <span class="ch-tick ch-b"></span>
-        <span class="ch-tick ch-l"></span>
-      </div>
     </div>
 
     <!-- OVERHEAD PHYSICAL EYEBROW CONSOLE -->
@@ -94,8 +112,8 @@
       </div>
     </header>
 
-    <!-- HOLOGRAPHIC WINDSHIELD TARGETING MARKERS (During Cruise Flight) -->
-    <div id="canopy-targets" class="canopy-targets" hidden aria-label="Sector Celestial Beacons"></div>
+    <!-- HOLOGRAPHIC WINDSHIELD TARGETING MARKERS (Locked 1:1 Over Bridge Hologram) -->
+    <div id="canopy-targets" class="canopy-targets bridge-cover-box" hidden aria-label="Sector Celestial Beacons"></div>
 
     <!-- HOVER TARGET RETICLE -->
     <div id="hover-reticle" class="hover-reticle" hidden aria-hidden="true">
@@ -111,24 +129,46 @@
       <span id="warp-dest-sub" class="wb-sub">Accelerating past sector stars...</span>
     </div>
 
-    <!-- LAYER 3A: BRIDGE WELCOME ENTRANCE (Inside Pilot Seat Before Engaging) -->
+    <!-- DIEGETIC CANOPY TELEMETRY STRIP & REPLAY CONTROL -->
+    <div id="canopy-actions" class="canopy-actions" hidden>
+      <div id="canopy-readout" class="canopy-readout">
+        <span class="cr-tag">HOLOGRAM NAV ARMED</span>
+        <strong class="cr-title">SELECT AN ORBITAL NODE</strong>
+        <span class="cr-sub">Hover hologram node to lock sector telemetry</span>
+      </div>
+      <button id="replay-approach-btn" type="button" class="replay-btn" title="Replay cockpit approach sequence">
+        <span aria-hidden="true">&#8635;</span>
+        <span>REPLAY BRIDGE</span>
+      </button>
+    </div>
+
+    <!-- LAYER 3A: MINIMAL DIEGETIC BRIDGE ENTRY OVERLAY (Unobstructed Galaxy) -->
     <section id="threshold-overlay" class="bridge-welcome" aria-label="Cockpit Bridge Entrance">
       <div class="welcome-projection">
-        <p class="wp-kicker">// CANOPY SEALED &middot; WELCOME ABOARD VESSEL SC-01</p>
-        <h1 class="wp-title">SUNANDA WORLD<span class="accent-red">_</span></h1>
-        <p class="wp-sub">
-          You are seated inside my personal spacecraft cockpit, cruising past six worlds
-          of code, shipped builds, music, and curiosity. Select any planet to warp and dock.
-        </p>
+        <p class="wp-kicker">PILOT SUNANDA DEY &middot; VESSEL SC-01</p>
+        <h1 class="wp-title">SUNANDA WORLD</h1>
         <div class="wp-actions">
           <button id="enter-world-btn" type="button" class="engage-btn">
-            <span>ENTER FLIGHT COCKPIT</span>
-            <span aria-hidden="true">&rarr;</span>
+            <span>ENGAGE HELM</span>
+            <span class="engage-arrow" aria-hidden="true">&rarr;</span>
           </button>
         </div>
-        <p id="renderer-badge" class="wp-engine">WEBGL COCKPIT CORE</p>
+        <div class="wp-progress-wrap" aria-hidden="true">
+          <div class="wp-progress-track"><div id="bridge-approach-bar" class="wp-progress-fill"></div></div>
+        </div>
+        <p id="renderer-badge" class="wp-engine">BRIDGE APPROACH</p>
       </div>
     </section>
+
+    <!-- FULLSCREEN DESTINATION WARP TRANSIT VIDEO STAGE -->
+    <div id="travel-video-stage" class="travel-video-stage" hidden aria-hidden="true">
+      <video id="travel-video" class="travel-video" playsinline muted preload="auto"></video>
+      <div class="travel-video-vignette"></div>
+      <div class="travel-video-hud">
+        <span id="travel-video-phase" class="tvh-phase">WARP TRANSIT</span>
+        <strong id="travel-video-destination" class="tvh-dest">CREATOR PLANET</strong>
+      </div>
+    </div>
 
     <!-- LAYER 3B: HOLOGRAPHIC CANOPY VISOR STAGE (Docked Planet Interfaces) -->
     <main id="location-stage" class="holo-visor-stage" hidden>

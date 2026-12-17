@@ -158,41 +158,310 @@
         const coords = canopyPositions[d.id] || { left: "50%", top: "50%" };
         const tm = document.createElement("button");
         tm.type = "button";
+        const holoPositions = {
+          house: { left: "38.5%", top: "35.2%" },
+          lab: { left: "53.2%", top: "31.2%" },
+          city: { left: "60.5%", top: "35.5%" },
+          music: { left: "65.8%", top: "41.8%" },
+          garden: { left: "41.5%", top: "55.5%" },
+          gate: { left: "58.2%", top: "57.8%" },
+        };
+        const placement = holoPositions[d.id] || coords;
         tm.className = "target-marker";
         tm.dataset.dest = d.id;
-        tm.style.left = coords.left;
-        tm.style.top = coords.top;
+        tm.style.left = placement.left;
+        tm.style.top = placement.top;
         tm.style.setProperty("--tm-accent", d.accent);
         tm.innerHTML = `
           <span class="tm-pip"></span>
+          <span class="tm-lead" aria-hidden="true"></span>
           <span class="tm-copy">
             <span class="tm-coord">${d.coord}</span>
             <span class="tm-title">${d.title}</span>
           </span>
         `;
-        tm.addEventListener("mouseenter", () => sceneController && sceneController.setTargetHover(d.id));
-        tm.addEventListener("mouseleave", () => sceneController && sceneController.setTargetHover(null));
+        tm.addEventListener("mouseenter", () => {
+          if (sceneController) sceneController.setTargetHover(d.id);
+          setCanopyReadout(d);
+        });
+        tm.addEventListener("mouseleave", () => {
+          if (sceneController) sceneController.setTargetHover(null);
+          setCanopyReadout(null);
+        });
+        tm.addEventListener("focus", () => setCanopyReadout(d));
+        tm.addEventListener("blur", () => setCanopyReadout(null));
         tm.addEventListener("click", () => initiateTravel(d.id));
         canopyTargets.appendChild(tm);
       }
     });
 
+    const worldApp = document.getElementById("world-app");
+    const bridgeStage = document.getElementById("bridge-stage");
+    const bridgeVideo = document.getElementById("bridge-video");
+    const bridgeLoopVideo = document.getElementById("bridge-video-loop");
+    const bridgeLiveFx = document.getElementById("bridge-live-fx");
+    const bridgeApproachBar = document.getElementById("bridge-approach-bar");
+    const canopyActions = document.getElementById("canopy-actions");
+    const canopyReadout = document.getElementById("canopy-readout");
+    const replayApproachBtn = document.getElementById("replay-approach-btn");
+    let hoveredHoloDest = null;
+
+    function syncBodyMode(nextMode) {
+      document.body.classList.toggle("mode-bridge", nextMode === "bridge");
+      document.body.classList.toggle("mode-cruise", nextMode === "cruise");
+      document.body.classList.toggle("is-warping", nextMode === "traveling");
+      document.body.classList.toggle("is-docked", nextMode === "docked");
+    }
+
+    function hexToRgba(hex, alpha) {
+      const clean = (hex || "").replace("#", "");
+      if (clean.length !== 6) return `rgba(44, 232, 245, ${alpha})`;
+      const r = parseInt(clean.slice(0, 2), 16);
+      const g = parseInt(clean.slice(2, 4), 16);
+      const b = parseInt(clean.slice(4, 6), 16);
+      return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+    }
+
+    function setCanopyReadout(dest) {
+      hoveredHoloDest = dest || null;
+      if (bridgeStage) {
+        bridgeStage.style.setProperty(
+          "--bridge-accent",
+          dest ? hexToRgba(dest.accent, 0.28) : "rgba(140, 246, 255, 0.2)"
+        );
+      }
+      if (!canopyReadout) return;
+      canopyReadout.classList.toggle("is-active", Boolean(dest));
+      const tag = canopyReadout.querySelector(".cr-tag");
+      const title = canopyReadout.querySelector(".cr-title");
+      const sub = canopyReadout.querySelector(".cr-sub");
+      if (!tag || !title || !sub) return;
+      if (dest) {
+        tag.textContent = `${dest.coord} // ${dest.classification}`;
+        title.textContent = dest.title;
+        sub.textContent = `${dest.subtitle} · Click to engage warp`;
+      } else {
+        tag.textContent = "HOLOGRAM NAV ARMED";
+        title.textContent = "SELECT AN ORBITAL NODE";
+        sub.textContent = "Hover hologram node to lock sector telemetry";
+      }
+    }
+
+    function playBridgeApproach(fromStart) {
+      if (!bridgeVideo || reducedMotion) return;
+      try {
+        bridgeVideo.classList.remove("is-loop-handed-off");
+        if (bridgeLoopVideo && !bridgeLoopVideo.paused) {
+          bridgeLoopVideo.pause();
+        }
+        if (fromStart) bridgeVideo.currentTime = 0;
+        const promise = bridgeVideo.play();
+        if (promise && typeof promise.catch === "function") {
+          promise.catch(() => {});
+        }
+      } catch (_err) {
+        /* Poster frame handles environments that restrict autoplay */
+      }
+    }
+
+    if (bridgeVideo) {
+      if (reducedMotion) {
+        bridgeVideo.removeAttribute("autoplay");
+        bridgeVideo.pause();
+        if (bridgeLoopVideo) bridgeLoopVideo.pause();
+        if (bridgeApproachBar) bridgeApproachBar.style.width = "100%";
+      } else {
+        if (bridgeLoopVideo) {
+          bridgeLoopVideo.load();
+        }
+        bridgeVideo.addEventListener("timeupdate", () => {
+          if (bridgeApproachBar && bridgeVideo.duration) {
+            const ratio = Math.min(100, Math.round((bridgeVideo.currentTime / bridgeVideo.duration) * 100));
+            bridgeApproachBar.style.width = `${ratio}%`;
+          }
+          if (mode === "bridge" && bridgeVideo.currentTime >= 5.2) {
+            returnToCockpit();
+          }
+        });
+        bridgeVideo.addEventListener("ended", () => {
+          if (bridgeApproachBar) bridgeApproachBar.style.width = "100%";
+          if (bridgeLoopVideo) {
+            try {
+              bridgeLoopVideo.currentTime = 0;
+              const lp = bridgeLoopVideo.play();
+              if (lp && typeof lp.catch === "function") lp.catch(() => {});
+              bridgeVideo.classList.add("is-loop-handed-off");
+            } catch (_e) {
+              /* Fallback to paused final frame */
+            }
+          }
+        });
+      }
+    }
+
+    // 60fps Live Windshield Starlight Drift + Rotating Hologram Telemetry Arcs
+    if (bridgeLiveFx && !reducedMotion) {
+      const fxCtx = bridgeLiveFx.getContext("2d");
+      const fxCoords = {
+        house: [0.385, 0.352],
+        lab: [0.532, 0.312],
+        city: [0.605, 0.355],
+        music: [0.658, 0.418],
+        garden: [0.415, 0.555],
+        gate: [0.582, 0.578],
+      };
+      const motes = Array.from({ length: 84 }, () => ({
+        a: Math.random() * Math.PI * 2,
+        d: 0.04 + Math.random() * 0.42,
+        s: 0.0005 + Math.random() * 0.0014,
+        r: 0.6 + Math.random() * 1.4,
+        alpha: 0.16 + Math.random() * 0.5,
+      }));
+      let fxWidth = 0;
+      let fxHeight = 0;
+      let lastTs = 0;
+
+      const resizeLiveFx = () => {
+        if (!bridgeStage) return;
+        const rect = bridgeStage.getBoundingClientRect();
+        const dpr = Math.min(2, global.devicePixelRatio || 1);
+        fxWidth = Math.max(320, Math.round(rect.width));
+        fxHeight = Math.max(180, Math.round(rect.height));
+        bridgeLiveFx.width = fxWidth * dpr;
+        bridgeLiveFx.height = fxHeight * dpr;
+        if (fxCtx) fxCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      };
+
+      resizeLiveFx();
+      global.addEventListener("resize", resizeLiveFx);
+
+      const renderLiveFx = (ts) => {
+        global.requestAnimationFrame(renderLiveFx);
+        if (!fxCtx || (mode !== "bridge" && mode !== "cruise")) return;
+        const dt = Math.min(50, lastTs ? ts - lastTs : 16);
+        lastTs = ts;
+        const t = ts * 0.001;
+
+        fxCtx.clearRect(0, 0, fxWidth, fxHeight);
+        const cx = fxWidth * 0.5;
+        const cy = fxHeight * 0.47;
+
+        // Subtle live starlight drifting outward inside panoramic windshield band
+        const boost = hoveredHoloDest ? 2.1 : 1;
+        motes.forEach((m) => {
+          m.d += m.s * boost * (dt * 0.06);
+          if (m.d > 0.52) m.d = 0.03;
+          const x = cx + Math.cos(m.a) * m.d * fxWidth;
+          const y = cy * 0.72 + Math.sin(m.a) * m.d * fxHeight * 0.66;
+          if (y > fxHeight * 0.55 || y < fxHeight * 0.06) return;
+          const fade = Math.min(1, (m.d - 0.03) * 8) * (1 - Math.max(0, (m.d - 0.38) * 6));
+          fxCtx.fillStyle = `rgba(182, 249, 255, ${(m.alpha * fade).toFixed(3)})`;
+          fxCtx.beginPath();
+          fxCtx.arc(x, y, m.r, 0, Math.PI * 2);
+          fxCtx.fill();
+        });
+
+        // Subtle rotating vector rings over the ship's center holographic projection
+        if (mode === "cruise") {
+          const rx = fxWidth * 0.145;
+          const ry = fxHeight * 0.068;
+          fxCtx.save();
+          fxCtx.translate(fxWidth * 0.5, fxHeight * 0.485);
+          fxCtx.strokeStyle = "rgba(140, 246, 255, 0.24)";
+          fxCtx.lineWidth = 1;
+          fxCtx.setLineDash([10, 14]);
+          fxCtx.lineDashOffset = -t * 18;
+          fxCtx.beginPath();
+          fxCtx.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2);
+          fxCtx.stroke();
+
+          fxCtx.strokeStyle = "rgba(245, 166, 91, 0.22)";
+          fxCtx.setLineDash([5, 19]);
+          fxCtx.lineDashOffset = t * 14;
+          fxCtx.beginPath();
+          fxCtx.ellipse(0, 0, rx * 0.74, ry * 0.74, 0, 0, Math.PI * 2);
+          fxCtx.stroke();
+          fxCtx.restore();
+
+          // Live targeting beam from holographic emitter to hovered beacon
+          if (hoveredHoloDest && fxCoords[hoveredHoloDest.id]) {
+            const [txRatio, tyRatio] = fxCoords[hoveredHoloDest.id];
+            const tx = fxWidth * txRatio;
+            const ty = fxHeight * tyRatio;
+            const ex = fxWidth * 0.5;
+            const ey = fxHeight * 0.59;
+            fxCtx.save();
+            fxCtx.strokeStyle = "rgba(140, 246, 255, 0.55)";
+            fxCtx.lineWidth = 1.25;
+            fxCtx.setLineDash([4, 6]);
+            fxCtx.lineDashOffset = -t * 28;
+            fxCtx.beginPath();
+            fxCtx.moveTo(ex, ey);
+            fxCtx.lineTo(tx, ty);
+            fxCtx.stroke();
+            fxCtx.restore();
+          }
+        }
+      };
+
+      global.requestAnimationFrame(renderLiveFx);
+    }
+
+    // Subtle live cockpit instrument drift when cruising in cinema mode
+    if (!reducedMotion) {
+      global.setInterval(() => {
+        if (mode !== "bridge" && mode !== "cruise") return;
+        const now = Date.now() * 0.001;
+        if (telVel) telVel.textContent = (0.08 + Math.sin(now * 0.9) * 0.02 + (hoveredHoloDest ? 0.04 : 0)).toFixed(2) + "c";
+        if (telHdg) telHdg.textContent = (180 + Math.sin(now * 0.45) * 0.8).toFixed(1) + "\u00b0";
+        if (telPitch) telPitch.textContent = (Math.cos(now * 0.6) * 0.4).toFixed(1) + "\u00b0";
+      }, 420);
+    }
+
+    if (replayApproachBtn) {
+      replayApproachBtn.addEventListener("click", () => {
+        playBridgeApproach(true);
+      });
+    }
+
+    if (worldApp && !reducedMotion) {
+      let parallaxRaf = 0;
+      global.addEventListener("mousemove", (event) => {
+        if (mode !== "bridge" && mode !== "cruise") return;
+        if (parallaxRaf) return;
+        parallaxRaf = global.requestAnimationFrame(() => {
+          parallaxRaf = 0;
+          const nx = (event.clientX / Math.max(1, global.innerWidth) - 0.5) * -12;
+          const ny = (event.clientY / Math.max(1, global.innerHeight) - 0.5) * -8;
+          worldApp.style.setProperty("--px", `${nx.toFixed(1)}px`);
+          worldApp.style.setProperty("--py", `${ny.toFixed(1)}px`);
+        });
+      });
+    }
+
     function showBridgeWelcome() {
       mode = "bridge";
       activeDestId = null;
+      syncBodyMode(mode);
       if (sceneController) sceneController.returnToCruise();
       if (threshold) threshold.classList.remove("is-hidden");
       if (canopyTargets) canopyTargets.hidden = true;
+      if (canopyActions) canopyActions.hidden = true;
       if (locationStage) locationStage.hidden = true;
       if (returnWorldBtn) returnWorldBtn.hidden = true;
       if (warpBanner) warpBanner.hidden = true;
+      setCanopyReadout(null);
+      playBridgeApproach(true);
       updateMissionHud("BRIDGE STANDBY", false);
       updateProgressHud();
     }
 
     function returnToCockpit() {
+      ++travelVideoToken;
+      hideTravelVideo();
       mode = "cruise";
       activeDestId = null;
+      syncBodyMode(mode);
       if (navSwitchBay) navSwitchBay.classList.remove("is-open");
       if (mobileNavToggle) mobileNavToggle.setAttribute("aria-expanded", "false");
       if (threshold) threshold.classList.add("is-hidden");
@@ -200,30 +469,76 @@
       if (warpBanner) warpBanner.hidden = true;
       if (returnWorldBtn) returnWorldBtn.hidden = true;
       if (canopyTargets) canopyTargets.hidden = false;
+      if (canopyActions) canopyActions.hidden = false;
       if (sceneController) sceneController.returnToCruise();
+      setCanopyReadout(null);
       updateMissionHud("CRUISE FLIGHT", false);
       updateProgressHud();
     }
 
-    function initiateTravel(destId) {
-      const dest = destinations.find((d) => d.id === destId);
-      if (!dest) return;
-      if (navSwitchBay) navSwitchBay.classList.remove("is-open");
-      if (mobileNavToggle) mobileNavToggle.setAttribute("aria-expanded", "false");
+    const travelVideoStage = document.getElementById("travel-video-stage");
+    const travelVideo = document.getElementById("travel-video");
+    const travelVideoPhase = document.getElementById("travel-video-phase");
+    const travelVideoDestination = document.getElementById("travel-video-destination");
 
-      mode = "traveling";
-      activeDestId = dest.id;
-      if (threshold) threshold.classList.add("is-hidden");
-      if (canopyTargets) canopyTargets.hidden = true;
-      if (locationStage) locationStage.hidden = true;
-      if (returnWorldBtn) returnWorldBtn.hidden = true;
-      updateProgressHud();
+    // Put the six Google Flow destination clips in assets/world/videos/.
+    // Filenames are intentionally explicit so they are easy to replace.
+    const travelClips = {
+      house: "assets/world/videos/creator-planet.mp4",
+      lab: "assets/world/videos/code-lab.mp4",
+      city: "assets/world/videos/project-planet.mp4",
+      music: "assets/world/videos/music-satellite.mp4",
+      garden: "assets/world/videos/dream-planet.mp4",
+      gate: "assets/world/videos/communication-station.mp4",
+    };
 
+    let travelVideoToken = 0;
+
+    function hideTravelVideo() {
+      if (!travelVideoStage || !travelVideo) return;
+      travelVideo.pause();
+      travelVideo.removeAttribute("src");
+      travelVideo.load();
+      travelVideoStage.hidden = true;
+    }
+
+    function playDestinationClip(dest, token) {
+      const clip = travelClips[dest.id];
+      if (!travelVideoStage || !travelVideo || !clip || reducedMotion) return false;
+
+      travelVideoStage.hidden = false;
+      travelVideoStage.setAttribute("aria-hidden", "false");
+      travelVideoPhase.textContent = "WARP TRANSIT";
+      travelVideoDestination.textContent = dest.title;
+      travelVideo.src = clip;
+      travelVideo.currentTime = 0;
+      travelVideo.load();
+
+      const fallbackToScene = () => {
+        if (token !== travelVideoToken) return;
+        hideTravelVideo();
+        runFallbackTravel(dest);
+      };
+
+      travelVideo.onerror = fallbackToScene;
+      travelVideo.onended = () => {
+        if (token !== travelVideoToken) return;
+        hideTravelVideo();
+        openDockedVisor(dest);
+      };
+
+      const playPromise = travelVideo.play();
+      if (playPromise && typeof playPromise.then === "function") {
+        playPromise.catch(fallbackToScene);
+      }
+      return true;
+    }
+
+    function runFallbackTravel(dest) {
       if (!sceneController) {
         openDockedVisor(dest);
         return;
       }
-
       sceneController.travelTo(
         dest.id,
         (phase, targetDest) => {
@@ -237,21 +552,46 @@
             if (warpBanner) warpBanner.hidden = false;
             if (warpPhaseTag) warpPhaseTag.textContent = "DOCKING MANEUVER";
             if (warpDestSub) warpDestSub.textContent = `Matching orbital velocity with ${targetDest.title}...`;
-            updateMissionHud(`DOCKING: ${targetDest.switchLabel}`, true);
-          } else if (phase === "docked") {
-            if (warpBanner) warpBanner.hidden = true;
+            updateMissionHud(`DOCKING: ${targetDest.title}...`, true);
+          } else if (phase === "docked" && warpBanner) {
+            warpBanner.hidden = true;
           }
         },
         (targetDest) => openDockedVisor(targetDest)
       );
     }
 
+    function initiateTravel(destId) {
+      const dest = destinations.find((d) => d.id === destId);
+      if (!dest) return;
+      if (navSwitchBay) navSwitchBay.classList.remove("is-open");
+      if (mobileNavToggle) mobileNavToggle.setAttribute("aria-expanded", "false");
+
+      mode = "traveling";
+      activeDestId = dest.id;
+      syncBodyMode(mode);
+      if (threshold) threshold.classList.add("is-hidden");
+      if (canopyTargets) canopyTargets.hidden = true;
+      if (canopyActions) canopyActions.hidden = true;
+      if (locationStage) locationStage.hidden = true;
+      if (returnWorldBtn) returnWorldBtn.hidden = true;
+      if (warpBanner) warpBanner.hidden = true;
+      updateProgressHud();
+      updateMissionHud(`WARP: ${dest.switchLabel}`, true);
+
+      const token = ++travelVideoToken;
+      const hasClip = playDestinationClip(dest, token);
+      if (!hasClip) runFallbackTravel(dest);
+    }
+
     function openDockedVisor(dest) {
       mode = "docked";
       activeDestId = dest.id;
+      syncBodyMode(mode);
       discoveredSet.add(dest.id);
       if (warpBanner) warpBanner.hidden = true;
       if (canopyTargets) canopyTargets.hidden = true;
+      if (canopyActions) canopyActions.hidden = true;
       if (returnWorldBtn) returnWorldBtn.hidden = false;
 
       if (locationStage) {
@@ -264,6 +604,8 @@
       updateMissionHud(`DOCKED // ${dest.title}`, false);
       updateProgressHud();
     }
+
+    syncBodyMode(mode);
 
     if (enterBtn) enterBtn.addEventListener("click", returnToCockpit);
     if (returnWorldBtn) returnWorldBtn.addEventListener("click", returnToCockpit);
