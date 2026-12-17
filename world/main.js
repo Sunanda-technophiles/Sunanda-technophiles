@@ -322,13 +322,12 @@
       let lastTs = 0;
 
       const resizeLiveFx = () => {
-        if (!bridgeStage) return;
-        const rect = bridgeStage.getBoundingClientRect();
-        const dpr = Math.min(2, global.devicePixelRatio || 1);
-        fxWidth = Math.max(320, Math.round(rect.width));
-        fxHeight = Math.max(180, Math.round(rect.height));
-        bridgeLiveFx.width = fxWidth * dpr;
-        bridgeLiveFx.height = fxHeight * dpr;
+        if (!bridgeLiveFx) return;
+        const dpr = Math.min(2.5, global.devicePixelRatio || 1);
+        fxWidth = Math.max(320, bridgeLiveFx.clientWidth || global.innerWidth);
+        fxHeight = Math.max(180, bridgeLiveFx.clientHeight || global.innerHeight);
+        bridgeLiveFx.width = Math.round(fxWidth * dpr);
+        bridgeLiveFx.height = Math.round(fxHeight * dpr);
         if (fxCtx) fxCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
       };
 
@@ -431,10 +430,10 @@
         if (parallaxRaf) return;
         parallaxRaf = global.requestAnimationFrame(() => {
           parallaxRaf = 0;
-          const nx = (event.clientX / Math.max(1, global.innerWidth) - 0.5) * -12;
-          const ny = (event.clientY / Math.max(1, global.innerHeight) - 0.5) * -8;
-          worldApp.style.setProperty("--px", `${nx.toFixed(1)}px`);
-          worldApp.style.setProperty("--py", `${ny.toFixed(1)}px`);
+          const nx = Math.round((event.clientX / Math.max(1, global.innerWidth) - 0.5) * -8);
+          const ny = Math.round((event.clientY / Math.max(1, global.innerHeight) - 0.5) * -6);
+          worldApp.style.setProperty("--px", `${nx}px`);
+          worldApp.style.setProperty("--py", `${ny}px`);
         });
       });
     }

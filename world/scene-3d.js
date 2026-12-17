@@ -60,209 +60,9 @@
     return c;
   }
 
-  function createVolcanicTextures(THREE, seed) {
-    const w = 512;
-    const h = 256;
-    const albedoC = makeCanvas(w, h);
-    const bumpC = makeCanvas(w, h);
-    const emissiveC = makeCanvas(w, h);
-    const aCtx = albedoC.getContext("2d");
-    const bCtx = bumpC.getContext("2d");
-    const eCtx = emissiveC.getContext("2d");
-
-    const aImg = aCtx.createImageData(w, h);
-    const bImg = bCtx.createImageData(w, h);
-    const eImg = eCtx.createImageData(w, h);
-
-    for (let y = 0; y < h; y += 1) {
-      const ny = y / h;
-      for (let x = 0; x < w; x += 1) {
-        const nx = x / w;
-        const n1 = fbm2D(nx * 9, ny * 4.5, seed, 5);
-        const ridge = Math.abs(fbm2D(nx * 14, ny * 7, seed + 41, 4) - 0.5) * 2.0;
-        const fissure = clamp01((0.18 - ridge) / 0.18);
-        const idx = (y * w + x) * 4;
-
-        const r = Math.round(lerp(18, 66, n1) + fissure * 185);
-        const g = Math.round(lerp(12, 26, n1) + fissure * 42);
-        const b = Math.round(lerp(16, 30, n1) + fissure * 16);
-        aImg.data[idx] = Math.min(255, r);
-        aImg.data[idx + 1] = Math.min(255, g);
-        aImg.data[idx + 2] = Math.min(255, b);
-        aImg.data[idx + 3] = 255;
-
-        const bh = Math.round(clamp01(n1 * 0.8 + ridge * 0.2) * 255);
-        bImg.data[idx] = bh;
-        bImg.data[idx + 1] = bh;
-        bImg.data[idx + 2] = bh;
-        bImg.data[idx + 3] = 255;
-
-        eImg.data[idx] = Math.round(fissure * 255);
-        eImg.data[idx + 1] = Math.round(fissure * fissure * 75);
-        eImg.data[idx + 2] = Math.round(fissure * 24);
-        eImg.data[idx + 3] = 255;
-      }
-    }
-
-    aCtx.putImageData(aImg, 0, 0);
-    bCtx.putImageData(bImg, 0, 0);
-    eCtx.putImageData(eImg, 0, 0);
-
-    const map = new THREE.CanvasTexture(albedoC);
-    map.encoding = THREE.sRGBEncoding;
-    const bumpMap = new THREE.CanvasTexture(bumpC);
-    const emissiveMap = new THREE.CanvasTexture(emissiveC);
-    emissiveMap.encoding = THREE.sRGBEncoding;
-    return { map, bumpMap, emissiveMap };
-  }
-
-  function createTerraCyberTextures(THREE, seed) {
-    const w = 512;
-    const h = 256;
-    const albedoC = makeCanvas(w, h);
-    const roughC = makeCanvas(w, h);
-    const emissiveC = makeCanvas(w, h);
-    const aCtx = albedoC.getContext("2d");
-    const rCtx = roughC.getContext("2d");
-    const eCtx = emissiveC.getContext("2d");
-
-    const aImg = aCtx.createImageData(w, h);
-    const rImg = rCtx.createImageData(w, h);
-    const eImg = eCtx.createImageData(w, h);
-
-    for (let y = 0; y < h; y += 1) {
-      const ny = y / h;
-      const polar = Math.pow(Math.abs(ny - 0.5) * 2.0, 3.2);
-      for (let x = 0; x < w; x += 1) {
-        const nx = x / w;
-        const elev = fbm2D(nx * 7.5, ny * 3.8, seed, 5);
-        const detail = fbm2D(nx * 24, ny * 12, seed + 13, 3);
-        const cityNoise = fbm2D(nx * 34, ny * 18, seed + 77, 3);
-        const isLand = elev > 0.48;
-        const coast = isLand && elev < 0.56;
-        const idx = (y * w + x) * 4;
-
-        let r, g, b, rough;
-        if (polar > 0.72) {
-          r = 212; g = 230; b = 242; rough = 165;
-        } else if (isLand) {
-          const t = clamp01((elev - 0.48) / 0.32);
-          r = Math.round(lerp(24, 96, t) + detail * 24);
-          g = Math.round(lerp(56, 84, t) + detail * 20);
-          b = Math.round(lerp(48, 72, t) + detail * 14);
-          rough = 218;
-        } else {
-          const d = clamp01(elev / 0.48);
-          r = Math.round(lerp(7, 16, d));
-          g = Math.round(lerp(26, 68, d));
-          b = Math.round(lerp(44, 96, d));
-          rough = 62;
-        }
-
-        const lights = coast && cityNoise > 0.62 ? (cityNoise - 0.62) * 2.6 : 0;
-        aImg.data[idx] = r;
-        aImg.data[idx + 1] = g;
-        aImg.data[idx + 2] = b;
-        aImg.data[idx + 3] = 255;
-
-        rImg.data[idx] = rough;
-        rImg.data[idx + 1] = rough;
-        rImg.data[idx + 2] = rough;
-        rImg.data[idx + 3] = 255;
-
-        eImg.data[idx] = Math.min(255, Math.round(lights * 255));
-        eImg.data[idx + 1] = Math.min(255, Math.round(lights * 215));
-        eImg.data[idx + 2] = Math.min(255, Math.round(lights * 130));
-        eImg.data[idx + 3] = 255;
-      }
-    }
-
-    aCtx.putImageData(aImg, 0, 0);
-    rCtx.putImageData(rImg, 0, 0);
-    eCtx.putImageData(eImg, 0, 0);
-
-    const map = new THREE.CanvasTexture(albedoC);
-    map.encoding = THREE.sRGBEncoding;
-    const roughnessMap = new THREE.CanvasTexture(roughC);
-    const emissiveMap = new THREE.CanvasTexture(emissiveC);
-    emissiveMap.encoding = THREE.sRGBEncoding;
-    return { map, roughnessMap, emissiveMap };
-  }
-
-  function createGasGiantTextures(THREE, seed) {
-    const w = 512;
-    const h = 256;
-    const c = makeCanvas(w, h);
-    const ctx = c.getContext("2d");
-    const img = ctx.createImageData(w, h);
-
-    for (let y = 0; y < h; y += 1) {
-      const ny = y / h;
-      for (let x = 0; x < w; x += 1) {
-        const nx = x / w;
-        const turb = fbm2D(nx * 8, ny * 6, seed, 4) * 0.08;
-        const band = Math.sin((ny + turb) * Math.PI * 11) * 0.5 + 0.5;
-        const swirl = fbm2D(nx * 16 + band, ny * 9, seed + 33, 4);
-        const mix = clamp01(band * 0.68 + swirl * 0.32);
-        const idx = (y * w + x) * 4;
-
-        img.data[idx] = Math.round(lerp(36, 212, mix));
-        img.data[idx + 1] = Math.round(lerp(24, 124, Math.pow(mix, 1.3)));
-        img.data[idx + 2] = Math.round(lerp(76, 174, mix));
-        img.data[idx + 3] = 255;
-      }
-    }
-
-    ctx.putImageData(img, 0, 0);
-    const map = new THREE.CanvasTexture(c);
-    map.encoding = THREE.sRGBEncoding;
-    return { map };
-  }
-
-  function createMoonCraterTextures(THREE, seed, tint) {
-    const w = 256;
-    const h = 128;
-    const c = makeCanvas(w, h);
-    const b = makeCanvas(w, h);
-    const ctx = c.getContext("2d");
-    const bCtx = b.getContext("2d");
-    const img = ctx.createImageData(w, h);
-    const bImg = bCtx.createImageData(w, h);
-    const base = new THREE.Color(tint || 0x94a3b8);
-
-    for (let y = 0; y < h; y += 1) {
-      const ny = y / h;
-      for (let x = 0; x < w; x += 1) {
-        const nx = x / w;
-        const n = fbm2D(nx * 12, ny * 6, seed, 4);
-        const pit = fbm2D(nx * 28, ny * 14, seed + 91, 2);
-        const shade = clamp01(0.45 + n * 0.55 - (pit < 0.28 ? 0.24 : 0));
-        const idx = (y * w + x) * 4;
-
-        img.data[idx] = Math.round(base.r * 255 * shade);
-        img.data[idx + 1] = Math.round(base.g * 255 * shade);
-        img.data[idx + 2] = Math.round(base.b * 255 * shade);
-        img.data[idx + 3] = 255;
-
-        const bv = Math.round(shade * 255);
-        bImg.data[idx] = bv;
-        bImg.data[idx + 1] = bv;
-        bImg.data[idx + 2] = bv;
-        bImg.data[idx + 3] = 255;
-      }
-    }
-
-    ctx.putImageData(img, 0, 0);
-    bCtx.putImageData(bImg, 0, 0);
-    const map = new THREE.CanvasTexture(c);
-    map.encoding = THREE.sRGBEncoding;
-    const bumpMap = new THREE.CanvasTexture(b);
-    return { map, bumpMap };
-  }
-
   function createCloudLayerTexture(THREE, seed) {
-    const w = 512;
-    const h = 256;
+    const w = 1024;
+    const h = 512;
     const c = makeCanvas(w, h);
     const ctx = c.getContext("2d");
     const img = ctx.createImageData(w, h);
@@ -280,13 +80,21 @@
       }
     }
     ctx.putImageData(img, 0, 0);
-    const tex = new THREE.CanvasTexture(c);
-    tex.encoding = THREE.sRGBEncoding;
+    return new THREE.CanvasTexture(c);
+  }
+
+  function enhanceTexture(THREE, tex, maxAniso, isColor) {
+    if (isColor && "sRGBEncoding" in THREE) tex.encoding = THREE.sRGBEncoding;
+    tex.anisotropy = Math.max(1, Math.min(16, maxAniso || 8));
+    tex.minFilter = THREE.LinearMipmapLinearFilter;
+    tex.magFilter = THREE.LinearFilter;
+    tex.generateMipmaps = true;
+    tex.needsUpdate = true;
     return tex;
   }
 
-  function createPlanetaryRingTexture(THREE, innerHex, outerHex) {
-    const w = 512;
+  function createPlanetaryRingTexture(THREE, innerHex, outerHex, maxAniso) {
+    const w = 1024;
     const h = 32;
     const c = makeCanvas(w, h);
     const ctx = c.getContext("2d");
@@ -296,11 +104,13 @@
 
     for (let x = 0; x < w; x += 1) {
       const t = x / w;
-      const band1 = Math.sin(t * 48) * 0.5 + 0.5;
-      const band2 = Math.sin(t * 140 + 1.2) * 0.5 + 0.5;
-      const cassiniGap = t > 0.56 && t < 0.63 ? 0.14 : 1.0;
+      const band1 = Math.sin(t * 68) * 0.5 + 0.5;
+      const band2 = Math.sin(t * 210 + 1.2) * 0.5 + 0.5;
+      const band3 = Math.sin(t * 420 + 0.4) * 0.5 + 0.5;
+      const cassiniGap = t > 0.56 && t < 0.625 ? 0.1 : 1.0;
+      const enckeGap = t > 0.84 && t < 0.865 ? 0.18 : 1.0;
       const edgeFade = Math.sin(t * Math.PI);
-      const alpha = clamp01(edgeFade * (0.28 + band1 * 0.45 + band2 * 0.25) * cassiniGap);
+      const alpha = clamp01(edgeFade * (0.26 + band1 * 0.36 + band2 * 0.24 + band3 * 0.14) * cassiniGap * enckeGap);
       const r = Math.round(lerp(c1.r, c2.r, t) * 255);
       const g = Math.round(lerp(c1.g, c2.g, t) * 255);
       const b = Math.round(lerp(c1.b, c2.b, t) * 255);
@@ -309,76 +119,198 @@
         img.data[idx] = r;
         img.data[idx + 1] = g;
         img.data[idx + 2] = b;
-        img.data[idx + 3] = Math.round(alpha * 235);
+        img.data[idx + 3] = Math.round(alpha * 240);
       }
     }
     ctx.putImageData(img, 0, 0);
-    const tex = new THREE.CanvasTexture(c);
-    tex.encoding = THREE.sRGBEncoding;
-    return tex;
+    return enhanceTexture(THREE, new THREE.CanvasTexture(c), maxAniso, true);
   }
 
-  function createSolarArrayTexture(THREE) {
-    const w = 256;
-    const h = 128;
+  function createSolarArrayTexture(THREE, maxAniso) {
+    const w = 512;
+    const h = 256;
     const c = makeCanvas(w, h);
     const ctx = c.getContext("2d");
-    ctx.fillStyle = "#081426";
+    ctx.fillStyle = "#061224";
     ctx.fillRect(0, 0, w, h);
-    ctx.strokeStyle = "rgba(86, 204, 242, 0.42)";
-    ctx.lineWidth = 1;
-    for (let x = 0; x <= w; x += 16) {
+    ctx.strokeStyle = "rgba(116, 224, 255, 0.55)";
+    ctx.lineWidth = 1.5;
+    for (let x = 0; x <= w; x += 24) {
       ctx.beginPath();
       ctx.moveTo(x, 0);
       ctx.lineTo(x, h);
       ctx.stroke();
     }
-    for (let y = 0; y <= h; y += 16) {
+    for (let y = 0; y <= h; y += 24) {
       ctx.beginPath();
       ctx.moveTo(0, y);
       ctx.lineTo(w, y);
       ctx.stroke();
     }
-    ctx.fillStyle = "rgba(245, 166, 91, 0.45)";
-    ctx.fillRect(0, h / 2 - 2, w, 4);
-    const tex = new THREE.CanvasTexture(c);
-    tex.encoding = THREE.sRGBEncoding;
-    return tex;
+    ctx.fillStyle = "rgba(245, 166, 91, 0.65)";
+    ctx.fillRect(0, h / 2 - 3, w, 6);
+    return enhanceTexture(THREE, new THREE.CanvasTexture(c), maxAniso, true);
   }
 
-  function createCockpitDisplayTexture(THREE, modeName) {
-    const c = makeCanvas(256, 128);
+  function createCockpitDisplayTexture(THREE, modeName, maxAniso) {
+    const c = makeCanvas(512, 256);
     const ctx = c.getContext("2d");
     ctx.fillStyle = "#040a10";
-    ctx.fillRect(0, 0, 256, 128);
-    ctx.strokeStyle = "rgba(140, 246, 255, 0.35)";
-    ctx.lineWidth = 1.5;
-    ctx.strokeRect(4, 4, 248, 120);
+    ctx.fillRect(0, 0, 512, 256);
+    ctx.strokeStyle = "rgba(140, 246, 255, 0.52)";
+    ctx.lineWidth = 2.5;
+    ctx.strokeRect(8, 8, 496, 240);
 
     if (modeName === "radar") {
       ctx.beginPath();
-      ctx.arc(128, 68, 42, 0, Math.PI * 2);
-      ctx.arc(128, 68, 24, 0, Math.PI * 2);
+      ctx.arc(256, 136, 84, 0, Math.PI * 2);
+      ctx.arc(256, 136, 48, 0, Math.PI * 2);
       ctx.stroke();
       ctx.fillStyle = "#f5a65b";
-      ctx.fillRect(10, 12, 54, 6);
-      ctx.fillStyle = "rgba(140, 246, 255, 0.85)";
-      ctx.fillRect(10, 24, 96, 3);
+      ctx.fillRect(20, 24, 108, 10);
+      ctx.fillStyle = "rgba(140, 246, 255, 0.9)";
+      ctx.fillRect(20, 48, 192, 5);
     } else {
-      ctx.strokeStyle = "rgba(245, 166, 91, 0.72)";
+      ctx.strokeStyle = "rgba(245, 166, 91, 0.85)";
+      ctx.lineWidth = 2.5;
       ctx.beginPath();
-      for (let x = 14; x < 242; x += 6) {
-        const y = 70 + Math.sin(x * 0.08) * 22 + Math.cos(x * 0.19) * 10;
-        if (x === 14) ctx.moveTo(x, y);
+      for (let x = 28; x < 484; x += 8) {
+        const y = 140 + Math.sin(x * 0.04) * 44 + Math.cos(x * 0.095) * 20;
+        if (x === 28) ctx.moveTo(x, y);
         else ctx.lineTo(x, y);
       }
       ctx.stroke();
-      ctx.fillStyle = "rgba(140, 246, 255, 0.85)";
-      ctx.fillRect(14, 14, 72, 5);
+      ctx.fillStyle = "rgba(140, 246, 255, 0.9)";
+      ctx.fillRect(28, 28, 144, 10);
     }
-    const tex = new THREE.CanvasTexture(c);
-    tex.encoding = THREE.sRGBEncoding;
-    return tex;
+    return enhanceTexture(THREE, new THREE.CanvasTexture(c), maxAniso, true);
+  }
+
+  /* ------------------------------------------------------------------------ */
+  /* PIXEL-PERFECT PROCEDURAL GLSL PLANET SURFACE SHADER                      */
+  /* Evaluates 3D relief, biomes, night lights & specular water per pixel     */
+  /* ------------------------------------------------------------------------ */
+  function createProceduralPlanetMaterial(THREE, variant, seed) {
+    return new THREE.ShaderMaterial({
+      uniforms: {
+        uVariant: { value: variant },
+        uSeed: { value: seed },
+        uTime: { value: 0 },
+        uSunDir: { value: new THREE.Vector3(0.7, 0.45, 0.55).normalize() },
+      },
+      vertexShader: [
+        "varying vec3 vObjPos;",
+        "varying vec3 vNormalW;",
+        "varying vec3 vViewDir;",
+        "void main() {",
+        "  vObjPos = normalize(position);",
+        "  vec4 worldPos = modelMatrix * vec4(position, 1.0);",
+        "  vNormalW = normalize(mat3(modelMatrix) * normal);",
+        "  vViewDir = normalize(cameraPosition - worldPos.xyz);",
+        "  gl_Position = projectionMatrix * viewMatrix * worldPos;",
+        "}",
+      ].join("\n"),
+      fragmentShader: [
+        "uniform int uVariant;",
+        "uniform float uSeed;",
+        "uniform float uTime;",
+        "uniform vec3 uSunDir;",
+        "varying vec3 vObjPos;",
+        "varying vec3 vNormalW;",
+        "varying vec3 vViewDir;",
+        "float hash3(vec3 p) {",
+        "  p = fract(p * 0.3183099 + vec3(0.11, 0.17, 0.23));",
+        "  p *= 17.0;",
+        "  return fract(p.x * p.y * p.z * (p.x + p.y + p.z));",
+        "}",
+        "float noise3(vec3 x) {",
+        "  vec3 i = floor(x); vec3 f = fract(x);",
+        "  f = f * f * (3.0 - 2.0 * f);",
+        "  return mix(",
+        "    mix(mix(hash3(i+vec3(0,0,0)), hash3(i+vec3(1,0,0)), f.x),",
+        "        mix(hash3(i+vec3(0,1,0)), hash3(i+vec3(1,1,0)), f.x), f.y),",
+        "    mix(mix(hash3(i+vec3(0,0,1)), hash3(i+vec3(1,0,1)), f.x),",
+        "        mix(hash3(i+vec3(0,1,1)), hash3(i+vec3(1,1,1)), f.x), f.y), f.z);",
+        "}",
+        "float fbm(vec3 p) {",
+        "  float v = 0.0; float a = 0.5;",
+        "  for (int i = 0; i < 6; i++) { v += a * noise3(p); p *= 2.07; a *= 0.5; }",
+        "  return v;",
+        "}",
+        "float sampleHeight(vec3 p) {",
+        "  vec3 q = p + vec3(uSeed);",
+        "  if (uVariant == 0) {",
+        "    float n = fbm(q * 3.8);",
+        "    float ridge = 1.0 - abs(fbm(q * 7.6) * 2.0 - 1.0);",
+        "    return n * 0.65 + pow(ridge, 3.0) * 0.45;",
+        "  } else if (uVariant == 1) {",
+        "    return fbm(q * 3.1);",
+        "  } else if (uVariant == 2) {",
+        "    float w = fbm(q * 3.5) * 0.25;",
+        "    return sin((p.y + w) * 16.0) * 0.5 + 0.5;",
+        "  }",
+        "  float base = fbm(q * 5.2);",
+        "  float pit = abs(fbm(q * 14.0) - 0.5);",
+        "  return base - smoothstep(0.08, 0.0, pit) * 0.3;",
+        "}",
+        "void main() {",
+        "  vec3 p = normalize(vObjPos);",
+        "  vec3 N = normalize(vNormalW);",
+        "  vec3 V = normalize(vViewDir);",
+        "  vec3 L = normalize(uSunDir);",
+        "  float h = sampleHeight(p);",
+        "  float eps = 0.012;",
+        "  vec3 up = abs(N.y) < 0.9 ? vec3(0.0, 1.0, 0.0) : vec3(1.0, 0.0, 0.0);",
+        "  vec3 T = normalize(cross(up, N));",
+        "  vec3 B = cross(N, T);",
+        "  float hx = sampleHeight(normalize(p + T * eps));",
+        "  float hy = sampleHeight(normalize(p + B * eps));",
+        "  float bumpStrength = (uVariant == 2) ? 0.35 : 2.1;",
+        "  vec3 bN = normalize(N - (T * (hx - h) + B * (hy - h)) * (bumpStrength / eps));",
+        "  float diff = max(0.0, dot(bN, L));",
+        "  float fill = max(0.0, dot(bN, normalize(vec3(-0.8, -0.3, 0.5)))) * 0.14;",
+        "  float rim = pow(clamp(1.0 - max(0.0, dot(N, V)), 0.0, 1.0), 3.6);",
+        "  vec3 col = vec3(0.0);",
+        "  if (uVariant == 0) {",
+        "    float ridge = 1.0 - abs(fbm((p + vec3(uSeed)) * 8.4) * 2.0 - 1.0);",
+        "    float lava = pow(clamp(ridge, 0.0, 1.0), 6.0);",
+        "    vec3 rock = mix(vec3(0.07, 0.04, 0.05), vec3(0.24, 0.11, 0.13), h);",
+        "    vec3 magma = mix(vec3(0.95, 0.16, 0.08), vec3(1.0, 0.78, 0.32), lava);",
+        "    col = rock * (0.08 + diff * 1.15 + fill) + magma * lava * (1.2 + 0.25 * sin(uTime * 2.2));",
+        "    col += vec3(1.0, 0.25, 0.18) * rim * 0.35;",
+        "  } else if (uVariant == 1) {",
+        "    float polar = smoothstep(0.74, 0.92, abs(p.y));",
+        "    float isLand = smoothstep(0.49, 0.505, h);",
+        "    vec3 ocean = mix(vec3(0.02, 0.09, 0.18), vec3(0.05, 0.24, 0.38), clamp(h * 2.0, 0.0, 1.0));",
+        "    vec3 land = mix(vec3(0.08, 0.24, 0.19), vec3(0.38, 0.33, 0.26), clamp((h - 0.5) * 2.4, 0.0, 1.0));",
+        "    vec3 surf = mix(ocean, land, isLand);",
+        "    surf = mix(surf, vec3(0.82, 0.91, 0.97), polar);",
+        "    vec3 H = normalize(L + V);",
+        "    float spec = pow(max(0.0, dot(bN, H)), 56.0) * (1.0 - isLand) * (1.0 - polar) * 0.9;",
+        "    float coast = isLand * (1.0 - smoothstep(0.51, 0.58, h));",
+        "    float cities = coast * smoothstep(0.62, 0.76, fbm((p + vec3(uSeed * 2.1)) * 19.0));",
+        "    float nightMask = smoothstep(0.18, -0.15, dot(N, L));",
+        "    col = surf * (0.06 + diff * 1.2 + fill) + vec3(0.65, 0.92, 1.0) * spec;",
+        "    col += vec3(1.0, 0.82, 0.45) * cities * nightMask * 1.45;",
+        "    col += vec3(0.28, 0.78, 1.0) * rim * 0.45;",
+        "  } else if (uVariant == 2) {",
+        "    float swirl = fbm((p + vec3(uSeed, uTime * 0.008, 0.0)) * 7.2);",
+        "    float band = clamp(h * 0.72 + swirl * 0.28, 0.0, 1.0);",
+        "    vec3 cDark = vec3(0.12, 0.08, 0.24);",
+        "    vec3 cMid = vec3(0.54, 0.26, 0.44);",
+        "    vec3 cBright = vec3(0.92, 0.64, 0.74);",
+        "    vec3 gas = mix(cDark, mix(cMid, cBright, smoothstep(0.35, 0.85, band)), band);",
+        "    col = gas * (0.08 + pow(diff, 0.88) * 1.15 + fill);",
+        "    col += vec3(0.98, 0.44, 0.62) * rim * 0.42;",
+        "  } else {",
+        "    vec3 basalt = mix(vec3(0.26, 0.28, 0.34), vec3(0.62, 0.64, 0.69), clamp(h * 1.25, 0.0, 1.0));",
+        "    col = basalt * (0.05 + diff * 1.25 + fill);",
+        "    col += vec3(0.6, 0.78, 0.92) * rim * 0.2;",
+        "  }",
+        "  gl_FragColor = vec4(col, 1.0);",
+        "}",
+      ].join("\n"),
+    });
   }
 
   /* ------------------------------------------------------------------------ */
@@ -555,28 +487,30 @@
   /* ------------------------------------------------------------------------ */
   /* FIRST-PERSON 3D SPACECRAFT COCKPIT ARCHITECTURE (Attached to Camera Rig) */
   /* ------------------------------------------------------------------------ */
-  function buildCockpitRig(THREE) {
+  function buildCockpitRig(THREE, maxAniso) {
     const rig = new THREE.Group();
 
     const hullMat = new THREE.MeshStandardMaterial({
       color: 0x0e131c,
       metalness: 0.78,
-      roughness: 0.38,
+      roughness: 0.34,
     });
     const trimMat = new THREE.MeshStandardMaterial({
       color: 0x1b2333,
-      metalness: 0.85,
-      roughness: 0.28,
+      metalness: 0.88,
+      roughness: 0.24,
     });
     const cyanLedMat = new THREE.MeshBasicMaterial({ color: 0x7ef5ff });
     const amberLedMat = new THREE.MeshBasicMaterial({ color: 0xf5a65b });
 
-    // Angled left & right canopy titanium A-pillar mullions (peripheral, never blocking view)
+    // Angled left & right canopy titanium A-pillar mullions (peripheral, casting real cockpit shadows)
     [-1, 1].forEach((side) => {
       const pillar = new THREE.Mesh(new THREE.BoxGeometry(0.11, 2.35, 0.22), hullMat);
       pillar.position.set(side * 1.48, 0.06, -1.42);
       pillar.rotation.z = side * 0.28;
       pillar.rotation.y = side * -0.22;
+      pillar.castShadow = true;
+      pillar.receiveShadow = true;
       rig.add(pillar);
 
       const trim = new THREE.Mesh(new THREE.BoxGeometry(0.018, 2.05, 0.03), trimMat);
@@ -595,22 +529,25 @@
     const eyebrow = new THREE.Mesh(new THREE.BoxGeometry(2.72, 0.14, 0.32), hullMat);
     eyebrow.position.set(0, 0.96, -1.32);
     eyebrow.rotation.x = 0.24;
+    eyebrow.castShadow = true;
     rig.add(eyebrow);
 
     // Lower sculptural glare shield cowling & dual recessed tactical MFDs
     const dashCenter = new THREE.Mesh(new THREE.BoxGeometry(2.9, 0.42, 0.65), hullMat);
     dashCenter.position.set(0, -0.82, -1.32);
     dashCenter.rotation.x = -0.22;
+    dashCenter.receiveShadow = true;
     rig.add(dashCenter);
 
     const dashRim = new THREE.Mesh(new THREE.BoxGeometry(2.45, 0.03, 0.08), trimMat);
     dashRim.position.set(0, -0.62, -1.24);
+    dashRim.castShadow = true;
     rig.add(dashRim);
 
     // Recessed glowing MFD glass panels embedded on lower glare shield
     const mfdLeft = new THREE.Mesh(
       new THREE.PlaneGeometry(0.42, 0.18),
-      new THREE.MeshBasicMaterial({ map: createCockpitDisplayTexture(THREE, "radar"), transparent: true, opacity: 0.85 })
+      new THREE.MeshBasicMaterial({ map: createCockpitDisplayTexture(THREE, "radar", maxAniso), transparent: true, opacity: 0.92 })
     );
     mfdLeft.position.set(-0.56, -0.66, -1.16);
     mfdLeft.rotation.x = -0.45;
@@ -619,7 +556,7 @@
 
     const mfdRight = new THREE.Mesh(
       new THREE.PlaneGeometry(0.42, 0.18),
-      new THREE.MeshBasicMaterial({ map: createCockpitDisplayTexture(THREE, "wave"), transparent: true, opacity: 0.85 })
+      new THREE.MeshBasicMaterial({ map: createCockpitDisplayTexture(THREE, "wave", maxAniso), transparent: true, opacity: 0.92 })
     );
     mfdRight.position.set(0.56, -0.66, -1.16);
     mfdRight.rotation.x = -0.45;
@@ -636,22 +573,6 @@
       rig.add(led);
     });
 
-    // Forward tempered glass specular canopy reflection shell
-    const canopyGlass = new THREE.Mesh(
-      new THREE.SphereGeometry(2.3, 24, 16, -0.9, 1.8, 0.9, 1.2),
-      new THREE.MeshPhysicalMaterial({
-        color: 0x8cf6ff,
-        transparent: true,
-        opacity: 0.045,
-        roughness: 0.08,
-        metalness: 0.1,
-        side: THREE.BackSide,
-        depthWrite: false,
-      })
-    );
-    canopyGlass.position.set(0, 0, -0.1);
-    rig.add(canopyGlass);
-
     // Subtle interior instrument bounce lights lighting cockpit edges
     const dashBounce = new THREE.PointLight(0x52e5ff, 0.55, 2.8);
     dashBounce.position.set(0, -0.35, -0.95);
@@ -665,41 +586,32 @@
   }
 
   /* ------------------------------------------------------------------------ */
-  /* DISTINCT AAA CELESTIAL DESTINATIONS (No Primitive Spheres)               */
+  /* DISTINCT AAA CELESTIAL DESTINATIONS (Pixel-Perfect Shaders + Shadows)    */
   /* ------------------------------------------------------------------------ */
-  function buildCelestialWorld(THREE, dest) {
+  function buildCelestialWorld(THREE, dest, maxAniso) {
     const group = new THREE.Group();
     const r = dest.radius || 1.3;
     const spinParts = [];
     const customUniforms = [];
 
     if (dest.kind === "planet") {
-      // 01. CREATOR PLANET — Fractured Obsidian & Magma World + Cloud Ash Shell + Tilted Ring + Cratered Moon
-      const tex = createVolcanicTextures(THREE, 11.4);
-      const planet = new THREE.Mesh(
-        new THREE.SphereGeometry(r, 64, 48),
-        new THREE.MeshStandardMaterial({
-          map: tex.map,
-          bumpMap: tex.bumpMap,
-          bumpScale: 0.045,
-          emissive: new THREE.Color(0xff381e),
-          emissiveMap: tex.emissiveMap,
-          emissiveIntensity: 1.25,
-          roughness: 0.72,
-          metalness: 0.18,
-        })
-      );
+      // 01. CREATOR PLANET — Procedural GLSL Volcanic Obsidian & Magma Fissure World + Ash Clouds + Ring + Crater Moon
+      const planetMat = createProceduralPlanetMaterial(THREE, 0, 11.4);
+      const planet = new THREE.Mesh(new THREE.SphereGeometry(r, 72, 54), planetMat);
+      planet.castShadow = true;
+      planet.receiveShadow = true;
       planet.userData = { dest };
       group.add(planet);
       spinParts.push({ mesh: planet, speed: 0.09 });
+      customUniforms.push(planetMat.uniforms.uTime);
 
       const ashClouds = new THREE.Mesh(
-        new THREE.SphereGeometry(r * 1.03, 48, 32),
+        new THREE.SphereGeometry(r * 1.03, 56, 42),
         new THREE.MeshStandardMaterial({
-          map: createCloudLayerTexture(THREE, 29.1),
+          map: enhanceTexture(THREE, createCloudLayerTexture(THREE, 29.1), maxAniso, true),
           color: 0xffd1c7,
           transparent: true,
-          opacity: 0.32,
+          opacity: 0.28,
           roughness: 0.9,
           depthWrite: false,
         })
@@ -708,17 +620,17 @@
       spinParts.push({ mesh: ashClouds, speed: 0.14 });
 
       const atmo = new THREE.Mesh(
-        new THREE.SphereGeometry(r * 1.15, 48, 32),
-        createAtmosphereMaterial(THREE, 0xff4d4d, 3.3, 1.35)
+        new THREE.SphereGeometry(r * 1.15, 56, 42),
+        createAtmosphereMaterial(THREE, 0xff4d4d, 3.5, 1.35)
       );
       group.add(atmo);
 
       const debrisRing = new THREE.Mesh(
-        new THREE.RingGeometry(r * 1.38, r * 1.92, 96),
+        new THREE.RingGeometry(r * 1.38, r * 1.92, 128),
         new THREE.MeshBasicMaterial({
-          map: createPlanetaryRingTexture(THREE, 0x99333f, 0xff9b71),
+          map: createPlanetaryRingTexture(THREE, 0x99333f, 0xff9b71, maxAniso),
           transparent: true,
-          opacity: 0.52,
+          opacity: 0.56,
           side: THREE.DoubleSide,
           depthWrite: false,
         })
@@ -726,63 +638,64 @@
       debrisRing.rotation.set(1.22, 0.28, -0.1);
       group.add(debrisRing);
 
-      const moonTex = createMoonCraterTextures(THREE, 51, 0xb8c0cc);
-      const moon = new THREE.Mesh(
-        new THREE.SphereGeometry(r * 0.24, 32, 24),
-        new THREE.MeshStandardMaterial({
-          map: moonTex.map,
-          bumpMap: moonTex.bumpMap,
-          bumpScale: 0.03,
-          roughness: 0.85,
-        })
-      );
+      const moonMat = createProceduralPlanetMaterial(THREE, 3, 51.0);
+      const moon = new THREE.Mesh(new THREE.SphereGeometry(r * 0.24, 42, 32), moonMat);
+      moon.castShadow = true;
+      moon.receiveShadow = true;
       moon.position.set(r * 2.1, r * 0.45, 0.3);
       group.add(moon);
       group.userData.orbitPart = moon;
     } else if (dest.kind === "station") {
       // 02. CODE STATION — Articulated Titanium Centrifuge & Solar Foundry RIG-02
       const hullMat = new THREE.MeshStandardMaterial({ color: 0x334155, metalness: 0.86, roughness: 0.28 });
-      const goldFoil = new THREE.MeshStandardMaterial({ color: 0xd99b38, metalness: 0.9, roughness: 0.24 });
+      const goldFoil = new THREE.MeshStandardMaterial({ color: 0xd99b38, metalness: 0.9, roughness: 0.22 });
       const glowingCore = new THREE.MeshStandardMaterial({
         color: 0x0f172a,
         emissive: 0x2ce8f5,
-        emissiveIntensity: 1.15,
+        emissiveIntensity: 1.25,
         metalness: 0.75,
         roughness: 0.2,
       });
 
-      const spine = new THREE.Mesh(new THREE.CylinderGeometry(r * 0.16, r * 0.18, r * 2.2, 20), hullMat);
+      const spine = new THREE.Mesh(new THREE.CylinderGeometry(r * 0.16, r * 0.18, r * 2.2, 24), hullMat);
+      spine.castShadow = true;
+      spine.receiveShadow = true;
       spine.userData = { dest };
       group.add(spine);
 
-      const corePod = new THREE.Mesh(new THREE.CylinderGeometry(r * 0.36, r * 0.36, r * 0.65, 24), goldFoil);
+      const corePod = new THREE.Mesh(new THREE.CylinderGeometry(r * 0.36, r * 0.36, r * 0.65, 28), goldFoil);
+      corePod.castShadow = true;
+      corePod.receiveShadow = true;
       corePod.userData = { dest };
       group.add(corePod);
 
       const ringGroup = new THREE.Group();
-      const outerTorus = new THREE.Mesh(new THREE.TorusGeometry(r * 1.05, r * 0.085, 16, 72), hullMat);
-      const innerStrip = new THREE.Mesh(new THREE.TorusGeometry(r * 0.97, r * 0.02, 8, 72), glowingCore);
+      const outerTorus = new THREE.Mesh(new THREE.TorusGeometry(r * 1.05, r * 0.085, 20, 84), hullMat);
+      outerTorus.castShadow = true;
+      outerTorus.receiveShadow = true;
+      const innerStrip = new THREE.Mesh(new THREE.TorusGeometry(r * 0.97, r * 0.02, 8, 84), glowingCore);
       ringGroup.add(outerTorus, innerStrip);
       for (let i = 0; i < 6; i += 1) {
         const spoke = new THREE.Mesh(new THREE.BoxGeometry(r * 0.05, r * 1.05, r * 0.05), hullMat);
         const angle = (i / 6) * Math.PI * 2;
         spoke.position.set(Math.cos(angle) * r * 0.52, Math.sin(angle) * r * 0.52, 0);
         spoke.rotation.z = angle - Math.PI / 2;
+        spoke.castShadow = true;
         ringGroup.add(spoke);
       }
       ringGroup.rotation.set(1.18, 0.22, 0);
       group.add(ringGroup);
       spinParts.push({ mesh: ringGroup, speed: 0.26, axis: "z" });
 
-      const solarTex = createSolarArrayTexture(THREE);
+      const solarTex = createSolarArrayTexture(THREE, maxAniso);
       const solarMat = new THREE.MeshStandardMaterial({
         map: solarTex,
         metalness: 0.55,
-        roughness: 0.22,
+        roughness: 0.2,
         side: THREE.DoubleSide,
       });
       [-1, 1].forEach((side) => {
-        const mast = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, r * 1.8, 8), hullMat);
+        const mast = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, r * 1.8, 10), hullMat);
         mast.rotation.z = Math.PI / 2;
         mast.position.x = side * r * 1.25;
         group.add(mast);
@@ -791,6 +704,8 @@
           const wing = new THREE.Mesh(new THREE.BoxGeometry(r * 1.35, 0.018, r * 0.44), solarMat);
           wing.position.set(side * r * 1.48, 0, zOff * r);
           wing.rotation.x = 0.32;
+          wing.castShadow = true;
+          wing.receiveShadow = true;
           wing.userData = { dest };
           group.add(wing);
         });
@@ -800,31 +715,23 @@
       strobe.position.set(0, r * 1.1, 0);
       group.add(strobe);
     } else if (dest.kind === "cluster") {
-      // 03. PROJECT PLANETS — Binary Oceanic-Cyber World (Night City Lights) + Craggy Moon
-      const terra = createTerraCyberTextures(THREE, 23.7);
-      const worldA = new THREE.Mesh(
-        new THREE.SphereGeometry(r * 0.86, 64, 48),
-        new THREE.MeshStandardMaterial({
-          map: terra.map,
-          roughnessMap: terra.roughnessMap,
-          emissive: new THREE.Color(0xffdfa8),
-          emissiveMap: terra.emissiveMap,
-          emissiveIntensity: 1.4,
-          roughness: 0.88,
-          metalness: 0.12,
-        })
-      );
+      // 03. PROJECT PLANETS — Procedural GLSL Oceanic-Cyber World (Specular Sea + Night Lights) + Crater Moon
+      const worldAMat = createProceduralPlanetMaterial(THREE, 1, 23.7);
+      const worldA = new THREE.Mesh(new THREE.SphereGeometry(r * 0.86, 72, 54), worldAMat);
       worldA.position.set(-r * 0.62, 0.1, 0);
+      worldA.castShadow = true;
+      worldA.receiveShadow = true;
       worldA.userData = { dest };
       group.add(worldA);
       spinParts.push({ mesh: worldA, speed: 0.12 });
+      customUniforms.push(worldAMat.uniforms.uTime);
 
       const cloudsA = new THREE.Mesh(
-        new THREE.SphereGeometry(r * 0.885, 48, 32),
+        new THREE.SphereGeometry(r * 0.885, 56, 42),
         new THREE.MeshStandardMaterial({
-          map: createCloudLayerTexture(THREE, 61.2),
+          map: enhanceTexture(THREE, createCloudLayerTexture(THREE, 61.2), maxAniso, true),
           transparent: true,
-          opacity: 0.48,
+          opacity: 0.44,
           roughness: 0.9,
           depthWrite: false,
         })
@@ -834,23 +741,17 @@
       spinParts.push({ mesh: cloudsA, speed: 0.17 });
 
       const atmoA = new THREE.Mesh(
-        new THREE.SphereGeometry(r * 0.99, 48, 32),
-        createAtmosphereMaterial(THREE, 0x38bdf8, 3.2, 1.35)
+        new THREE.SphereGeometry(r * 0.99, 56, 42),
+        createAtmosphereMaterial(THREE, 0x38bdf8, 3.4, 1.35)
       );
       atmoA.position.copy(worldA.position);
       group.add(atmoA);
 
-      const moonB = createMoonCraterTextures(THREE, 88, 0xb68a7a);
-      const worldB = new THREE.Mesh(
-        new THREE.SphereGeometry(r * 0.44, 42, 32),
-        new THREE.MeshStandardMaterial({
-          map: moonB.map,
-          bumpMap: moonB.bumpMap,
-          bumpScale: 0.035,
-          roughness: 0.82,
-        })
-      );
+      const moonBMat = createProceduralPlanetMaterial(THREE, 3, 88.2);
+      const worldB = new THREE.Mesh(new THREE.SphereGeometry(r * 0.44, 48, 36), moonBMat);
       worldB.position.set(r * 0.95, -0.28, 0.35);
+      worldB.castShadow = true;
+      worldB.receiveShadow = true;
       worldB.userData = { dest };
       group.add(worldB);
       spinParts.push({ mesh: worldB, speed: 0.22 });
@@ -864,8 +765,8 @@
       spinParts.push({ mesh: orbitArc, speed: 0.15, axis: "z" });
     } else if (dest.kind === "satellite") {
       // 04. MUSIC SATELLITE — Acoustic Gimbal Observatory SAT-04
-      const carbon = new THREE.MeshStandardMaterial({ color: 0x1e293b, metalness: 0.82, roughness: 0.32 });
-      const gold = new THREE.MeshStandardMaterial({ color: 0xeab308, metalness: 0.88, roughness: 0.24 });
+      const carbon = new THREE.MeshStandardMaterial({ color: 0x1e293b, metalness: 0.84, roughness: 0.3 });
+      const gold = new THREE.MeshStandardMaterial({ color: 0xeab308, metalness: 0.9, roughness: 0.22 });
 
       const coreCrystal = new THREE.Mesh(
         new THREE.OctahedronGeometry(r * 0.34, 1),
@@ -877,23 +778,25 @@
           roughness: 0.15,
         })
       );
+      coreCrystal.castShadow = true;
       coreCrystal.userData = { dest };
       group.add(coreCrystal);
       spinParts.push({ mesh: coreCrystal, speed: 0.45 });
 
-      const g1 = new THREE.Mesh(new THREE.TorusGeometry(r * 0.72, 0.036, 12, 72), gold);
-      const g2 = new THREE.Mesh(new THREE.TorusGeometry(r * 0.94, 0.03, 12, 72), carbon);
-      const g3 = new THREE.Mesh(new THREE.TorusGeometry(r * 1.16, 0.022, 10, 72), gold);
+      const g1 = new THREE.Mesh(new THREE.TorusGeometry(r * 0.72, 0.036, 14, 84), gold);
+      const g2 = new THREE.Mesh(new THREE.TorusGeometry(r * 0.94, 0.03, 14, 84), carbon);
+      const g3 = new THREE.Mesh(new THREE.TorusGeometry(r * 1.16, 0.022, 12, 84), gold);
       g1.rotation.x = 0.7;
       g2.rotation.y = 0.9;
       g3.rotation.set(1.25, 0.4, 0);
+      g1.castShadow = g2.castShadow = true;
       group.add(g1, g2, g3);
       spinParts.push({ mesh: g1, speed: 0.42, axis: "x" });
       spinParts.push({ mesh: g2, speed: -0.31, axis: "y" });
       spinParts.push({ mesh: g3, speed: 0.22, axis: "z" });
 
       const dish = new THREE.Mesh(
-        new THREE.CylinderGeometry(r * 0.62, r * 0.12, r * 0.32, 32, 1, true),
+        new THREE.CylinderGeometry(r * 0.62, r * 0.12, r * 0.32, 36, 1, true),
         new THREE.MeshStandardMaterial({ color: 0x64748b, metalness: 0.85, roughness: 0.22, side: THREE.DoubleSide })
       );
       dish.position.y = r * 0.68;
@@ -907,28 +810,23 @@
       group.add(harmonicWave);
       customUniforms.push(harmonicWave.material.uniforms.uTime);
     } else if (dest.kind === "dream") {
-      // 05. DREAM PLANET — Banded Amethyst-Rose Gas Giant + Cassini Ring + Instanced Ice Asteroids
-      const giantTex = createGasGiantTextures(THREE, 44.2);
-      const giant = new THREE.Mesh(
-        new THREE.SphereGeometry(r * 0.96, 64, 48),
-        new THREE.MeshStandardMaterial({
-          map: giantTex.map,
-          roughness: 0.65,
-          metalness: 0.06,
-        })
-      );
+      // 05. DREAM PLANET — Procedural GLSL Turbulent Gas Giant + High-Res Cassini Ring + Instanced Ice Asteroids
+      const giantMat = createProceduralPlanetMaterial(THREE, 2, 44.2);
+      const giant = new THREE.Mesh(new THREE.SphereGeometry(r * 0.96, 72, 54), giantMat);
+      giant.castShadow = true;
+      giant.receiveShadow = true;
       giant.userData = { dest };
       group.add(giant);
       spinParts.push({ mesh: giant, speed: 0.11 });
+      customUniforms.push(giantMat.uniforms.uTime);
 
       const haze = new THREE.Mesh(
-        new THREE.SphereGeometry(r * 1.11, 48, 32),
-        createAtmosphereMaterial(THREE, 0xfb7185, 3.0, 1.3)
+        new THREE.SphereGeometry(r * 1.11, 56, 42),
+        createAtmosphereMaterial(THREE, 0xfb7185, 3.2, 1.3)
       );
       group.add(haze);
 
-      const ringGeo = new THREE.RingGeometry(r * 1.26, r * 2.15, 128, 1);
-      // Radial UV remapping for Cassini gap band texture
+      const ringGeo = new THREE.RingGeometry(r * 1.26, r * 2.15, 160, 1);
       const pos = ringGeo.attributes.position;
       const uv = ringGeo.attributes.uv;
       const v3 = new THREE.Vector3();
@@ -939,19 +837,19 @@
         uv.setXY(i, u, 0.5);
       }
       const ringMat = new THREE.MeshStandardMaterial({
-        map: createPlanetaryRingTexture(THREE, 0x94a3b8, 0xfda4af),
+        map: createPlanetaryRingTexture(THREE, 0x94a3b8, 0xfda4af, maxAniso),
         transparent: true,
-        opacity: 0.85,
+        opacity: 0.88,
         side: THREE.DoubleSide,
-        roughness: 0.6,
+        roughness: 0.55,
         depthWrite: false,
       });
       const rings = new THREE.Mesh(ringGeo, ringMat);
       rings.rotation.set(1.26, 0.34, -0.18);
+      rings.receiveShadow = true;
       group.add(rings);
 
-      // Instanced ice rocks orbiting ring perimeter
-      const rockCount = 120;
+      const rockCount = 140;
       const rockInst = new THREE.InstancedMesh(
         new THREE.DodecahedronGeometry(0.032, 0),
         new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.55, metalness: 0.2 }),
@@ -973,33 +871,35 @@
       spinParts.push({ mesh: rockInst, speed: 0.06, axis: "y" });
     } else {
       // 06. COMMUNICATION STATION — Alcubierre Subspace Ring Portal TX-06
-      const monolithMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, metalness: 0.85, roughness: 0.26 });
+      const monolithMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, metalness: 0.86, roughness: 0.24 });
       const energyMat = new THREE.MeshStandardMaterial({
         color: 0x0f172a,
         emissive: 0xff2846,
-        emissiveIntensity: 1.45,
+        emissiveIntensity: 1.5,
         metalness: 0.75,
-        roughness: 0.2,
+        roughness: 0.18,
       });
 
-      const gateFrame = new THREE.Mesh(new THREE.TorusGeometry(r * 1.04, r * 0.12, 18, 84), monolithMat);
+      const gateFrame = new THREE.Mesh(new THREE.TorusGeometry(r * 1.04, r * 0.12, 20, 96), monolithMat);
+      gateFrame.castShadow = true;
+      gateFrame.receiveShadow = true;
       gateFrame.userData = { dest };
       group.add(gateFrame);
 
-      const conduitRing = new THREE.Mesh(new THREE.TorusGeometry(r * 0.92, 0.032, 10, 84), energyMat);
+      const conduitRing = new THREE.Mesh(new THREE.TorusGeometry(r * 0.92, 0.032, 10, 96), energyMat);
       group.add(conduitRing);
 
-      // 8 radial thruster/anchor pylons around gate perimeter
       for (let i = 0; i < 8; i += 1) {
         const a = (i / 8) * Math.PI * 2;
         const pylon = new THREE.Mesh(new THREE.BoxGeometry(r * 0.14, r * 0.24, r * 0.24), monolithMat);
         pylon.position.set(Math.cos(a) * r * 1.12, Math.sin(a) * r * 1.12, 0);
         pylon.rotation.z = a;
+        pylon.castShadow = true;
         group.add(pylon);
       }
 
       const portalDisc = new THREE.Mesh(
-        new THREE.CircleGeometry(r * 0.88, 64),
+        new THREE.CircleGeometry(r * 0.88, 72),
         createPortalShaderMaterial(THREE, 0x38bdf8)
       );
       group.add(portalDisc);
@@ -1051,34 +951,43 @@
     const onHover = (opts && opts.onHover) || (() => {});
     const onTelemetry = (opts && opts.onTelemetry) || (() => {});
 
-    renderer.setPixelRatio(Math.min(global.devicePixelRatio || 1, 2));
+    const getDpr = () => Math.min(global.devicePixelRatio || 1, 2.5);
+    const maxAniso = Math.min(16, renderer.capabilities.getMaxAnisotropy ? renderer.capabilities.getMaxAnisotropy() : 8);
+
+    renderer.setPixelRatio(getDpr());
     renderer.setSize(global.innerWidth, global.innerHeight, false);
     renderer.setClearColor(0x030509, 1);
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     if ("ACESFilmicToneMapping" in THREE) renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.18;
+    renderer.toneMappingExposure = 1.15;
     if ("sRGBEncoding" in THREE) renderer.outputEncoding = THREE.sRGBEncoding;
 
     const scene = new THREE.Scene();
-    scene.fog = new THREE.FogExp2(0x04060c, 0.0055);
 
-    const camera = new THREE.PerspectiveCamera(48, global.innerWidth / global.innerHeight, 0.08, 320);
+    const camera = new THREE.PerspectiveCamera(48, global.innerWidth / global.innerHeight, 0.08, 340);
     const cruiseCamPos = new THREE.Vector3(0, 0.14, 3.0);
     const cruiseTarget = new THREE.Vector3(0, 0.0, -22.0);
     camera.position.copy(cruiseCamPos);
     scene.add(camera);
 
     // Mount sculpted 3D spacecraft cockpit geometry onto camera with slight inertia lag
-    const { rig: cockpitRig, dashBounce } = buildCockpitRig(THREE);
+    const { rig: cockpitRig, dashBounce } = buildCockpitRig(THREE, maxAniso);
     camera.add(cockpitRig);
 
     const desiredCamPos = cruiseCamPos.clone();
     const desiredTarget = cruiseTarget.clone();
     const liveTarget = cruiseTarget.clone();
 
-    // Cinematic Three-Point + Planetary Bounce Lighting
-    scene.add(new THREE.AmbientLight(0x1f2b3d, 0.8));
-    const sunKey = new THREE.DirectionalLight(0xfff1e0, 1.85);
+    // Crisp Stellar Directional Key + Shadow Map + Cosmic Fill
+    scene.add(new THREE.AmbientLight(0x1f2b3d, 0.72));
+    const sunKey = new THREE.DirectionalLight(0xfff4e6, 2.0);
     sunKey.position.set(18, 12, 16);
+    sunKey.castShadow = true;
+    sunKey.shadow.mapSize.set(2048, 2048);
+    sunKey.shadow.bias = -0.0004;
+    sunKey.shadow.camera.near = 2;
+    sunKey.shadow.camera.far = 85;
     scene.add(sunKey);
 
     const cosmicFill = new THREE.DirectionalLight(0x46d8ff, 0.78);
@@ -1156,14 +1065,18 @@
     starGeo.setAttribute("color", new THREE.BufferAttribute(starCol, 3));
     starGeo.setAttribute("aSize", new THREE.BufferAttribute(starSize, 1));
     const starMat = new THREE.ShaderMaterial({
+      uniforms: {
+        uPixelRatio: { value: getDpr() },
+      },
       vertexShader: [
+        "uniform float uPixelRatio;",
         "attribute float aSize;",
         "attribute vec3 color;",
         "varying vec3 vColor;",
         "void main() {",
         "  vColor = color;",
         "  vec4 mvPos = modelViewMatrix * vec4(position, 1.0);",
-        "  gl_PointSize = aSize * (28.0 / max(1.0, -mvPos.z));",
+        "  gl_PointSize = aSize * uPixelRatio * (24.0 / max(1.0, -mvPos.z));",
         "  gl_Position = projectionMatrix * mvPos;",
         "}",
       ].join("\n"),
@@ -1172,8 +1085,8 @@
         "void main() {",
         "  float d = length(gl_PointCoord - vec2(0.5));",
         "  if (d > 0.5) discard;",
-        "  float alpha = pow(1.0 - d * 2.0, 2.2);",
-        "  gl_FragColor = vec4(vColor, alpha);",
+        "  float core = smoothstep(0.45, 0.05, d);",
+        "  gl_FragColor = vec4(vColor, core * core);",
         "}",
       ].join("\n"),
       transparent: true,
@@ -1209,10 +1122,9 @@
 
     // Ambient Deep-Space Drifting Asteroids for Foreground Parallax
     const asteroidCluster = new THREE.Group();
-    const astTex = createMoonCraterTextures(THREE, 71, 0x64748b);
-    const astMat = new THREE.MeshStandardMaterial({ map: astTex.map, bumpMap: astTex.bumpMap, bumpScale: 0.04, roughness: 0.85 });
+    const astMat = createProceduralPlanetMaterial(THREE, 3, 71.5);
     for (let i = 0; i < 18; i += 1) {
-      const rock = new THREE.Mesh(new THREE.DodecahedronGeometry(0.12 + Math.random() * 0.25, 1), astMat);
+      const rock = new THREE.Mesh(new THREE.DodecahedronGeometry(0.12 + Math.random() * 0.25, 2), astMat);
       rock.position.set((Math.random() - 0.5) * 26, (Math.random() - 0.5) * 14, -8 - Math.random() * 34);
       rock.rotation.set(Math.random() * 3, Math.random() * 3, Math.random() * 3);
       asteroidCluster.add(rock);
@@ -1224,7 +1136,7 @@
     const hitTargets = [];
 
     destinations.forEach((dest) => {
-      const { group, hitSphere } = buildCelestialWorld(THREE, dest);
+      const { group, hitSphere } = buildCelestialWorld(THREE, dest, maxAniso);
       group.position.set(dest.pos[0], dest.pos[1], dest.pos[2]);
       scene.add(group);
       hitTargets.push(hitSphere);
@@ -1270,9 +1182,12 @@
     canvas.addEventListener("click", onClick);
 
     function onResize() {
+      const dpr = getDpr();
       camera.aspect = global.innerWidth / global.innerHeight;
       camera.updateProjectionMatrix();
+      renderer.setPixelRatio(dpr);
       renderer.setSize(global.innerWidth, global.innerHeight, false);
+      starMat.uniforms.uPixelRatio.value = dpr;
     }
     global.addEventListener("resize", onResize);
 

@@ -16,8 +16,17 @@
     const onHover = (opts && opts.onHover) || (() => {});
     const onTelemetry = (opts && opts.onTelemetry) || (() => {});
 
-    let w = (canvas.width = global.innerWidth);
-    let h = (canvas.height = global.innerHeight);
+    let w = global.innerWidth;
+    let h = global.innerHeight;
+    function syncCanvasSize() {
+      const dpr = Math.min(2.5, global.devicePixelRatio || 1);
+      w = global.innerWidth;
+      h = global.innerHeight;
+      canvas.width = Math.round(w * dpr);
+      canvas.height = Math.round(h * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    syncCanvasSize();
     let flightState = "cruise";
     let activeDestId = null;
     let hoveredDestId = null;
@@ -48,8 +57,7 @@
     }
 
     function onResize() {
-      w = canvas.width = global.innerWidth;
-      h = canvas.height = global.innerHeight;
+      syncCanvasSize();
     }
 
     function onMouseMove(e) {
