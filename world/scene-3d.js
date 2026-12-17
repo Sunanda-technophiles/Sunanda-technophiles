@@ -249,9 +249,9 @@
         "    float w = fbm(q * 3.5) * 0.25;",
         "    return sin((p.y + w) * 16.0) * 0.5 + 0.5;",
         "  }",
-        "  float base = fbm(q * 5.2);",
-        "  float pit = abs(fbm(q * 14.0) - 0.5);",
-        "  return base - smoothstep(0.08, 0.0, pit) * 0.3;",
+        "  float macro = noise3(q * 2.4) * 0.65 + noise3(q * 4.8) * 0.35;",
+        "  float bowl = smoothstep(0.32, 0.72, noise3(q * 5.6));",
+        "  return macro * 0.82 - bowl * 0.16;",
         "}",
         "void main() {",
         "  vec3 p = normalize(vObjPos);",
@@ -340,9 +340,11 @@
         "varying vec3 vNormalW;",
         "varying vec3 vViewDir;",
         "void main() {",
-        "  float rim = clamp(1.0 - max(0.0, dot(normalize(vNormalW), normalize(vViewDir))), 0.0, 1.0);",
-        "  float glow = pow(rim, uPower) * uIntensity;",
-        "  gl_FragColor = vec4(uColor * glow, clamp(glow, 0.0, 0.92));",
+        "  float ndv = max(0.0, dot(-normalize(vNormalW), normalize(vViewDir)));",
+        "  float outerFade = smoothstep(0.02, 0.44, ndv);",
+        "  float limbFalloff = pow(clamp(1.0 - ndv, 0.0, 1.0), max(1.6, uPower * 0.55));",
+        "  float glow = outerFade * limbFalloff * uIntensity * 0.85;",
+        "  gl_FragColor = vec4(uColor * glow, clamp(glow, 0.0, 0.65));",
         "}",
       ].join("\n"),
       side: THREE.BackSide,
@@ -491,56 +493,56 @@
     const rig = new THREE.Group();
 
     const hullMat = new THREE.MeshStandardMaterial({
-      color: 0x0e131c,
-      metalness: 0.78,
-      roughness: 0.34,
+      color: 0x05070b,
+      metalness: 0.45,
+      roughness: 0.62,
     });
     const trimMat = new THREE.MeshStandardMaterial({
-      color: 0x1b2333,
-      metalness: 0.88,
-      roughness: 0.24,
+      color: 0x111722,
+      metalness: 0.65,
+      roughness: 0.38,
     });
     const cyanLedMat = new THREE.MeshBasicMaterial({ color: 0x7ef5ff });
     const amberLedMat = new THREE.MeshBasicMaterial({ color: 0xf5a65b });
 
-    // Angled left & right canopy titanium A-pillar mullions (peripheral, casting real cockpit shadows)
+    // Slim stealth peripheral canopy pillars & glare brow (never obstructing center window)
     [-1, 1].forEach((side) => {
-      const pillar = new THREE.Mesh(new THREE.BoxGeometry(0.11, 2.35, 0.22), hullMat);
-      pillar.position.set(side * 1.48, 0.06, -1.42);
-      pillar.rotation.z = side * 0.28;
-      pillar.rotation.y = side * -0.22;
+      const pillar = new THREE.Mesh(new THREE.BoxGeometry(0.09, 2.5, 0.22), hullMat);
+      pillar.position.set(side * 1.66, 0.06, -1.42);
+      pillar.rotation.z = side * 0.24;
+      pillar.rotation.y = side * -0.18;
       pillar.castShadow = true;
       pillar.receiveShadow = true;
       rig.add(pillar);
 
-      const trim = new THREE.Mesh(new THREE.BoxGeometry(0.018, 2.05, 0.03), trimMat);
-      trim.position.set(side * 1.4, 0.06, -1.33);
-      trim.rotation.z = side * 0.28;
-      trim.rotation.y = side * -0.22;
+      const trim = new THREE.Mesh(new THREE.BoxGeometry(0.015, 2.1, 0.03), trimMat);
+      trim.position.set(side * 1.59, 0.06, -1.34);
+      trim.rotation.z = side * 0.24;
+      trim.rotation.y = side * -0.18;
       rig.add(trim);
 
-      const sideStrip = new THREE.Mesh(new THREE.BoxGeometry(0.008, 0.52, 0.012), side < 0 ? cyanLedMat : amberLedMat);
-      sideStrip.position.set(side * 1.38, -0.28, -1.3);
-      sideStrip.rotation.z = side * 0.28;
+      const sideStrip = new THREE.Mesh(new THREE.BoxGeometry(0.008, 0.48, 0.012), side < 0 ? cyanLedMat : amberLedMat);
+      sideStrip.position.set(side * 1.57, -0.32, -1.31);
+      sideStrip.rotation.z = side * 0.24;
       rig.add(sideStrip);
     });
 
     // Overhead angled visor brow
-    const eyebrow = new THREE.Mesh(new THREE.BoxGeometry(2.72, 0.14, 0.32), hullMat);
-    eyebrow.position.set(0, 0.96, -1.32);
-    eyebrow.rotation.x = 0.24;
+    const eyebrow = new THREE.Mesh(new THREE.BoxGeometry(2.9, 0.12, 0.28), hullMat);
+    eyebrow.position.set(0, 1.05, -1.34);
+    eyebrow.rotation.x = 0.2;
     eyebrow.castShadow = true;
     rig.add(eyebrow);
 
     // Lower sculptural glare shield cowling & dual recessed tactical MFDs
-    const dashCenter = new THREE.Mesh(new THREE.BoxGeometry(2.9, 0.42, 0.65), hullMat);
-    dashCenter.position.set(0, -0.82, -1.32);
+    const dashCenter = new THREE.Mesh(new THREE.BoxGeometry(3.1, 0.42, 0.65), hullMat);
+    dashCenter.position.set(0, -0.88, -1.32);
     dashCenter.rotation.x = -0.22;
     dashCenter.receiveShadow = true;
     rig.add(dashCenter);
 
-    const dashRim = new THREE.Mesh(new THREE.BoxGeometry(2.45, 0.03, 0.08), trimMat);
-    dashRim.position.set(0, -0.62, -1.24);
+    const dashRim = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.025, 0.08), trimMat);
+    dashRim.position.set(0, -0.68, -1.24);
     dashRim.castShadow = true;
     rig.add(dashRim);
 
@@ -990,7 +992,7 @@
     sunKey.shadow.camera.far = 85;
     scene.add(sunKey);
 
-    const cosmicFill = new THREE.DirectionalLight(0x46d8ff, 0.78);
+    const cosmicFill = new THREE.DirectionalLight(0x46d8ff, 0.42);
     cosmicFill.position.set(-20, -6, 10);
     scene.add(cosmicFill);
 

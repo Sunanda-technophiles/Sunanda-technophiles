@@ -265,15 +265,16 @@
     }
 
     if (bridgeVideo) {
+      bridgeVideo.loop = false;
+      if (bridgeLoopVideo) {
+        bridgeLoopVideo.loop = false;
+        bridgeLoopVideo.pause();
+      }
       if (reducedMotion) {
         bridgeVideo.removeAttribute("autoplay");
         bridgeVideo.pause();
-        if (bridgeLoopVideo) bridgeLoopVideo.pause();
         if (bridgeApproachBar) bridgeApproachBar.style.width = "100%";
       } else {
-        if (bridgeLoopVideo) {
-          bridgeLoopVideo.load();
-        }
         bridgeVideo.addEventListener("timeupdate", () => {
           if (bridgeApproachBar && bridgeVideo.duration) {
             const ratio = Math.min(100, Math.round((bridgeVideo.currentTime / bridgeVideo.duration) * 100));
@@ -285,16 +286,10 @@
         });
         bridgeVideo.addEventListener("ended", () => {
           if (bridgeApproachBar) bridgeApproachBar.style.width = "100%";
-          if (bridgeLoopVideo) {
-            try {
-              bridgeLoopVideo.currentTime = 0;
-              const lp = bridgeLoopVideo.play();
-              if (lp && typeof lp.catch === "function") lp.catch(() => {});
-              bridgeVideo.classList.add("is-loop-handed-off");
-            } catch (_e) {
-              /* Fallback to paused final frame */
-            }
+          if (Number.isFinite(bridgeVideo.duration) && bridgeVideo.duration > 0.25) {
+            bridgeVideo.currentTime = Math.max(0, bridgeVideo.duration - 0.12);
           }
+          bridgeVideo.pause();
         });
       }
     }
@@ -441,6 +436,7 @@
     function setCreatorSurfaceActive(isActive) {
       document.body.classList.toggle("is-creator-surface", Boolean(isActive));
       if (!creatorSurfaceVideo) return;
+      creatorSurfaceVideo.loop = false;
       if (isActive && !reducedMotion) {
         try {
           creatorSurfaceVideo.currentTime = 0;
@@ -500,8 +496,10 @@
     const travelVideoPhase = document.getElementById("travel-video-phase");
     const travelVideoDestination = document.getElementById("travel-video-destination");
     const skipTravelBtn = document.getElementById("skip-travel-btn");
+    const creatorDestEl = document.getElementById("dest-house");
     const creatorSurfaceVideo = document.getElementById("creator-surface-video");
     const creatorEmberFx = document.getElementById("creator-ember-fx");
+    const creatorViewToggle = document.getElementById("creator-view-toggle");
     const replayCreatorDescentBtn = document.getElementById("replay-creator-descent-btn");
 
     // Put the six Google Flow destination clips in assets/world/videos/.
@@ -519,6 +517,7 @@
     let activeTravelDest = null;
 
     function hideTravelVideo() {
+      document.body.classList.remove("is-video-transit");
       if (!travelVideoStage || !travelVideo) return;
       travelVideo.ontimeupdate = null;
       travelVideo.onended = null;
@@ -545,6 +544,7 @@
       if (!travelVideoStage || !travelVideo || !clip || reducedMotion) return false;
 
       activeTravelDest = dest;
+      document.body.classList.add("is-video-transit");
       travelVideoStage.hidden = false;
       travelVideoStage.setAttribute("aria-hidden", "false");
       travelVideoPhase.textContent = dest.id === "house" ? "ORBITAL APPROACH // SEC-01" : "WARP TRANSIT";
@@ -665,21 +665,12 @@
       updateProgressHud();
     }
 
-    // Sync Creator Planet world landmark pins <-> editorial chapters cleanly
-    const creatorPins = Array.from(document.querySelectorAll("[data-creator-pin]"));
-    const houseTabs = Array.from(document.querySelectorAll("[data-rail='house']"));
-    if (creatorPins.length && houseTabs.length) {
-      const syncCreatorChapter = (tabKey) => {
-        creatorPins.forEach((pin) => pin.classList.toggle("is-active", pin.dataset.creatorPin === tabKey));
-      };
-      houseTabs.forEach((tab) => {
-        tab.addEventListener("click", () => syncCreatorChapter(tab.dataset.tab));
-      });
-      creatorPins.forEach((pin) => {
-        pin.addEventListener("click", () => {
-          const targetTab = houseTabs.find((t) => t.dataset.tab === pin.dataset.creatorPin);
-          if (targetTab) targetTab.click();
-        });
+    if (creatorViewToggle && creatorDestEl) {
+      creatorViewToggle.addEventListener("click", () => {
+        const next = !creatorDestEl.classList.contains("is-vista-only");
+        creatorDestEl.classList.toggle("is-vista-only", next);
+        creatorViewToggle.setAttribute("aria-pressed", String(next));
+        creatorViewToggle.textContent = next ? "SHOW STORY" : "HIDE STORY";
       });
     }
 
