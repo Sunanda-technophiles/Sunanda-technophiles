@@ -818,14 +818,28 @@ body.is-docked .overhead-console {
   position: fixed;
   inset: 0;
   z-index: 60;
-  background: #030509;
+  background: transparent;
   overflow: hidden;
+  opacity: 1;
+  transition: opacity 0.48s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.travel-video-stage.is-handoff-out {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.travel-video-stage.is-settled .travel-video-hud,
+.travel-video-stage.is-settled .tvh-skip {
+  opacity: 0;
+  transition: opacity 0.65s ease;
 }
 
 .travel-video {
   width: 100%;
   height: 100%;
   object-fit: cover;
+  object-position: center center;
   display: block;
 }
 
@@ -921,32 +935,28 @@ body.is-creator-surface .holo-visor-stage {
   background: #05070c;
   --cp-gold: #f5b971;
   --cp-ice: #8cf6ff;
-  animation: sanctuary-fade-in 0.85s ease both;
 }
 
 @keyframes sanctuary-fade-in {
-  from { opacity: 0; }
-  to { opacity: 1; }
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
 }
 
 .creator-surface-stage {
   position: fixed;
-  top: 50%;
-  left: 50%;
-  width: max(100vw, calc(100vh * 16 / 9));
-  height: max(100vh, calc(100vw * 9 / 16));
-  transform: translate(-50%, -50%);
+  inset: 0;
   z-index: 1;
-  background: #070506;
+  background: #05070c;
   overflow: hidden;
 }
 
-.creator-surface-video {
+.creator-surface-bg {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
   object-fit: cover;
+  object-position: center center;
   display: block;
 }
 
@@ -965,11 +975,11 @@ body.is-creator-surface .holo-visor-stage {
   z-index: 3;
   pointer-events: none;
   background:
-    radial-gradient(ellipse at 14% 88%, rgba(6, 7, 12, 0.86) 0%, rgba(6, 7, 12, 0.45) 38%, transparent 66%),
-    linear-gradient(to top, rgba(6, 7, 11, 0.68) 0%, transparent 24%);
+    radial-gradient(ellipse at 14% 88%, rgba(6, 7, 12, 0.58) 0%, rgba(6, 7, 12, 0.24) 36%, transparent 62%),
+    linear-gradient(to top, rgba(6, 7, 11, 0.42) 0%, transparent 20%);
 }
 
-/* Lower-Left Valley Story Console (Keeps Upper Skyline & Starships Clear) */
+/* Lower-Left Valley Story Console (Keeps Upper Skyline & Landed Spacecraft Clear) */
 .sanctuary-shell {
   position: fixed;
   left: 22px;
@@ -989,6 +999,7 @@ body.is-creator-surface .holo-visor-stage {
   clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 0 100%);
   scrollbar-width: none;
   transition: opacity 0.3s ease;
+  animation: sanctuary-fade-in 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .creator-sanctuary.is-vista-only .sanctuary-chapters,

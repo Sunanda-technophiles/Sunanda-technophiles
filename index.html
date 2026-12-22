@@ -16,18 +16,18 @@
     href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600&family=Exo+2:wght@600&family=IBM+Plex+Mono:wght@400;500;600&family=Orbitron:wght@700&family=Rajdhani:wght@500;600&family=Sora:wght@500&family=Space+Grotesk:wght@400;500&display=swap"
     rel="stylesheet"
   />
-  <link rel="stylesheet" href="world/world.css?v=20261219a" />
+  <link rel="stylesheet" href="world/world.css?v=20261223a" />
 
   <script defer src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
   <script defer src="https://w.soundcloud.com/player/api.js"></script>
-  <script defer src="player/tracks.js?v=20261219a"></script>
-  <script defer src="player/providers.js?v=20261219a"></script>
-  <script defer src="world/destinations.js?v=20261219a"></script>
-  <script defer src="world/scene-3d.js?v=20261219a"></script>
-  <script defer src="world/scene-fallback.js?v=20261219a"></script>
-  <script defer src="world/audio-dock.js?v=20261219a"></script>
-  <script defer src="world/realms.js?v=20261219a"></script>
-  <script defer src="world/main.js?v=20261219a"></script>
+  <script defer src="player/tracks.js?v=20261223a"></script>
+  <script defer src="player/providers.js?v=20261223a"></script>
+  <script defer src="world/destinations.js?v=20261223a"></script>
+  <script defer src="world/scene-3d.js?v=20261223a"></script>
+  <script defer src="world/scene-fallback.js?v=20261223a"></script>
+  <script defer src="world/audio-dock.js?v=20261223a"></script>
+  <script defer src="world/realms.js?v=20261223a"></script>
+  <script defer src="world/main.js?v=20261223a"></script>
 </head>
 <body>
   <div id="world-app" class="cockpit-app">
@@ -171,18 +171,17 @@
 
     <!-- LAYER 3B: HOLOGRAPHIC CANOPY VISOR STAGE (Docked Planet Interfaces) -->
     <main id="location-stage" class="holo-visor-stage" hidden>
-      <!-- 01. CREATOR PLANET (Immersive Video Surface Sanctuary) -->
+      <!-- 01. CREATOR PLANET (Seamless Stationary Landing Pad Sanctuary) -->
       <article id="dest-house" class="dest-view creator-sanctuary" hidden>
         <div id="creator-surface-stage" class="creator-surface-stage" aria-hidden="true">
-          <video
-            id="creator-surface-video"
-            class="creator-surface-video"
-            src="assets/world/videos/creator-surface-loop.mp4"
-            poster="assets/world/videos/creator-surface-poster.jpg"
-            muted
-            playsinline
-            preload="auto"
-          ></video>
+          <img
+            id="creator-surface-bg"
+            class="creator-surface-bg"
+            src="assets/world/creator-planet-bg.jpg?v=20261223a"
+            alt=""
+            decoding="async"
+            fetchpriority="high"
+          />
           <canvas id="creator-ember-fx" class="creator-ember-fx"></canvas>
           <div class="creator-scrim"></div>
         </div>

@@ -435,19 +435,6 @@
 
     function setCreatorSurfaceActive(isActive) {
       document.body.classList.toggle("is-creator-surface", Boolean(isActive));
-      if (!creatorSurfaceVideo) return;
-      creatorSurfaceVideo.loop = false;
-      if (isActive && !reducedMotion) {
-        try {
-          creatorSurfaceVideo.currentTime = 0;
-          const p = creatorSurfaceVideo.play();
-          if (p && typeof p.catch === "function") p.catch(() => {});
-        } catch (_err) {
-          /* Poster fallback covers restricted autoplay */
-        }
-      } else {
-        creatorSurfaceVideo.pause();
-      }
     }
 
     function showBridgeWelcome() {
@@ -497,15 +484,26 @@
     const travelVideoDestination = document.getElementById("travel-video-destination");
     const skipTravelBtn = document.getElementById("skip-travel-btn");
     const creatorDestEl = document.getElementById("dest-house");
-    const creatorSurfaceVideo = document.getElementById("creator-surface-video");
+    const creatorSurfaceBg = document.getElementById("creator-surface-bg");
     const creatorEmberFx = document.getElementById("creator-ember-fx");
     const creatorViewToggle = document.getElementById("creator-view-toggle");
     const replayCreatorDescentBtn = document.getElementById("replay-creator-descent-btn");
 
+    // Pre-decode landed Creator Planet background image so transit-to-surface has zero loading flicker
+    function preloadCreatorBackground() {
+      const src = (creatorSurfaceBg && creatorSurfaceBg.getAttribute("src")) || "assets/world/creator-planet-bg.jpg?v=20261223a";
+      const img = new global.Image();
+      img.src = src;
+      if (typeof img.decode === "function") {
+        img.decode().catch(() => {});
+      }
+    }
+    preloadCreatorBackground();
+
     // Put the six Google Flow destination clips in assets/world/videos/.
     // Filenames are intentionally explicit so they are easy to replace.
     const travelClips = {
-      house: "assets/world/videos/creator-planet.mp4",
+      house: "assets/world/videos/creator-planet.mp4?v=20261223a",
       lab: "assets/world/videos/code-lab.mp4",
       city: "assets/world/videos/project-planet.mp4",
       music: "assets/world/videos/music-satellite.mp4",
@@ -515,8 +513,13 @@
 
     let travelVideoToken = 0;
     let activeTravelDest = null;
+    let handoffTimerId = 0;
 
     function hideTravelVideo() {
+      if (handoffTimerId) {
+        global.clearTimeout(handoffTimerId);
+        handoffTimerId = 0;
+      }
       document.body.classList.remove("is-video-transit");
       if (!travelVideoStage || !travelVideo) return;
       travelVideo.ontimeupdate = null;
@@ -525,17 +528,37 @@
       travelVideo.pause();
       travelVideo.removeAttribute("src");
       travelVideo.load();
+      travelVideoStage.classList.remove("is-handoff-out", "is-settled");
       travelVideoStage.hidden = true;
       activeTravelDest = null;
+    }
+
+    function finishCreatorHandoff(dest, token) {
+      if (travelVideo) travelVideo.pause();
+      openDockedVisor(dest);
+      document.body.classList.remove("is-video-transit");
+      if (!travelVideoStage) return;
+      global.requestAnimationFrame(() => {
+        if (token !== travelVideoToken) return;
+        travelVideoStage.classList.add("is-handoff-out");
+        handoffTimerId = global.setTimeout(() => {
+          handoffTimerId = 0;
+          if (token === travelVideoToken) hideTravelVideo();
+        }, 500);
+      });
     }
 
     if (skipTravelBtn) {
       skipTravelBtn.addEventListener("click", () => {
         if (!activeTravelDest) return;
         const dest = activeTravelDest;
-        ++travelVideoToken;
-        hideTravelVideo();
-        openDockedVisor(dest);
+        const token = ++travelVideoToken;
+        if (dest.id === "house") {
+          finishCreatorHandoff(dest, token);
+        } else {
+          hideTravelVideo();
+          openDockedVisor(dest);
+        }
       });
     }
 
@@ -543,19 +566,22 @@
       const clip = travelClips[dest.id];
       if (!travelVideoStage || !travelVideo || !clip || reducedMotion) return false;
 
+      if (handoffTimerId) {
+        global.clearTimeout(handoffTimerId);
+        handoffTimerId = 0;
+      }
       activeTravelDest = dest;
+      preloadCreatorBackground();
       document.body.classList.add("is-video-transit");
+      travelVideoStage.classList.remove("is-handoff-out", "is-settled");
       travelVideoStage.hidden = false;
       travelVideoStage.setAttribute("aria-hidden", "false");
       travelVideoPhase.textContent = dest.id === "house" ? "ORBITAL APPROACH // SEC-01" : "WARP TRANSIT";
       travelVideoDestination.textContent = dest.title;
+      travelVideo.loop = false;
       travelVideo.src = clip;
       travelVideo.currentTime = 0;
       travelVideo.load();
-
-      if (dest.id === "house" && creatorSurfaceVideo) {
-        creatorSurfaceVideo.load();
-      }
 
       const fallbackToScene = () => {
         if (token !== travelVideoToken) return;
@@ -566,9 +592,12 @@
       travelVideo.ontimeupdate = () => {
         if (token !== travelVideoToken || dest.id !== "house") return;
         const ct = travelVideo.currentTime;
-        if (ct >= 8.8) {
+        if (ct >= 13.0) {
+          travelVideoPhase.textContent = "TOUCHDOWN LOCKED // LANDING PAD H-01";
+          travelVideoStage.classList.add("is-settled");
+        } else if (ct >= 9.0) {
           travelVideoPhase.textContent = "FINAL APPROACH // LANDING PAD H-01";
-        } else if (ct >= 5.2) {
+        } else if (ct >= 4.5) {
           travelVideoPhase.textContent = "THERMAL ATMOSPHERIC PLUNGE";
         } else {
           travelVideoPhase.textContent = "ORBITAL APPROACH // SEC-01";
@@ -578,8 +607,12 @@
       travelVideo.onerror = fallbackToScene;
       travelVideo.onended = () => {
         if (token !== travelVideoToken) return;
-        hideTravelVideo();
-        openDockedVisor(dest);
+        if (dest.id === "house") {
+          finishCreatorHandoff(dest, token);
+        } else {
+          hideTravelVideo();
+          openDockedVisor(dest);
+        }
       };
 
       const playPromise = travelVideo.play();
