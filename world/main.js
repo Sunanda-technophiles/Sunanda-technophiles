@@ -503,7 +503,7 @@
     // Put the six Google Flow destination clips in assets/world/videos/.
     // Filenames are intentionally explicit so they are easy to replace.
     const travelClips = {
-      house: "assets/world/videos/creator-planet.mp4?v=20261223a",
+      house: "assets/world/videos/creator-planet.mp4?v=20261223b",
       lab: "assets/world/videos/code-lab.mp4",
       city: "assets/world/videos/project-planet.mp4",
       music: "assets/world/videos/music-satellite.mp4",
@@ -592,12 +592,12 @@
       travelVideo.ontimeupdate = () => {
         if (token !== travelVideoToken || dest.id !== "house") return;
         const ct = travelVideo.currentTime;
-        if (ct >= 13.0) {
+        if (ct >= 9.9) {
           travelVideoPhase.textContent = "TOUCHDOWN LOCKED // LANDING PAD H-01";
           travelVideoStage.classList.add("is-settled");
-        } else if (ct >= 9.0) {
+        } else if (ct >= 7.9) {
           travelVideoPhase.textContent = "FINAL APPROACH // LANDING PAD H-01";
-        } else if (ct >= 4.5) {
+        } else if (ct >= 4.2) {
           travelVideoPhase.textContent = "THERMAL ATMOSPHERIC PLUNGE";
         } else {
           travelVideoPhase.textContent = "ORBITAL APPROACH // SEC-01";
