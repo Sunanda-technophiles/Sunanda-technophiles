@@ -935,11 +935,22 @@ body.is-creator-surface .holo-visor-stage {
   background: #05070c;
   --cp-gold: #f5b971;
   --cp-ice: #8cf6ff;
+  --cp-accent: #f5b971;
 }
 
 @keyframes sanctuary-fade-in {
   from { opacity: 0; transform: translateY(8px); }
   to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes cp-panel-enter {
+  from { opacity: 0; transform: translateY(7px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes cp-beacon-pulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(255, 255, 255, 0), 0 0 12px var(--cp-accent); }
+  50% { box-shadow: 0 0 0 6px rgba(140, 246, 255, 0.14), 0 0 18px var(--cp-accent); }
 }
 
 .creator-surface-stage {
@@ -948,6 +959,11 @@ body.is-creator-surface .holo-visor-stage {
   z-index: 1;
   background: #05070c;
   overflow: hidden;
+  --cp-pan-x: 0%;
+  --cp-pan-y: 0%;
+  --cp-zoom: 1.045;
+  --cp-mouse-x: 0px;
+  --cp-mouse-y: 0px;
 }
 
 .creator-surface-bg {
@@ -958,6 +974,20 @@ body.is-creator-surface .holo-visor-stage {
   object-fit: cover;
   object-position: center center;
   display: block;
+  transform: scale(var(--cp-zoom)) translate3d(calc(var(--cp-pan-x) + var(--cp-mouse-x)), calc(var(--cp-pan-y) + var(--cp-mouse-y)), 0);
+  transition: transform 0.95s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+
+.cp-atmosphere-tint {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at 26% 32%, color-mix(in srgb, var(--cp-accent) 16%, transparent) 0%, transparent 45%),
+    radial-gradient(circle at 82% 36%, rgba(245, 185, 113, 0.1) 0%, transparent 48%);
+  transition: background 0.7s ease;
 }
 
 .creator-ember-fx {
@@ -965,40 +995,139 @@ body.is-creator-surface .holo-visor-stage {
   inset: 0;
   width: 100%;
   height: 100%;
-  z-index: 2;
+  z-index: 3;
   pointer-events: none;
 }
 
 .creator-scrim {
   position: absolute;
   inset: 0;
-  z-index: 3;
+  z-index: 4;
   pointer-events: none;
   background:
-    radial-gradient(ellipse at 14% 88%, rgba(6, 7, 12, 0.58) 0%, rgba(6, 7, 12, 0.24) 36%, transparent 62%),
-    linear-gradient(to top, rgba(6, 7, 11, 0.42) 0%, transparent 20%);
+    radial-gradient(ellipse at 16% 86%, rgba(5, 7, 12, 0.62) 0%, rgba(5, 7, 12, 0.25) 38%, transparent 64%),
+    linear-gradient(to top, rgba(5, 7, 12, 0.48) 0%, transparent 22%);
 }
 
-/* Lower-Left Valley Story Console (Keeps Upper Skyline & Landed Spacecraft Clear) */
+/* Floating Architectural City Beacons */
+.cp-world-beacons {
+  position: fixed;
+  inset: 0;
+  z-index: 5;
+  pointer-events: none;
+}
+
+.cp-beacon {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  pointer-events: auto;
+  cursor: pointer;
+  transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), filter 0.24s ease;
+}
+
+.cp-beacon:hover,
+.cp-beacon:focus-visible {
+  transform: translate(-50%, -54%) scale(1.05);
+  outline: none;
+}
+
+.cp-beacon-pin {
+  width: 9px;
+  height: 9px;
+  border-radius: 2px;
+  transform: rotate(45deg);
+  border: 1.5px solid rgba(255, 255, 255, 0.85);
+  background: rgba(6, 12, 20, 0.88);
+  flex-shrink: 0;
+  transition: background 0.2s ease, border-color 0.2s ease;
+}
+
+.cp-beacon.is-active .cp-beacon-pin,
+.cp-beacon:hover .cp-beacon-pin {
+  background: var(--cp-accent);
+  border-color: #fff;
+  animation: cp-beacon-pulse 2.2s ease-in-out infinite;
+}
+
+.cp-beacon-stem {
+  width: 14px;
+  height: 1px;
+  background: linear-gradient(to right, rgba(255, 255, 255, 0.65), rgba(255, 255, 255, 0.14));
+  transition: width 0.2s ease;
+}
+
+.cp-beacon:hover .cp-beacon-stem,
+.cp-beacon.is-active .cp-beacon-stem {
+  width: 22px;
+  background: linear-gradient(to right, var(--cp-accent), rgba(255, 255, 255, 0.22));
+}
+
+.cp-beacon-plate {
+  padding: 4px 9px;
+  text-align: left;
+  background: rgba(5, 9, 16, 0.78);
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-left: 2px solid rgba(140, 246, 255, 0.55);
+  clip-path: polygon(5px 0, 100% 0, 100% calc(100% - 5px), calc(100% - 5px) 100%, 0 100%, 0 5px);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.55);
+  transition: border-color 0.24s ease, background 0.24s ease;
+}
+
+.cp-beacon.is-active .cp-beacon-plate,
+.cp-beacon:hover .cp-beacon-plate {
+  border-color: var(--cp-accent);
+  border-left-color: var(--cp-accent);
+  background: rgba(9, 14, 24, 0.92);
+}
+
+.cp-beacon-plate small {
+  display: block;
+  font-family: var(--font-body);
+  font-size: 0.52rem;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  color: rgba(203, 213, 225, 0.78);
+}
+
+.cp-beacon-plate strong {
+  display: block;
+  font-family: var(--font-title);
+  font-size: 0.6rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  color: #f8fafc;
+  white-space: nowrap;
+}
+
+/* Lower-Left Valley Architectural Display Chamber */
 .sanctuary-shell {
   position: fixed;
   left: 22px;
-  bottom: 68px;
-  width: min(510px, calc(100vw - 44px));
-  max-height: min(375px, 52vh);
+  bottom: 84px;
+  width: min(575px, calc(100vw - 44px));
+  max-height: min(460px, calc(100vh - 165px));
   z-index: 6;
   display: flex;
   flex-direction: column;
-  justify-content: flex-end;
   gap: 10px;
   pointer-events: auto;
   overflow-y: auto;
-  padding: 12px 16px;
-  background: rgba(6, 8, 14, 0.78);
-  border-left: 2px solid rgba(245, 185, 113, 0.72);
-  clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 0 100%);
+  padding: 14px 18px 16px;
+  background: linear-gradient(155deg, rgba(8, 12, 22, 0.88) 0%, rgba(5, 8, 15, 0.84) 100%);
+  backdrop-filter: blur(14px);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-left: 3px solid var(--cp-accent);
+  clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 0 100%);
+  box-shadow: 0 22px 54px rgba(0, 0, 0, 0.72), inset 0 0 28px rgba(255, 255, 255, 0.02);
   scrollbar-width: none;
-  transition: opacity 0.3s ease;
+  transition: border-color 0.35s ease, opacity 0.3s ease;
   animation: sanctuary-fade-in 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
@@ -1079,32 +1208,598 @@ body.is-creator-surface .holo-visor-stage {
 
 .sanctuary-chapters {
   display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
+  flex-wrap: nowrap;
+  gap: 5px;
+  overflow-x: auto;
+  padding-bottom: 2px;
+  scrollbar-width: none;
 }
 
+.sanctuary-chapters::-webkit-scrollbar { display: none; }
+
 .sanctuary-tab {
-  padding: 6px 11px;
+  flex: 0 0 auto;
+  padding: 5px 10px;
   border-radius: 0;
   border: 1px solid rgba(255, 255, 255, 0.14);
-  background: rgba(10, 12, 18, 0.78);
-  font-family: var(--font-nav);
+  background: rgba(10, 14, 24, 0.76);
+  font-family: var(--font-body);
   font-weight: 500;
-  font-size: 0.76rem;
-  letter-spacing: 0.08em;
-  color: rgba(226, 232, 240, 0.72);
+  font-size: 0.72rem;
+  letter-spacing: 0.03em;
+  color: rgba(226, 232, 240, 0.74);
+  white-space: nowrap;
   clip-path: polygon(4px 0, 100% 0, 100% calc(100% - 4px), calc(100% - 4px) 100%, 0 100%, 0 4px);
 }
 
 .sanctuary-tab.is-active {
-  border-color: var(--cp-gold);
-  background: rgba(34, 22, 14, 0.85);
-  color: #ffedd5;
+  border-color: var(--cp-accent);
+  background: rgba(18, 24, 38, 0.92);
+  color: #ffffff;
 }
 
 .sanctuary-folio {
-  border-left: 2px solid rgba(245, 185, 113, 0.72);
-  padding: 6px 0 6px 18px;
+  border-left: 1px solid rgba(255, 255, 255, 0.14);
+  padding: 4px 0 2px 16px;
+}
+
+.cp-install.is-entering {
+  animation: cp-panel-enter 0.38s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.cp-node-counter {
+  font-family: var(--font-title);
+  font-size: 0.56rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  color: var(--cp-accent);
+  padding: 4px 7px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(8, 12, 20, 0.75);
+}
+
+.cp-step-btn {
+  padding: 4px 8px;
+  font-size: 0.85rem;
+  line-height: 1;
+}
+
+/* Creator Planet Shared Architectural Headings (Orbitron) & Body (Space Grotesk) */
+.creator-sanctuary h2,
+.creator-sanctuary h3,
+.creator-sanctuary .sanctuary-name,
+.creator-sanctuary .sanctuary-heading,
+.creator-sanctuary .cp-academic-slate strong,
+.creator-sanctuary .cp-node-glyph,
+.creator-sanctuary .cp-pillar-btn strong,
+.creator-sanctuary .cp-comms-badge,
+.creator-sanctuary .cp-comms-link strong {
+  font-family: var(--font-title);
+}
+
+.creator-sanctuary p,
+.creator-sanctuary small,
+.creator-sanctuary .role-line,
+.creator-sanctuary .cp-placeholder-box,
+.creator-sanctuary .cp-node-name,
+.creator-sanctuary .cp-comms-log {
+  font-family: var(--font-body);
+}
+
+.cp-section-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.cp-tagline-quote {
+  margin: 0 0 4px;
+  font-size: 0.76rem;
+  font-weight: 500;
+  color: var(--cp-accent);
+}
+
+.cp-meta-strip {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.cp-holo-badge {
+  padding: 4px 9px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(11, 16, 28, 0.8);
+  font-family: var(--font-body);
+  font-size: 0.68rem;
+  font-weight: 500;
+  color: #dbeafe;
+}
+
+.cp-placeholder-tag {
+  border-style: dashed;
+  border-color: rgba(245, 185, 113, 0.45);
+  color: #fde68a;
+}
+
+.cp-placeholder-box {
+  margin: 10px 0 0;
+  padding: 7px 11px;
+  border: 1px dashed rgba(245, 185, 113, 0.45);
+  background: rgba(28, 22, 14, 0.45);
+  font-size: 0.74rem;
+  line-height: 1.45;
+  color: #fde68a;
+}
+
+.cp-compact-ph {
+  margin-top: 8px;
+  font-size: 0.7rem;
+}
+
+/* 02. MY STORY */
+.cp-academic-slate {
+  padding: 9px 12px;
+  margin-bottom: 10px;
+  border: 1px solid rgba(56, 189, 248, 0.3);
+  background: rgba(9, 17, 29, 0.74);
+}
+
+.cp-slate-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.cp-slate-label {
+  font-family: var(--font-title);
+  font-size: 0.58rem;
+  letter-spacing: 0.12em;
+  color: #38bdf8;
+}
+
+.cp-academic-slate strong {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: #fff;
+}
+
+.cp-era-switcher {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  margin-bottom: 8px;
+}
+
+.cp-era-tab {
+  padding: 6px 8px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(11, 16, 28, 0.76);
+  font-family: var(--font-body);
+  font-size: 0.72rem;
+  font-weight: 500;
+  color: #cbd5e1;
+  cursor: pointer;
+}
+
+.cp-era-tab.is-active {
+  border-color: var(--cp-accent);
+  background: rgba(18, 32, 48, 0.9);
+  color: #fff;
+}
+
+.cp-era-card {
+  padding: 10px 12px;
+  border-left: 2px solid var(--cp-accent);
+  background: rgba(8, 13, 24, 0.76);
+}
+
+.cp-era-card h3 {
+  margin: 0 0 4px;
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: #fff;
+}
+
+.cp-era-card p {
+  margin: 0;
+  font-size: 0.82rem;
+  line-height: 1.5;
+  color: #cbd5e1;
+}
+
+/* 03. SKILL MATRIX */
+.cp-filter-bar {
+  display: flex;
+  gap: 5px;
+}
+
+.cp-filter-btn {
+  padding: 4px 9px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(10, 14, 24, 0.8);
+  font-family: var(--font-body);
+  font-size: 0.68rem;
+  font-weight: 500;
+  color: #cbd5e1;
+  cursor: pointer;
+}
+
+.cp-filter-btn.is-active {
+  border-color: var(--cp-accent);
+  background: rgba(14, 34, 46, 0.88);
+  color: #fff;
+}
+
+.cp-skill-lattice {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 7px;
+  margin-bottom: 10px;
+}
+
+.cp-skill-node {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 8px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(10, 15, 26, 0.84);
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.2s ease, transform 0.18s ease;
+}
+
+.cp-skill-node:hover {
+  transform: translateY(-1px);
+  border-color: rgba(44, 232, 245, 0.55);
+}
+
+.cp-skill-node.is-active {
+  border-color: var(--cp-accent);
+  background: rgba(14, 30, 44, 0.94);
+}
+
+.cp-node-glyph {
+  width: 24px;
+  height: 24px;
+  display: grid;
+  place-items: center;
+  font-size: 0.62rem;
+  font-weight: 700;
+  color: var(--cp-accent);
+  border: 1px solid rgba(44, 232, 245, 0.35);
+  background: rgba(44, 232, 245, 0.1);
+  flex-shrink: 0;
+}
+
+.cp-skill-node.is-frontier .cp-node-glyph {
+  color: #c4b5fd;
+  border-color: rgba(167, 139, 250, 0.45);
+  background: rgba(167, 139, 250, 0.12);
+}
+
+.cp-node-name {
+  font-size: 0.72rem;
+  font-weight: 500;
+  color: #f1f5f9;
+}
+
+.cp-skill-readout {
+  padding: 10px 12px;
+  border-left: 2px solid var(--cp-accent);
+  background: rgba(7, 12, 22, 0.82);
+}
+
+.cp-readout-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+
+.cp-skill-readout h3 {
+  margin: 0;
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: #fff;
+}
+
+.cp-tier-pill {
+  font-family: var(--font-title);
+  font-size: 0.56rem;
+  letter-spacing: 0.08em;
+  color: var(--cp-accent);
+}
+
+.cp-skill-readout p {
+  margin: 0;
+  font-size: 0.8rem;
+  line-height: 1.5;
+  color: #cbd5e1;
+}
+
+/* 04. CREATIVE INTERESTS */
+.cp-pillar-triptych {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.cp-pillar-btn {
+  padding: 9px 10px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(11, 15, 26, 0.82);
+  text-align: left;
+  cursor: pointer;
+}
+
+.cp-pillar-btn small {
+  display: block;
+  font-size: 0.62rem;
+  color: var(--cp-accent);
+  margin-bottom: 2px;
+}
+
+.cp-pillar-btn strong {
+  display: block;
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: #fff;
+}
+
+.cp-pillar-btn.is-active {
+  border-color: var(--cp-accent);
+  background: rgba(34, 14, 24, 0.88);
+}
+
+.cp-pillar-panel {
+  padding: 11px 13px;
+  border-left: 2px solid var(--cp-accent);
+  background: rgba(8, 12, 22, 0.8);
+}
+
+.cp-pillar-panel h3 {
+  margin: 0 0 4px;
+  font-size: 0.86rem;
+  color: #fff;
+}
+
+.cp-pillar-panel p {
+  margin: 0;
+  font-size: 0.82rem;
+  line-height: 1.52;
+  color: #cbd5e1;
+}
+
+/* 05. CURRENT EXPLORATIONS */
+.cp-blueprint-grid {
+  display: grid;
+  gap: 8px;
+}
+
+.cp-blueprint-item {
+  padding: 9px 12px;
+  border: 1px solid rgba(167, 139, 250, 0.25);
+  background: rgba(12, 14, 28, 0.8);
+}
+
+.cp-blueprint-item h3 {
+  margin: 0 0 3px;
+  font-size: 0.82rem;
+  color: #fff;
+}
+
+.cp-blueprint-item p {
+  margin: 0;
+  font-size: 0.8rem;
+  line-height: 1.48;
+  color: #cbd5e1;
+}
+
+/* 06. FUTURE VISION */
+.cp-horizon-arcs {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 7px;
+  margin-bottom: 10px;
+}
+
+.cp-arc-step {
+  padding: 7px 8px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(11, 15, 26, 0.8);
+  font-family: var(--font-title);
+  font-size: 0.6rem;
+  font-weight: 600;
+  color: #cbd5e1;
+  cursor: pointer;
+}
+
+.cp-arc-step.is-active {
+  border-color: var(--cp-accent);
+  background: rgba(34, 26, 10, 0.86);
+  color: #fef08a;
+}
+
+.cp-horizon-card {
+  padding: 10px 12px;
+  border-left: 2px solid var(--cp-accent);
+  background: rgba(10, 14, 24, 0.82);
+}
+
+.cp-horizon-card h3 {
+  margin: 0 0 4px;
+  font-size: 0.86rem;
+  color: #fff;
+}
+
+.cp-horizon-card p {
+  margin: 0;
+  font-size: 0.82rem;
+  line-height: 1.5;
+  color: #cbd5e1;
+}
+
+/* 07. PERSONAL SIDE */
+.cp-personal-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+}
+
+.cp-personal-card {
+  padding: 10px 12px;
+  border: 1px solid rgba(244, 114, 182, 0.28);
+  background: rgba(14, 12, 24, 0.8);
+}
+
+.cp-personal-card h3 {
+  margin: 0 0 4px;
+  font-size: 0.82rem;
+  color: #fff;
+}
+
+.cp-personal-card p {
+  margin: 0 0 8px;
+  font-size: 0.78rem;
+  line-height: 1.48;
+  color: #cbd5e1;
+}
+
+/* 08. COMMUNICATION TERMINAL */
+.cp-comms-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.cp-comms-link {
+  display: grid;
+  grid-template-columns: 32px 1fr auto;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  border: 1px solid rgba(52, 211, 153, 0.26);
+  background: rgba(8, 15, 22, 0.84);
+  text-decoration: none;
+  color: inherit;
+}
+
+.cp-comms-link:hover {
+  border-color: var(--cp-accent);
+}
+
+.cp-comms-placeholder {
+  border-style: dashed;
+  border-color: rgba(245, 185, 113, 0.36);
+}
+
+.cp-comms-badge {
+  width: 30px;
+  height: 30px;
+  display: grid;
+  place-items: center;
+  font-size: 0.62rem;
+  font-weight: 700;
+  color: var(--cp-accent);
+  border: 1px solid rgba(52, 211, 153, 0.4);
+  background: rgba(52, 211, 153, 0.12);
+}
+
+.cp-comms-link strong {
+  display: block;
+  font-size: 0.74rem;
+  color: #fff;
+}
+
+.cp-comms-link small {
+  display: block;
+  font-size: 0.68rem;
+  color: #94a3b8;
+  word-break: break-word;
+}
+
+.cp-comms-email-row {
+  grid-template-columns: 32px 1fr;
+}
+
+.cp-email-actions {
+  grid-column: 1 / -1;
+  display: flex;
+  gap: 6px;
+}
+
+.cp-mini-action {
+  padding: 3px 8px;
+  border: 1px solid rgba(52, 211, 153, 0.45);
+  background: rgba(10, 24, 22, 0.85);
+  font-family: var(--font-body);
+  font-size: 0.66rem;
+  font-weight: 500;
+  color: #d1fae5;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.cp-comms-tag,
+.cp-comms-go {
+  font-family: var(--font-title);
+  font-size: 0.62rem;
+  color: var(--cp-accent);
+}
+
+.cp-terminal-feed {
+  border: 1px solid rgba(52, 211, 153, 0.35);
+  background: rgba(4, 8, 12, 0.9);
+  padding: 8px 10px;
+}
+
+.cp-term-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding-bottom: 6px;
+  margin-bottom: 6px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.cp-term-bar span {
+  font-family: var(--font-title);
+  font-size: 0.58rem;
+  letter-spacing: 0.1em;
+  color: var(--cp-accent);
+}
+
+.cp-term-cmds {
+  display: flex;
+  gap: 5px;
+}
+
+.cp-term-cmds button {
+  padding: 3px 7px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: rgba(12, 20, 28, 0.85);
+  font-family: var(--font-body);
+  font-size: 0.64rem;
+  color: #e2e8f0;
+  cursor: pointer;
+}
+
+.cp-comms-log {
+  display: grid;
+  gap: 3px;
+  font-size: 0.72rem;
+  color: #a7f3d0;
 }
 
 .sanctuary-author {
@@ -1804,17 +2499,30 @@ body.is-docked .lower-console-deck {
   .target-marker:focus-visible {
     transform: translateY(-2px);
   }
+  .cp-world-beacons {
+    display: none;
+  }
   .sanctuary-shell {
     top: auto;
     left: 12px;
     right: 12px;
     bottom: 94px;
-    max-height: 46vh;
+    max-height: 52vh;
     width: auto;
-    justify-content: flex-end;
+    justify-content: flex-start;
   }
   .sanctuary-folio {
     padding: 8px 12px;
+  }
+  .cp-skill-lattice {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .cp-era-switcher,
+  .cp-pillar-triptych,
+  .cp-horizon-arcs,
+  .cp-personal-grid,
+  .cp-comms-grid {
+    grid-template-columns: 1fr;
   }
   .tvh-skip {
     right: 14px;
@@ -1827,6 +2535,10 @@ body.is-docked .lower-console-deck {
   .bridge-video,
   .bridge-holo-glow,
   .creator-sanctuary,
+  .creator-surface-bg,
+  .sanctuary-shell,
+  .cp-install.is-entering,
+  .cp-beacon-pin,
   .tm-copy,
   .tm-copy::after,
   .welcome-projection,

@@ -703,7 +703,7 @@
         const next = !creatorDestEl.classList.contains("is-vista-only");
         creatorDestEl.classList.toggle("is-vista-only", next);
         creatorViewToggle.setAttribute("aria-pressed", String(next));
-        creatorViewToggle.textContent = next ? "SHOW STORY" : "HIDE STORY";
+        creatorViewToggle.textContent = next ? "SHOW UI" : "HIDE UI";
       });
     }
 
@@ -794,6 +794,16 @@
         onAuraChange(speed) {
           if (sceneController && sceneController.setSpeedMultiplier) {
             sceneController.setSpeedMultiplier(speed);
+          }
+        },
+      });
+    }
+
+    if (global.SUNANDA_CREATOR_WORLD) {
+      global.SUNANDA_CREATOR_WORLD.init({
+        onTelemetry(label) {
+          if (mode === "docked" && activeDestId === "house" && label) {
+            updateMissionHud(label, false);
           }
         },
       });

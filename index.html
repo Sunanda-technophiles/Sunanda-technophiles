@@ -13,21 +13,22 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
-    href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600&family=Exo+2:wght@600&family=IBM+Plex+Mono:wght@400;500;600&family=Orbitron:wght@700&family=Rajdhani:wght@500;600&family=Sora:wght@500&family=Space+Grotesk:wght@400;500&display=swap"
+    href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600&family=Exo+2:wght@600&family=IBM+Plex+Mono:wght@400;500;600&family=Orbitron:wght@500;600;700&family=Rajdhani:wght@500;600&family=Sora:wght@500&family=Space+Grotesk:wght@400;500;600&display=swap"
     rel="stylesheet"
   />
-  <link rel="stylesheet" href="world/world.css?v=20261223b" />
+  <link rel="stylesheet" href="world/world.css?v=20261223c" />
 
   <script defer src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
   <script defer src="https://w.soundcloud.com/player/api.js"></script>
-  <script defer src="player/tracks.js?v=20261223b"></script>
-  <script defer src="player/providers.js?v=20261223b"></script>
-  <script defer src="world/destinations.js?v=20261223b"></script>
-  <script defer src="world/scene-3d.js?v=20261223b"></script>
-  <script defer src="world/scene-fallback.js?v=20261223b"></script>
-  <script defer src="world/audio-dock.js?v=20261223b"></script>
-  <script defer src="world/realms.js?v=20261223b"></script>
-  <script defer src="world/main.js?v=20261223b"></script>
+  <script defer src="player/tracks.js?v=20261223c"></script>
+  <script defer src="player/providers.js?v=20261223c"></script>
+  <script defer src="world/destinations.js?v=20261223c"></script>
+  <script defer src="world/scene-3d.js?v=20261223c"></script>
+  <script defer src="world/scene-fallback.js?v=20261223c"></script>
+  <script defer src="world/audio-dock.js?v=20261223c"></script>
+  <script defer src="world/realms.js?v=20261223c"></script>
+  <script defer src="world/creator-world.js?v=20261223c"></script>
+  <script defer src="world/main.js?v=20261223c"></script>
 </head>
 <body>
   <div id="world-app" class="cockpit-app">
@@ -171,7 +172,7 @@
 
     <!-- LAYER 3B: HOLOGRAPHIC CANOPY VISOR STAGE (Docked Planet Interfaces) -->
     <main id="location-stage" class="holo-visor-stage" hidden>
-      <!-- 01. CREATOR PLANET (Seamless Stationary Landing Pad Sanctuary) -->
+      <!-- 01. CREATOR PLANET (Immersive Sunset City Civilization Interior) -->
       <article id="dest-house" class="dest-view creator-sanctuary" hidden>
         <div id="creator-surface-stage" class="creator-surface-stage" aria-hidden="true">
           <img
@@ -182,20 +183,68 @@
             decoding="async"
             fetchpriority="high"
           />
+          <div class="cp-atmosphere-tint"></div>
           <canvas id="creator-ember-fx" class="creator-ember-fx"></canvas>
           <div class="creator-scrim"></div>
         </div>
 
-        <!-- Lower-Left Valley Sanctuary Console (Keeps Citadel Skyline & Pad H-01 Wide Open) -->
+        <!-- Floating Architectural District Beacons Mapped Across the Sunset City -->
+        <div class="cp-world-beacons" aria-label="Creator Planet Architectural Installations">
+          <button type="button" class="cp-beacon is-active" data-cp-beacon="identity" style="left: 22%; top: 27%;" aria-pressed="true">
+            <span class="cp-beacon-pin"></span>
+            <span class="cp-beacon-stem" aria-hidden="true"></span>
+            <span class="cp-beacon-plate"><small>01 · CITADEL SPIRE</small><strong>IDENTITY CORE</strong></span>
+          </button>
+          <button type="button" class="cp-beacon" data-cp-beacon="story" style="left: 49%; top: 41%;" aria-pressed="false">
+            <span class="cp-beacon-pin"></span>
+            <span class="cp-beacon-stem" aria-hidden="true"></span>
+            <span class="cp-beacon-plate"><small>02 · CANYON VIADUCT</small><strong>MY STORY</strong></span>
+          </button>
+          <button type="button" class="cp-beacon" data-cp-beacon="skills" style="left: 35%; top: 47%;" aria-pressed="false">
+            <span class="cp-beacon-pin"></span>
+            <span class="cp-beacon-stem" aria-hidden="true"></span>
+            <span class="cp-beacon-plate"><small>03 · ORBITAL LATTICE</small><strong>SKILL MATRIX</strong></span>
+          </button>
+          <button type="button" class="cp-beacon" data-cp-beacon="interests" style="left: 11%; top: 57%;" aria-pressed="false">
+            <span class="cp-beacon-pin"></span>
+            <span class="cp-beacon-stem" aria-hidden="true"></span>
+            <span class="cp-beacon-plate"><small>04 · BLOSSOM TERRACE</small><strong>CREATIVE INTERESTS</strong></span>
+          </button>
+          <button type="button" class="cp-beacon" data-cp-beacon="explorations" style="left: 76%; top: 52%;" aria-pressed="false">
+            <span class="cp-beacon-pin"></span>
+            <span class="cp-beacon-stem" aria-hidden="true"></span>
+            <span class="cp-beacon-plate"><small>05 · FRONTIER CLIFF</small><strong>EXPLORATIONS</strong></span>
+          </button>
+          <button type="button" class="cp-beacon" data-cp-beacon="vision" style="left: 88%; top: 30%;" aria-pressed="false">
+            <span class="cp-beacon-pin"></span>
+            <span class="cp-beacon-stem" aria-hidden="true"></span>
+            <span class="cp-beacon-plate"><small>06 · SOLARIS OBELISK</small><strong>FUTURE VISION</strong></span>
+          </button>
+          <button type="button" class="cp-beacon" data-cp-beacon="personal" style="left: 61%; top: 53%;" aria-pressed="false">
+            <span class="cp-beacon-pin"></span>
+            <span class="cp-beacon-stem" aria-hidden="true"></span>
+            <span class="cp-beacon-plate"><small>07 · ACOUSTIC FALLS</small><strong>PERSONAL SIDE</strong></span>
+          </button>
+          <button type="button" class="cp-beacon" data-cp-beacon="comms" style="left: 50%; top: 69%;" aria-pressed="false">
+            <span class="cp-beacon-pin"></span>
+            <span class="cp-beacon-stem" aria-hidden="true"></span>
+            <span class="cp-beacon-plate"><small>08 · PAD H-01</small><strong>COMMS TERMINAL</strong></span>
+          </button>
+        </div>
+
+        <!-- Architectural Holographic Display Chamber (Lower-Left Valley) -->
         <div id="creator-sanctuary-shell" class="sanctuary-shell">
           <header class="sanctuary-top">
             <div class="sanctuary-kicker">
               <span class="sk-dot"></span>
-              <span>SEC-01 // ORIGIN WORLD &middot; PAD H-01</span>
+              <span id="cp-active-code">DIST-01 // CITADEL SPIRE ATRIUM</span>
             </div>
             <div class="sanctuary-top-actions">
+              <span id="cp-explored-count" class="cp-node-counter" title="Districts explored">1 / 8 NODES</span>
+              <button id="cp-prev-district" type="button" class="sanctuary-ghost-btn cp-step-btn" title="Previous installation" aria-label="Previous installation">&lsaquo;</button>
+              <button id="cp-next-district" type="button" class="sanctuary-ghost-btn cp-step-btn" title="Next installation" aria-label="Next installation">&rsaquo;</button>
               <button id="creator-view-toggle" type="button" class="sanctuary-ghost-btn" aria-pressed="false">
-                HIDE STORY
+                HIDE UI
               </button>
               <button id="replay-creator-descent-btn" type="button" class="sanctuary-ghost-btn">
                 <span aria-hidden="true">&#8635;</span> REPLAY JOURNEY
@@ -206,97 +255,309 @@
             </div>
           </header>
 
-          <nav class="sanctuary-chapters" aria-label="Creator Planet Chapters">
-            <button type="button" class="rail-btn sanctuary-tab is-active" data-rail="house" data-tab="about">01. Identity</button>
-            <button type="button" class="rail-btn sanctuary-tab" data-rail="house" data-tab="journey">02. Journey</button>
-            <button type="button" class="rail-btn sanctuary-tab" data-rail="house" data-tab="education">03. CS&amp;E</button>
-            <button type="button" class="rail-btn sanctuary-tab" data-rail="house" data-tab="beyond">04. Creative Side</button>
+          <nav class="sanctuary-chapters" aria-label="Creator Planet Architectural Installations">
+            <button type="button" class="rail-btn sanctuary-tab is-active" data-rail="house" data-tab="identity">01. Identity Core</button>
+            <button type="button" class="rail-btn sanctuary-tab" data-rail="house" data-tab="story">02. My Story</button>
+            <button type="button" class="rail-btn sanctuary-tab" data-rail="house" data-tab="skills">03. Skill Matrix</button>
+            <button type="button" class="rail-btn sanctuary-tab" data-rail="house" data-tab="interests">04. Creative Interests</button>
+            <button type="button" class="rail-btn sanctuary-tab" data-rail="house" data-tab="explorations">05. Explorations</button>
+            <button type="button" class="rail-btn sanctuary-tab" data-rail="house" data-tab="vision">06. Future Vision</button>
+            <button type="button" class="rail-btn sanctuary-tab" data-rail="house" data-tab="personal">07. Personal Side</button>
+            <button type="button" class="rail-btn sanctuary-tab" data-rail="house" data-tab="comms">08. Comms Terminal</button>
           </nav>
 
           <div class="sanctuary-folio">
-            <div data-realm-panel="house" data-panel="about">
+            <!-- 1. IDENTITY CORE (Citadel Dossier Atrium) -->
+            <section data-realm-panel="house" data-panel="identity" class="cp-install cp-install-identity">
               <div class="sanctuary-author">
                 <figure class="sanctuary-portrait">
-                  <img src="assets/world/creator-portrait.jpg" alt="Portrait of Pilot Sunanda Dey" />
+                  <img src="assets/world/creator-portrait.jpg" alt="Portrait of Sunanda Dey" />
                 </figure>
-                <div>
-                  <p class="greet">Hello traveler, welcome to my home world</p>
-                  <h2 class="sanctuary-name">Sunanda Dey</h2>
-                  <p class="role-line">@Sunanda-technophiles &middot; CS&amp;E Builder</p>
+                <div class="cp-identity-meta">
+                  <p class="cp-tagline-quote">&ldquo;Turning quiet ideas from blank editors into purposeful digital worlds.&rdquo;</p>
+                  <h2 class="sanctuary-name">SUNANDA DEY</h2>
+                  <p class="role-line">@Sunanda-technophiles &middot; CS&amp;E Engineer &middot; Software Developer &middot; Startup Builder</p>
                 </div>
               </div>
               <p class="prose">
-                I am a Computer Science &amp; Engineering student, software developer, creative
-                technologist, and startup builder turning quiet ideas from blank editors into
-                working digital products.
+                Hello traveler, welcome to my home civilization. I build focused web applications,
+                automated workflows, and interactive digital experiences combining software engineering
+                discipline with creative worldbuilding.
               </p>
-              <p class="prose">
-                I write code in C, Python, JavaScript, HTML5, and CSS3 while diving deeper into
-                full-stack architecture, AI/ML, cybersecurity, and interactive web worlds where craft
-                and clarity live side by side.
-              </p>
-              <div class="sig-row">
+              <div class="cp-meta-strip">
+                <span class="cp-holo-badge">VESSEL SC-01 // PAD H-01</span>
+                <span class="cp-holo-badge cp-placeholder-tag" title="Editable placeholder">[EDITABLE: City / University Location]</span>
                 <span class="script-sig">Sunanda</span>
-                <span class="sanctuary-tag">Software Engineering &middot; Product Craft</span>
               </div>
-            </div>
+            </section>
 
-            <div data-realm-panel="house" data-panel="journey" hidden>
-              <p class="sanctuary-eyebrow">CHAPTER 02 // ORIGINS &amp; EVOLUTION</p>
-              <h2 class="sanctuary-heading">From First Logic to Living Worlds</h2>
-              <ul class="sanctuary-timeline">
-                <li>
-                  <span class="st-stage">STAGE 01 // CORE FOUNDATIONS</span>
-                  <strong>Problem-Solving in C &amp; Python</strong>
-                  <p>Built algorithmic discipline, memory intuition, and clean scripting habits before touching frameworks.</p>
-                </li>
-                <li>
-                  <span class="st-stage">STAGE 02 // WEB &amp; REAL APIS</span>
-                  <strong>Interactive Interfaces &amp; Nutrient Analyzer</strong>
-                  <p>Engineered structured DOM apps integrating live external REST endpoints such as the Edamam Nutrition Analysis API.</p>
-                </li>
-                <li>
-                  <span class="st-stage">STAGE 03 // SYSTEMS, AUTOMATION &amp; CREATIVE TECH</span>
-                  <strong>SUNANDA WORLD &amp; Authorized Audio</strong>
-                  <p>Combined 12-hour GitHub Actions snake workflows, real-time 3D WebGL shaders, and live SoundCloud + Apple Music streams.</p>
-                </li>
-              </ul>
-            </div>
+            <!-- 2. MY STORY (Canyon Viaduct Interactive Chronicle) -->
+            <section data-realm-panel="house" data-panel="story" class="cp-install cp-install-story" hidden>
+              <div class="cp-section-head">
+                <div>
+                  <p class="sanctuary-eyebrow">VIADUCT CHRONICLE // ORIGIN &amp; EDUCATION</p>
+                  <h2 class="sanctuary-heading">The Path From Logic to Living Worlds</h2>
+                </div>
+              </div>
 
-            <div data-realm-panel="house" data-panel="education" hidden>
-              <p class="sanctuary-eyebrow">CHAPTER 03 // ACADEMIC &amp; TECHNICAL DISCIPLINE</p>
-              <h2 class="sanctuary-heading">Computer Science &amp; Engineering</h2>
-              <p class="prose">
-                Rooted in CS&amp;E fundamentals: systems architecture, structured problem decomposition,
-                responsive frontend craft, and honest verification over hype.
-              </p>
-              <p class="prose">
-                Beyond core languages already shipped in repositories, I am actively practicing
-                backend workflows with Flask, utility styling with Tailwind CSS, Database Management,
-                Authentication flows, and foundational concepts across AI/ML, Generative AI, Cybersecurity,
-                and Cloud Computing.
-              </p>
-            </div>
+              <div class="cp-academic-slate">
+                <div class="cp-slate-row">
+                  <span class="cp-slate-label">BACKGROUND</span>
+                  <strong>Computer Science &amp; Engineering (CS&amp;E)</strong>
+                </div>
+                <p class="cp-placeholder-box">
+                  [EDITABLE PLACEHOLDER: Add Institution Name, Degree Program, Graduation Year &amp; Academic Milestones]
+                </p>
+              </div>
 
-            <div data-realm-panel="house" data-panel="beyond" hidden>
-              <p class="sanctuary-eyebrow">CHAPTER 04 // PERSONALITY &amp; HORIZONS</p>
-              <h2 class="sanctuary-heading">Curiosity, Sound &amp; Ambition</h2>
-              <p class="prose">
-                I care about building digital products that solve practical problems while still feeling
-                memorable and atmospheric — pairing clean engineering with music, sci-fi worldbuilding,
-                and entrepreneurial curiosity.
-              </p>
-              <p class="prose">
-                Explore the rest of the sector from your cockpit whenever you are ready: Project Planets
-                for real shipped repos, Code Station for applied skills, or Music Satellite for sound.
-              </p>
+              <div class="cp-era-switcher" role="tablist" aria-label="Journey Eras">
+                <button type="button" class="cp-era-tab is-active" data-story-era="foundations">ERA 01 · Foundations</button>
+                <button type="button" class="cp-era-tab" data-story-era="webapis">ERA 02 · Web &amp; APIs</button>
+                <button type="button" class="cp-era-tab" data-story-era="systems">ERA 03 · Worlds &amp; Audio</button>
+              </div>
+
+              <div class="cp-era-stage">
+                <div data-story-body="foundations" class="cp-era-card">
+                  <h3>Core Logic in C &amp; Python</h3>
+                  <p>Started with structured programming in C and Python—training algorithmic problem-solving, clean logic, and systems intuition before relying on heavy abstractions.</p>
+                </div>
+                <div data-story-body="webapis" class="cp-era-card" hidden>
+                  <h3>Real Interfaces &amp; Nutrient Analyzer</h3>
+                  <p>Built browser products using semantic HTML5, modern CSS3, and JavaScript, integrating live REST endpoints like the Edamam Nutrition Analysis API.</p>
+                </div>
+                <div data-story-body="systems" class="cp-era-card" hidden>
+                  <h3>SUNANDA WORLD &amp; Automation</h3>
+                  <p>Combined 12-hour GitHub Actions workflows (Platane/snk), real-time Three.js WebGL cockpits, Google Flow cinema sequences, and SoundCloud + Apple Music streams.</p>
+                </div>
+              </div>
+            </section>
+
+            <!-- 3. SKILL MATRIX (Orbital Lattice Node Inspector) -->
+            <section data-realm-panel="house" data-panel="skills" class="cp-install cp-install-skills" hidden>
+              <div class="cp-section-head">
+                <div>
+                  <p class="sanctuary-eyebrow">ORBITAL LATTICE // HONEST CAPABILITY MAP</p>
+                  <h2 class="sanctuary-heading">Engineering &amp; Frontier Skill Matrix</h2>
+                </div>
+                <div class="cp-filter-bar" role="group" aria-label="Filter skills">
+                  <button type="button" class="cp-filter-btn is-active" data-skill-filter="all">ALL</button>
+                  <button type="button" class="cp-filter-btn" data-skill-filter="applied">APPLIED</button>
+                  <button type="button" class="cp-filter-btn" data-skill-filter="frontier">LEARNING</button>
+                </div>
+              </div>
+
+              <div class="cp-skill-lattice">
+                <button type="button" class="cp-skill-node is-active" data-skill-node="c" data-skill-cat="applied">
+                  <span class="cp-node-glyph">C</span>
+                  <span class="cp-node-name">C Language</span>
+                </button>
+                <button type="button" class="cp-skill-node" data-skill-node="python" data-skill-cat="applied">
+                  <span class="cp-node-glyph">PY</span>
+                  <span class="cp-node-name">Python</span>
+                </button>
+                <button type="button" class="cp-skill-node" data-skill-node="javascript" data-skill-cat="applied">
+                  <span class="cp-node-glyph">JS</span>
+                  <span class="cp-node-name">JavaScript</span>
+                </button>
+                <button type="button" class="cp-skill-node" data-skill-node="html" data-skill-cat="applied">
+                  <span class="cp-node-glyph">H5</span>
+                  <span class="cp-node-name">HTML5</span>
+                </button>
+                <button type="button" class="cp-skill-node" data-skill-node="css" data-skill-cat="applied">
+                  <span class="cp-node-glyph">C3</span>
+                  <span class="cp-node-name">CSS3</span>
+                </button>
+                <button type="button" class="cp-skill-node is-frontier" data-skill-node="aiml" data-skill-cat="frontier">
+                  <span class="cp-node-glyph">AI</span>
+                  <span class="cp-node-name">AI / ML</span>
+                </button>
+                <button type="button" class="cp-skill-node is-frontier" data-skill-node="cyber" data-skill-cat="frontier">
+                  <span class="cp-node-glyph">SEC</span>
+                  <span class="cp-node-name">Cybersecurity</span>
+                </button>
+              </div>
+
+              <div class="cp-skill-readout" aria-live="polite">
+                <div class="cp-readout-top">
+                  <h3 id="cp-skill-title">C Language</h3>
+                  <span id="cp-skill-tier" class="cp-tier-pill">VERIFIED APPLIED</span>
+                </div>
+                <p id="cp-skill-desc">Built foundational problem-solving discipline, control flow, structured data logic, and memory awareness.</p>
+              </div>
+            </section>
+
+            <!-- 4. CREATIVE INTERESTS (Crimson Blossom Synthesis Observatory) -->
+            <section data-realm-panel="house" data-panel="interests" class="cp-install cp-install-interests" hidden>
+              <p class="sanctuary-eyebrow">BLOSSOM OBSERVATORY // CRAFT &amp; INNOVATION</p>
+              <h2 class="sanctuary-heading">Where Code Meets Imagination</h2>
+
+              <div class="cp-pillar-triptych">
+                <button type="button" class="cp-pillar-btn is-active" data-interest-pillar="swe">
+                  <small>PILLAR 01</small>
+                  <strong>Software Engineering</strong>
+                </button>
+                <button type="button" class="cp-pillar-btn" data-interest-pillar="creative">
+                  <small>PILLAR 02</small>
+                  <strong>Creative Technology</strong>
+                </button>
+                <button type="button" class="cp-pillar-btn" data-interest-pillar="innovation">
+                  <small>PILLAR 03</small>
+                  <strong>Innovation &amp; Ventures</strong>
+                </button>
+              </div>
+
+              <div class="cp-pillar-stage">
+                <div data-interest-detail="swe" class="cp-pillar-panel">
+                  <h3>Clean Systems &amp; Practical Engineering</h3>
+                  <p>Designing readable software architectures, integrating real APIs cleanly, automating workflows with Git/Actions, and prioritizing software that works reliably in real hands.</p>
+                </div>
+                <div data-interest-detail="creative" class="cp-pillar-panel" hidden>
+                  <h3>Spatial Interfaces &amp; Visual Craft</h3>
+                  <p>Treating the browser as a storytelling instrument—blending WebGL Three.js geometry, custom SVGs, synchronized audio widgets, and atmospheric cinema rather than generic templates.</p>
+                </div>
+                <div data-interest-detail="innovation" class="cp-pillar-panel" hidden>
+                  <h3>Product-Minded Problem Solving</h3>
+                  <p>Approaching software with startup builder energy: spotting practical friction points, prototyping rapidly, and shaping raw technical experiments into memorable products.</p>
+                </div>
+              </div>
+            </section>
+
+            <!-- 5. CURRENT EXPLORATIONS (Eastern Cliff Frontier Lab) -->
+            <section data-realm-panel="house" data-panel="explorations" class="cp-install cp-install-explorations" hidden>
+              <div class="cp-section-head">
+                <div>
+                  <p class="sanctuary-eyebrow">FRONTIER LAB // LIVE LEARNING &amp; BUILDS</p>
+                  <h2 class="sanctuary-heading">Currently Building &amp; Exploring</h2>
+                </div>
+                <div class="cp-filter-bar">
+                  <button type="button" class="cp-filter-btn is-active" data-exp-tab="building">BUILDING</button>
+                  <button type="button" class="cp-filter-btn" data-exp-tab="learning">LEARNING</button>
+                </div>
+              </div>
+
+              <div data-exp-view="building" class="cp-blueprint-grid">
+                <div class="cp-blueprint-item">
+                  <h3>SUNANDA WORLD Universe</h3>
+                  <p>Crafting a sci-fi personal spacecraft civilization in HTML5, CSS3, JavaScript, Three.js, and synchronized Google Flow sequences.</p>
+                </div>
+                <div class="cp-blueprint-item">
+                  <h3>REST APIs &amp; Automation</h3>
+                  <p>Shipping interactive web utilities (Nutrient Analyzer) and automated 12-hour GitHub Actions contribution workflows.</p>
+                </div>
+                <p class="cp-placeholder-box">[EDITABLE PLACEHOLDER: Add Your Latest In-Progress Prototype or Weekend Hackathon Build]</p>
+              </div>
+
+              <div data-exp-view="learning" class="cp-blueprint-grid" hidden>
+                <div class="cp-blueprint-item">
+                  <h3>Full-Stack Architecture</h3>
+                  <p>Actively practicing Python Flask backends, Tailwind CSS UI systems, Database Management, and Authentication flows.</p>
+                </div>
+                <div class="cp-blueprint-item">
+                  <h3>AI/ML, Cloud &amp; Cybersecurity</h3>
+                  <p>Studying applied Machine Learning, Generative AI workflows, defensive security fundamentals, and modern cloud deployment.</p>
+                </div>
+              </div>
+            </section>
+
+            <!-- 6. FUTURE VISION (Solaris Horizon Obelisk) -->
+            <section data-realm-panel="house" data-panel="vision" class="cp-install cp-install-vision" hidden>
+              <p class="sanctuary-eyebrow">SOLARIS OBELISK // HORIZON TRAJECTORY</p>
+              <h2 class="sanctuary-heading">Ambitious Paths Ahead</h2>
+
+              <div class="cp-horizon-arcs" role="tablist" aria-label="Future Vision Horizons">
+                <button type="button" class="cp-arc-step is-active" data-vision-step="near">01 · BUILD CRAFT</button>
+                <button type="button" class="cp-arc-step" data-vision-step="mid">02 · INTELLIGENT TECH</button>
+                <button type="button" class="cp-arc-step" data-vision-step="far">03 · STARTUP HORIZON</button>
+              </div>
+
+              <div class="cp-horizon-stage">
+                <div data-vision-panel="near" class="cp-horizon-card">
+                  <h3>Master Full-Stack Engineering</h3>
+                  <p>Deepen production mastery across systems, databases, secure authentication, and high-craft interactive interfaces.</p>
+                </div>
+                <div data-vision-panel="mid" class="cp-horizon-card" hidden>
+                  <h3>Fuse AI/ML With Resilient Security</h3>
+                  <p>Bridge practical AI engineering and security-first design to build intelligent tools people can genuinely rely on.</p>
+                </div>
+                <div data-vision-panel="far" class="cp-horizon-card" hidden>
+                  <h3>Launch Impactful Technology Products</h3>
+                  <p>Channel startup-builder momentum into independent digital products, teams, and ambitious real-world platforms.</p>
+                </div>
+              </div>
+              <p class="cp-placeholder-box">[EDITABLE PLACEHOLDER: Add Specific Long-Term Career / Startup / Research Goals]</p>
+            </section>
+
+            <!-- 7. PERSONAL SIDE (Acoustic Falls Pavilion) -->
+            <section data-realm-panel="house" data-panel="personal" class="cp-install cp-install-personal" hidden>
+              <p class="sanctuary-eyebrow">ACOUSTIC FALLS PAVILION // BEYOND CODE</p>
+              <h2 class="sanctuary-heading">Music, Worlds &amp; Midnight Focus</h2>
+
+              <div class="cp-personal-grid">
+                <div class="cp-personal-card">
+                  <h3>Soundtrack &amp; Rhythm</h3>
+                  <p>Late-night build sessions run better with Skyfall, Criminal, Mockingbird, Darkside, or Fairytale spinning in the SC-01 audio bay.</p>
+                  <button id="cp-open-music-btn" type="button" class="sanctuary-action-btn">OPEN SC-01 AUDIO BAY</button>
+                </div>
+                <div class="cp-personal-card">
+                  <h3>Inspirations &amp; Mindset</h3>
+                  <p>Drawn to astronomical horizons, cyber-minimalist architecture, hardware instrumentation, and building authentic tools over noise.</p>
+                  <p class="cp-placeholder-box cp-compact-ph">[EDITABLE PLACEHOLDER: Books, Games or Hobbies]</p>
+                </div>
+              </div>
+
               <div class="sanctuary-secret-row">
                 <button id="house-note-btn" type="button" class="sanctuary-action-btn">Decode Captain's Log</button>
                 <blockquote id="house-note-reveal" class="sanctuary-note" hidden>
-                  "Never mistake noise for mastery. Ship real tools, stay honest about what you are learning, and keep the craft crisp."
+                  &ldquo;Never mistake noise for mastery. Ship real tools, stay honest about what you are learning, and keep the craft crisp.&rdquo;
                 </blockquote>
               </div>
-            </div>
+            </section>
+
+            <!-- 8. COMMUNICATION TERMINAL (Landing Pad H-01 Subspace Console) -->
+            <section data-realm-panel="house" data-panel="comms" class="cp-install cp-install-comms" hidden>
+              <p class="sanctuary-eyebrow">PAD H-01 CONSOLE // SUBSPACE UPLINKS</p>
+              <h2 class="sanctuary-heading">Communication Terminal</h2>
+
+              <div class="cp-comms-grid">
+                <a class="cp-comms-link" href="https://github.com/Sunanda-technophiles" target="_blank" rel="noopener noreferrer">
+                  <span class="cp-comms-badge">GH</span>
+                  <span><strong>GitHub</strong><small>github.com/Sunanda-technophiles</small></span>
+                  <span class="cp-comms-go">&rarr;</span>
+                </a>
+                <div class="cp-comms-link cp-comms-email-row">
+                  <span class="cp-comms-badge">@</span>
+                  <span><strong>Direct Email</strong><small>vsunandadey07@gmail.com</small></span>
+                  <div class="cp-email-actions">
+                    <a class="cp-mini-action" href="mailto:vsunandadey07@gmail.com">MAIL</a>
+                    <button id="cp-copy-email-btn" type="button" class="cp-mini-action">COPY EMAIL</button>
+                  </div>
+                </div>
+                <div class="cp-comms-link cp-comms-placeholder">
+                  <span class="cp-comms-badge">IN</span>
+                  <span><strong>LinkedIn</strong><small>[EDITABLE PLACEHOLDER: Add your LinkedIn profile URL]</small></span>
+                  <span class="cp-comms-tag">SLOT</span>
+                </div>
+                <div class="cp-comms-link cp-comms-placeholder">
+                  <span class="cp-comms-badge">SOC</span>
+                  <span><strong>Social Link</strong><small>[EDITABLE PLACEHOLDER: Add X / Portfolio / Social URL]</small></span>
+                  <span class="cp-comms-tag">SLOT</span>
+                </div>
+              </div>
+
+              <div class="cp-terminal-feed">
+                <div class="cp-term-bar">
+                  <span>PAD_H01://UPLINK_SHELL</span>
+                  <div class="cp-term-cmds">
+                    <button type="button" data-comms-cmd="status">STATUS</button>
+                    <button type="button" data-comms-cmd="email">COPY EMAIL</button>
+                    <button type="button" data-comms-cmd="github">OPEN GITHUB</button>
+                  </div>
+                </div>
+                <div id="cp-comms-log" class="cp-comms-log" aria-live="polite">
+                  <div class="cp-log-line">&gt; PAD H-01 TRANSCEIVER ONLINE · VERIFIED CHANNELS READY.</div>
+                </div>
+              </div>
+            </section>
           </div>
         </div>
       </article>
