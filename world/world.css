@@ -929,7 +929,12 @@ body.is-docked .overhead-console {
 }
 
 .tvh-audio-btn.is-muted {
-  color: rgba(245, 185, 113, 0.9);
+  color: rgba(245, 185, 113, 0.92);
+}
+
+.tvh-audio-btn.is-autoplay-blocked {
+  color: #ffe2a8;
+  text-shadow: 0 0 10px rgba(245, 185, 113, 0.7);
 }
 
 .tvh-audio-slider {
@@ -2684,9 +2689,10 @@ body.is-docked .lower-console-deck {
   .cp-comms-grid {
     grid-template-columns: 1fr;
   }
-  .tvh-skip {
+  .tvh-controls {
+    left: 14px;
     right: 14px;
-    bottom: 18px;
+    bottom: 14px;
   }
 }
 

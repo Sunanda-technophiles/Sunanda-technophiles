@@ -551,6 +551,7 @@
       if (travelAudioMuteBtn) {
         travelAudioMuteBtn.textContent = cinemaAutoplayMuted ? "TAP TO UNMUTE" : isMuted ? "MUTED" : "SOUND ON";
         travelAudioMuteBtn.classList.toggle("is-muted", isMuted);
+        travelAudioMuteBtn.classList.toggle("is-autoplay-blocked", cinemaAutoplayMuted);
         travelAudioMuteBtn.setAttribute("aria-pressed", String(isMuted));
       }
       if (labAmbienceToggleBtn) {
@@ -575,7 +576,7 @@
       }
       if (labAmbienceAudio && !ambienceFadeRaf) {
         labAmbienceAudio.muted = isMuted;
-        labAmbienceAudio.volume = isMuted ? 0 : Math.min(0.45, cinemaVolume * 0.42);
+        labAmbienceAudio.volume = isMuted ? 0 : Math.min(0.68, cinemaVolume * 0.62);
       }
       syncCinemaAudioUi();
     }
@@ -631,7 +632,6 @@
         ambienceFadeRaf = 0;
       }
       const isMuted = effectiveMuted();
-      const targetVol = isMuted ? 0 : Math.min(0.45, cinemaVolume * 0.42);
       labAmbienceAudio.muted = isMuted;
       labAmbienceAudio.volume = 0;
       const runFadeIn = () => {
@@ -643,7 +643,7 @@
             return;
           }
           const mutedNow = effectiveMuted();
-          const goal = mutedNow ? 0 : Math.min(0.45, cinemaVolume * 0.42);
+          const goal = mutedNow ? 0 : Math.min(0.68, cinemaVolume * 0.62);
           labAmbienceAudio.muted = mutedNow;
           const p = Math.min(1, (now - startTs) / durationMs);
           labAmbienceAudio.volume = goal * p;
@@ -693,6 +693,37 @@
       }
     }
 
+    function unlockAudioDuringGesture(destId) {
+      if (destId !== "lab" || !labAmbienceAudio || effectiveMuted()) return;
+      try {
+        labAmbienceAudio.muted = false;
+        labAmbienceAudio.volume = 0;
+        const p = labAmbienceAudio.play();
+        if (p && typeof p.then === "function") {
+          p.then(() => {
+            if (mode !== "docked" || activeDestId !== "lab") {
+              labAmbienceAudio.pause();
+              try {
+                labAmbienceAudio.currentTime = 0;
+              } catch (_err) {
+                /* Ignore */
+              }
+            }
+          }).catch(() => {});
+        }
+      } catch (_err) {
+        /* Ignore unlock failures */
+      }
+    }
+
+    if (travelVideoStage) {
+      travelVideoStage.addEventListener("click", (event) => {
+        if (!cinemaAutoplayMuted) return;
+        if (event.target && event.target.closest && event.target.closest("button, input")) return;
+        toggleCinemaMute();
+      });
+    }
+
     if (travelAudioMuteBtn) {
       travelAudioMuteBtn.addEventListener("click", toggleCinemaMute);
     }
@@ -723,8 +754,8 @@
     const travelClips = {
       house: "assets/world/videos/creator-planet.mp4?v=20261223b",
       lab: [
-        "assets/world/videos/code_station_1.mp4?v=20261226c",
-        "assets/world/videos/code_station_part_2.mp4?v=20261226c",
+        "assets/world/videos/code_station_1.mp4?v=20261226d",
+        "assets/world/videos/code_station_part_2.mp4?v=20261226d",
       ],
       city: "assets/world/videos/project-planet.mp4",
       music: "assets/world/videos/music-satellite.mp4",
@@ -736,15 +767,18 @@
     let activeTravelDest = null;
     let handoffTimerId = 0;
 
-    function resetVideoEl(vid) {
+    function resetVideoEl(vid, releaseSource) {
       if (!vid) return;
       vid.ontimeupdate = null;
       vid.onended = null;
       vid.onerror = null;
+      vid.oncanplay = null;
       vid.pause();
       vid.volume = 0;
-      vid.removeAttribute("src");
-      vid.load();
+      if (releaseSource) {
+        vid.removeAttribute("src");
+        vid.load();
+      }
     }
 
     function hideTravelVideo() {
@@ -755,10 +789,10 @@
       }
       document.body.classList.remove("is-video-transit");
       if (!travelVideoStage) return;
-      resetVideoEl(travelVideo);
+      resetVideoEl(travelVideo, true);
       if (travelVideoNext) {
         travelVideoNext.classList.remove("is-visible");
-        resetVideoEl(travelVideoNext);
+        resetVideoEl(travelVideoNext, true);
       }
       travelVideoStage.classList.remove("is-handoff-out", "is-settled", "is-lab-handoff");
       travelVideoStage.hidden = true;
@@ -766,25 +800,42 @@
       activeClipLayer = 0;
     }
 
-    function playVideoWithAutoplayFallback(vid, onFail) {
+    function playVideoWithAutoplayFallback(vid, token, onFail) {
       if (!vid) return;
-      const p = vid.play();
-      if (p && typeof p.catch === "function") {
-        p.catch(() => {
-          if (!vid.muted) {
-            vid.muted = true;
-            vid.volume = 0;
-            cinemaAutoplayMuted = true;
-            syncCinemaAudioUi();
-            const retry = vid.play();
-            if (retry && typeof retry.catch === "function") {
-              retry.catch(onFail);
+      const attemptPlay = () => {
+        if (token !== travelVideoToken) return;
+        const p = vid.play();
+        if (p && typeof p.catch === "function") {
+          p.catch((err) => {
+            if (token !== travelVideoToken) return;
+            const errName = err && err.name;
+            if (errName === "AbortError") {
+              vid.oncanplay = () => {
+                vid.oncanplay = null;
+                if (token !== travelVideoToken) return;
+                const retryAbort = vid.play();
+                if (retryAbort && typeof retryAbort.catch === "function") {
+                  retryAbort.catch(() => {});
+                }
+              };
+              return;
             }
-            return;
-          }
-          onFail();
-        });
-      }
+            if (!vid.muted && (errName === "NotAllowedError" || errName === "SecurityError")) {
+              vid.muted = true;
+              vid.volume = 0;
+              cinemaAutoplayMuted = true;
+              syncCinemaAudioUi();
+              const retry = vid.play();
+              if (retry && typeof retry.catch === "function") {
+                retry.catch(onFail);
+              }
+              return;
+            }
+            onFail();
+          });
+        }
+      };
+      attemptPlay();
     }
 
     function finishSurfaceHandoff(dest, token) {
@@ -884,10 +935,10 @@
         travelVideoPhase.textContent = "WARP TRANSIT";
       }
 
-      resetVideoEl(travelVideo);
+      resetVideoEl(travelVideo, false);
       if (travelVideoNext) {
         travelVideoNext.classList.remove("is-visible");
-        resetVideoEl(travelVideoNext);
+        resetVideoEl(travelVideoNext, clips.length < 2);
       }
 
       const fallbackToScene = () => {
@@ -902,8 +953,6 @@
       travelVideo.volume = startMuted ? 0 : cinemaVolume;
       travelVideo.loop = false;
       travelVideo.src = clips[0];
-      travelVideo.currentTime = 0;
-      travelVideo.load();
 
       // Preload second clip into stacked #travel-video-next buffer immediately so handoff has zero gap
       let switchedToSecond = false;
@@ -912,8 +961,6 @@
         travelVideoNext.volume = 0;
         travelVideoNext.loop = false;
         travelVideoNext.src = clips[1];
-        travelVideoNext.currentTime = 0;
-        travelVideoNext.load();
       }
 
       const handoffToSecondClip = () => {
@@ -975,7 +1022,7 @@
         } else {
           global.requestAnimationFrame(revealNext);
         }
-        playVideoWithAutoplayFallback(travelVideoNext, fallbackToScene);
+        playVideoWithAutoplayFallback(travelVideoNext, token, fallbackToScene);
       };
 
       travelVideo.ontimeupdate = () => {
@@ -1009,7 +1056,7 @@
         }
       };
 
-      playVideoWithAutoplayFallback(travelVideo, fallbackToScene);
+      playVideoWithAutoplayFallback(travelVideo, token, fallbackToScene);
       return true;
     }
 
@@ -1061,6 +1108,7 @@
       updateMissionHud(`WARP: ${dest.switchLabel}`, true);
 
       const token = ++travelVideoToken;
+      unlockAudioDuringGesture(dest.id);
       const hasClip = playDestinationClip(dest, token);
       if (!hasClip) runFallbackTravel(dest);
     }
