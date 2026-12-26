@@ -16,19 +16,20 @@
     href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600&family=Exo+2:wght@600&family=IBM+Plex+Mono:wght@400;500;600&family=Orbitron:wght@500;600;700&family=Rajdhani:wght@500;600&family=Sora:wght@500&family=Space+Grotesk:wght@400;500;600&display=swap"
     rel="stylesheet"
   />
-  <link rel="stylesheet" href="world/world.css?v=20261226f" />
+  <link rel="stylesheet" href="world/world.css?v=20261226g" />
 
   <script defer src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
   <script defer src="https://w.soundcloud.com/player/api.js"></script>
-  <script defer src="player/tracks.js?v=20261226f"></script>
-  <script defer src="player/providers.js?v=20261226f"></script>
-  <script defer src="world/destinations.js?v=20261226f"></script>
-  <script defer src="world/scene-3d.js?v=20261226f"></script>
-  <script defer src="world/scene-fallback.js?v=20261226f"></script>
-  <script defer src="world/audio-dock.js?v=20261226f"></script>
-  <script defer src="world/realms.js?v=20261226f"></script>
-  <script defer src="world/creator-world.js?v=20261226f"></script>
-  <script defer src="world/main.js?v=20261226f"></script>
+  <script defer src="player/tracks.js?v=20261226g"></script>
+  <script defer src="player/providers.js?v=20261226g"></script>
+  <script defer src="world/destinations.js?v=20261226g"></script>
+  <script defer src="world/scene-3d.js?v=20261226g"></script>
+  <script defer src="world/scene-fallback.js?v=20261226g"></script>
+  <script defer src="world/audio-dock.js?v=20261226g"></script>
+  <script defer src="world/code-station.js?v=20261226g"></script>
+  <script defer src="world/realms.js?v=20261226g"></script>
+  <script defer src="world/creator-world.js?v=20261226g"></script>
+  <script defer src="world/main.js?v=20261226g"></script>
 </head>
 <body>
   <div id="world-app" class="cockpit-app">
@@ -630,293 +631,160 @@
           </header>
 
           <nav class="lab-module-tabs" aria-label="Code Station Modules">
-            <button type="button" class="lab-tab-btn is-active" data-rail="lab" data-tab="stack">
+            <button type="button" class="lab-tab-btn is-active" data-rail="lab" data-tab="projects">
               <span class="ltb-num">01</span>
+              <span>PROJECTS</span>
+            </button>
+            <button type="button" class="lab-tab-btn" data-rail="lab" data-tab="stack">
+              <span class="ltb-num">02</span>
               <span>CORE STACK</span>
             </button>
-            <button type="button" class="lab-tab-btn" data-rail="lab" data-tab="tools">
-              <span class="ltb-num">02</span>
-              <span>TOOLS &amp; WORKFLOW</span>
+            <button type="button" class="lab-tab-btn" data-rail="lab" data-tab="devlog">
+              <span class="ltb-num">03</span>
+              <span>DEV LOG</span>
             </button>
             <button type="button" class="lab-tab-btn" data-rail="lab" data-tab="learning">
-              <span class="ltb-num">03</span>
-              <span>LEARNING TRACKS</span>
+              <span class="ltb-num">04</span>
+              <span>LEARNING</span>
             </button>
             <button type="button" class="lab-tab-btn" data-rail="lab" data-tab="experiments">
-              <span class="ltb-num">04</span>
-              <span>STATION SHELL</span>
+              <span class="ltb-num">05</span>
+              <span>SHELL</span>
             </button>
           </nav>
 
           <div class="lab-console-body">
-            <!-- MODULE 01: CORE STACK -->
-            <div data-realm-panel="lab" data-panel="stack">
+            <!-- MODULE 01: PROJECT ARCHIVE & LIVE GITHUB FEED -->
+            <div data-realm-panel="lab" data-panel="projects">
               <div class="lab-module-bar">
-                <span class="lab-subhead">VERIFIED APPLIED &amp; DAILY STACK</span>
-                <span class="lab-hint-pill">SELECT A MODULE TO INSPECT</span>
+                <span class="lab-subhead">PROJECT ARCHIVE // JSON + GITHUB API</span>
+                <span class="lab-hint-pill">DYNAMICALLY EXTENSIBLE</span>
               </div>
 
-              <div class="lab-tech-grid">
-                <button type="button" class="lab-tech-node is-selected" data-tech="python" aria-pressed="true">
-                  <span class="ltn-icon tone-amber" aria-hidden="true">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
-                      <path d="M12 3c-3.2 0-4 1.4-4 3.5V9h5v1H6.5C4.5 10 3 11.4 3 14s1.3 4 3.3 4H8v-2.2c0-1.9 1.6-3.3 3.5-3.3h4c1.4 0 2.5-1.1 2.5-2.5V6.5C18 4.4 16 3 12 3z"/>
-                      <path d="M12 21c3.2 0 4-1.4 4-3.5V15h-5v-1h6.5c2 0 3.5-1.4 3.5-4s-1.3-4-3.3-4H16v2.2c0 1.9-1.6 3.3-3.5 3.3h-4C7.1 11.5 6 12.6 6 14v3.5C6 19.6 8 21 12 21z"/>
-                    </svg>
-                  </span>
-                  <span class="ltn-meta">
-                    <strong>Python</strong>
-                    <small>APPLIED</small>
-                  </span>
-                </button>
+              <div class="lab-project-layout">
+                <div id="lab-project-list" class="lab-project-list" aria-label="Project archive list"></div>
+                <div id="lab-project-detail" class="lab-project-detail" aria-live="polite"></div>
+              </div>
 
-                <button type="button" class="lab-tech-node" data-tech="c" aria-pressed="false">
-                  <span class="ltn-icon tone-cyan" aria-hidden="true">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
-                      <polygon points="12 2 20.5 7 20.5 17 12 22 3.5 17 3.5 7"/>
-                      <path d="M15 9.2a4 4 0 1 0 0 5.6"/>
-                    </svg>
-                  </span>
-                  <span class="ltn-meta">
-                    <strong>C Language</strong>
-                    <small>APPLIED</small>
-                  </span>
-                </button>
-
-                <button type="button" class="lab-tech-node" data-tech="javascript" aria-pressed="false">
-                  <span class="ltn-icon tone-amber" aria-hidden="true">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
-                      <path d="M8 7H6a2 2 0 0 0-2 2v2a2 2 0 0 1-2 2 2 2 0 0 1 2 2v2a2 2 0 0 0 2 2h2"/>
-                      <path d="M16 7h2a2 2 0 0 1 2 2v2a2 2 0 0 0 2 2 2 2 0 0 0-2 2v2a2 2 0 0 1-2 2h-2"/>
-                      <path d="M13 8l-3 4h4l-3 4"/>
-                    </svg>
-                  </span>
-                  <span class="ltn-meta">
-                    <strong>JavaScript</strong>
-                    <small>APPLIED</small>
-                  </span>
-                </button>
-
-                <button type="button" class="lab-tech-node" data-tech="html5" aria-pressed="false">
-                  <span class="ltn-icon tone-crimson" aria-hidden="true">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
-                      <path d="M4 3h16l-1.5 15L12 21l-6.5-3L4 3z"/>
-                      <path d="M8.5 8h7l-.3 3H9l.3 3 2.7.9 2.7-.9.2-1.8"/>
-                    </svg>
-                  </span>
-                  <span class="ltn-meta">
-                    <strong>HTML5</strong>
-                    <small>APPLIED</small>
-                  </span>
-                </button>
-
-                <button type="button" class="lab-tech-node" data-tech="css3" aria-pressed="false">
-                  <span class="ltn-icon tone-cyan" aria-hidden="true">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
-                      <rect x="3" y="4" width="18" height="16" rx="2"/>
-                      <path d="M7 9h10M7 13h6M7 17h4"/>
-                      <circle cx="16.5" cy="15" r="2"/>
-                    </svg>
-                  </span>
-                  <span class="ltn-meta">
-                    <strong>CSS3</strong>
-                    <small>APPLIED</small>
-                  </span>
-                </button>
-
-                <button type="button" class="lab-tech-node" data-tech="rest" aria-pressed="false">
-                  <span class="ltn-icon tone-cyan" aria-hidden="true">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
-                      <path d="M7 8h10l-3-3M17 16H7l3 3"/>
-                      <circle cx="5" cy="8" r="1.5"/>
-                      <circle cx="19" cy="16" r="1.5"/>
-                    </svg>
-                  </span>
-                  <span class="ltn-meta">
-                    <strong>REST APIs</strong>
-                    <small>APPLIED</small>
-                  </span>
-                </button>
-
-                <button type="button" class="lab-tech-node" data-tech="git" aria-pressed="false">
-                  <span class="ltn-icon tone-crimson" aria-hidden="true">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
-                      <circle cx="7" cy="6" r="2.2"/>
-                      <circle cx="7" cy="18" r="2.2"/>
-                      <circle cx="17" cy="10" r="2.2"/>
-                      <path d="M7 8.2v7.6M9.2 6h4.6A3.2 3.2 0 0 1 17 9.2"/>
-                    </svg>
-                  </span>
-                  <span class="ltn-meta">
-                    <strong>Git</strong>
-                    <small>DAILY</small>
-                  </span>
-                </button>
-
-                <button type="button" class="lab-tech-node" data-tech="github" aria-pressed="false">
-                  <span class="ltn-icon tone-ice" aria-hidden="true">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
-                      <circle cx="12" cy="12" r="9"/>
-                      <path d="M9 19v-2.2c0-.9.3-1.5.8-1.9-2.5-.3-4.8-1.2-4.8-4.9 0-1 .4-1.9 1-2.6-.1-.3-.4-1.3.1-2.6 0 0 .8-.3 2.7 1a9 9 0 0 1 4.4 0c1.9-1.3 2.7-1 2.7-1 .5 1.3.2 2.3.1 2.6.6.7 1 1.6 1 2.6 0 3.7-2.3 4.6-4.8 4.9.5.4.9 1.1.9 2.2V19"/>
-                    </svg>
-                  </span>
-                  <span class="ltn-meta">
-                    <strong>GitHub</strong>
-                    <small>DAILY</small>
-                  </span>
-                </button>
-
-                <button type="button" class="lab-tech-node" data-tech="vscode" aria-pressed="false">
-                  <span class="ltn-icon tone-cyan" aria-hidden="true">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
-                      <path d="M16.5 3.5L20 5.2v13.6l-3.5 1.7-9-8 9-9z"/>
-                      <path d="M4 8.5L13 15.5M13 8.5L4 15.5"/>
-                    </svg>
-                  </span>
-                  <span class="ltn-meta">
-                    <strong>VS Code</strong>
-                    <small>DAILY</small>
-                  </span>
-                </button>
-
-                <button type="button" class="lab-tech-node" data-tech="linux" aria-pressed="false">
-                  <span class="ltn-icon tone-ice" aria-hidden="true">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
-                      <rect x="3" y="4" width="18" height="16" rx="2.5"/>
-                      <path d="M7.5 10l3 2.5-3 2.5M12.5 15h4"/>
-                    </svg>
-                  </span>
-                  <span class="ltn-meta">
-                    <strong>Linux</strong>
-                    <small>DAILY</small>
-                  </span>
+              <div class="lab-gh-header">
+                <span id="lab-gh-sync-status" class="lab-gh-status">CONNECTING TO PUBLIC GITHUB API...</span>
+                <button id="lab-gh-refresh-btn" type="button" class="lab-mini-btn">
+                  <span aria-hidden="true">&#8635;</span> SYNC GITHUB
                 </button>
               </div>
+              <div id="lab-gh-repo-grid" class="lab-gh-repo-grid"></div>
+            </div>
+
+            <!-- MODULE 02: STRUCTURED TECHNOLOGY DATABASE -->
+            <div data-realm-panel="lab" data-panel="stack" hidden>
+              <div class="lab-module-bar">
+                <span class="lab-subhead">TECHNOLOGY DATABASE</span>
+                <div id="lab-tech-filters" class="lab-filter-row" role="group" aria-label="Filter technologies by status">
+                  <button type="button" class="lab-filter-btn is-active" data-tech-filter="all">ALL</button>
+                  <button type="button" class="lab-filter-btn" data-tech-filter="applied">APPLIED</button>
+                  <button type="button" class="lab-filter-btn" data-tech-filter="learning">LEARNING</button>
+                  <button type="button" class="lab-filter-btn" data-tech-filter="exploring">EXPLORING</button>
+                </div>
+              </div>
+
+              <div id="lab-tech-grid" class="lab-tech-grid"></div>
 
               <div id="lab-tech-detail" class="lab-spec-readout" aria-live="polite">
                 <div class="lsr-top">
                   <strong id="lab-tech-name">Python</strong>
-                  <span id="lab-tech-tier" class="lsr-badge">APPLIED FOUNDATION</span>
+                  <span id="lab-tech-tier" class="lsr-badge">APPLIED IN PROJECTS</span>
                 </div>
-                <p id="lab-tech-desc">
-                  Core programming language used across Computer Science coursework, scripting utilities, and backend learning tracks.
-                </p>
+                <p id="lab-tech-desc"></p>
                 <div class="lsr-meta">
-                  <span>VERIFIED CONTEXT:</span>
-                  <code id="lab-tech-context">CS&amp;E Foundation · Scripting &amp; Flask Track</code>
+                  <span>CONTEXT:</span>
+                  <code id="lab-tech-context"></code>
+                </div>
+                <div class="lsr-meta">
+                  <span>LINKED PROJECTS:</span>
+                  <code id="lab-tech-usedin"></code>
                 </div>
               </div>
             </div>
 
-            <!-- MODULE 02: TOOLS & WORKFLOW -->
-            <div data-realm-panel="lab" data-panel="tools" hidden>
+            <!-- MODULE 03: CHRONOLOGICAL DEVELOPMENT LOG & WORKFLOW -->
+            <div data-realm-panel="lab" data-panel="devlog" hidden>
               <div class="lab-module-bar">
-                <span class="lab-subhead">SHIPYARD ENGINEERING PIPELINE</span>
-                <span class="lab-hint-pill">3 ACTIVE STAGES</span>
+                <span class="lab-subhead">CHRONOLOGICAL DEV LOG</span>
+                <div id="lab-log-filters" class="lab-filter-row" role="group" aria-label="Filter log updates">
+                  <button type="button" class="lab-filter-btn is-active" data-log-filter="all">ALL</button>
+                  <button type="button" class="lab-filter-btn" data-log-filter="milestone">MILESTONES</button>
+                  <button type="button" class="lab-filter-btn" data-log-filter="feature">FEATURES</button>
+                  <button type="button" class="lab-filter-btn" data-log-filter="experiment">EXPERIMENTS</button>
+                </div>
               </div>
 
-              <div class="lab-pipeline">
-                <article class="lab-stage-card is-selected" data-wf="vcs">
-                  <div class="lsc-index">01</div>
-                  <div class="lsc-body">
-                    <div class="lsc-head">
-                      <strong>Version Control &amp; CI</strong>
-                      <span class="lsc-tag">AUTOMATED</span>
-                    </div>
-                    <p>Git, GitHub, GitHub Pages, and automated 12-hour Actions workflows powering live contribution snake visuals and continuous static deployment.</p>
-                  </div>
-                </article>
+              <div id="lab-devlog-list" class="lab-devlog-list"></div>
 
-                <article class="lab-stage-card" data-wf="env">
-                  <div class="lsc-index">02</div>
-                  <div class="lsc-body">
-                    <div class="lsc-head">
-                      <strong>Workstation Environment</strong>
-                      <span class="lsc-tag">LINUX RIG</span>
-                    </div>
-                    <p>VS Code running on Linux paired with Antigravity AI engineering workflows for fast iteration, debugging, and disciplined delivery.</p>
-                  </div>
-                </article>
-
-                <article class="lab-stage-card" data-wf="ui">
-                  <div class="lsc-index">03</div>
-                  <div class="lsc-body">
-                    <div class="lsc-head">
-                      <strong>Spatial &amp; UI Systems</strong>
-                      <span class="lsc-tag">WEBGL + DOM</span>
-                    </div>
-                    <p>Responsive CSS architecture, custom SVGs, vanilla DOM/Audio APIs, and Three.js WebGL orbital environments built without heavy framework bloat.</p>
-                  </div>
-                </article>
-              </div>
+              <div class="lab-subhead lab-subhead-spaced">WORKSTATION WORKFLOW PIPELINE</div>
+              <div id="lab-workflow-list" class="lab-pipeline"></div>
             </div>
 
-            <!-- MODULE 03: LEARNING TRACKS -->
+            <!-- MODULE 04: LEARNING TRACKS WITH PROGRESS TRACKING -->
             <div data-realm-panel="lab" data-panel="learning" hidden>
               <div class="lab-module-bar">
-                <span class="lab-subhead">ACTIVE RESEARCH &amp; IN-PROGRESS TECH</span>
-                <span class="lab-hint-pill">HONEST SKILL SEPARATION</span>
+                <span class="lab-subhead">ACTIVE LEARNING &amp; EXPLORATION</span>
+                <span class="lab-hint-pill">HONEST DEPTH · EDITABLE PROGRESS</span>
               </div>
-              <p class="lab-lead-note">Kept honestly separate from production experience — click any track to inspect study focus:</p>
+              <p class="lab-lead-note">Kept strictly separate from production experience — select any track to inspect or update progress:</p>
 
               <div class="lab-track-group">
-                <div class="ltg-title">IN-PROGRESS DEVELOPMENT STACK</div>
-                <div class="lab-chip-grid">
-                  <button type="button" class="lab-chip learn is-selected" data-track="flask">Flask <em>Learning</em></button>
-                  <button type="button" class="lab-chip learn" data-track="tailwind">Tailwind CSS <em>Learning</em></button>
-                  <button type="button" class="lab-chip learn" data-track="db">Database Management <em>Learning</em></button>
-                  <button type="button" class="lab-chip learn" data-track="auth">Authentication <em>Learning</em></button>
-                </div>
+                <div class="ltg-title">ACTIVE DEVELOPMENT TRACKS</div>
+                <div id="lab-learn-active-grid" class="lab-chip-grid"></div>
               </div>
 
               <div class="lab-track-group">
                 <div class="ltg-title cyan">EMERGING TECHNOLOGY INTERESTS</div>
-                <div class="lab-chip-grid">
-                  <button type="button" class="lab-chip explore" data-track="aiml">AI / Machine Learning</button>
-                  <button type="button" class="lab-chip explore" data-track="genai">Generative AI</button>
-                  <button type="button" class="lab-chip explore" data-track="cyber">Cybersecurity</button>
-                  <button type="button" class="lab-chip explore" data-track="cloud">Cloud Computing</button>
-                </div>
+                <div id="lab-learn-explore-grid" class="lab-chip-grid"></div>
               </div>
 
               <div id="lab-learn-detail" class="lab-spec-readout compact" aria-live="polite">
                 <div class="lsr-top">
                   <strong id="lab-learn-name">Flask</strong>
-                  <span id="lab-learn-tier" class="lsr-badge crimson">LEARNING TRACK</span>
+                  <span id="lab-learn-stage" class="lsr-badge crimson">ACTIVE STUDY · 35%</span>
                 </div>
-                <p id="lab-learn-desc">
-                  Python micro-framework under active study for routing, REST endpoints, and full-stack product prototypes.
-                </p>
+                <p id="lab-learn-desc"></p>
+                <div class="lab-progress-editor">
+                  <label for="lab-learn-range">PROGRESS:</label>
+                  <input id="lab-learn-range" type="range" min="0" max="100" step="5" value="35" />
+                  <span id="lab-learn-pct" class="tuner-val">35%</span>
+                  <button id="lab-learn-reset-btn" type="button" class="lab-mini-btn">RESET</button>
+                </div>
               </div>
             </div>
 
-            <!-- MODULE 04: STATION SHELL -->
+            <!-- MODULE 05: STATION SHELL -->
             <div data-realm-panel="lab" data-panel="experiments" hidden>
               <div class="lab-module-bar">
                 <span class="lab-subhead">STATION DIAGNOSTIC TERMINAL</span>
-                <span class="lab-hint-pill">TTY-02 // INTERACTIVE</span>
+                <span class="lab-hint-pill">TTY-02 // LIVE DB QUERIES</span>
               </div>
 
               <div class="lab-shell-frame">
                 <div class="lab-shell-chrome">
                   <span class="lsc-dots" aria-hidden="true"><i></i><i></i><i></i></span>
                   <span class="lsc-path">sunanda@code-station:~</span>
-                  <span class="lsc-state">SESSION READY</span>
+                  <span class="lsc-state">JSON DB ONLINE</span>
                 </div>
 
                 <div class="lab-quick-cmds" aria-label="Quick terminal commands">
                   <button type="button" class="lab-cmd-pill" data-lab-cmd="whoami">whoami</button>
+                  <button type="button" class="lab-cmd-pill" data-lab-cmd="projects">projects</button>
                   <button type="button" class="lab-cmd-pill" data-lab-cmd="applied">applied</button>
                   <button type="button" class="lab-cmd-pill" data-lab-cmd="learning">learning</button>
-                  <button type="button" class="lab-cmd-pill" data-lab-cmd="tools">tools</button>
-                  <button type="button" class="lab-cmd-pill" data-lab-cmd="repos">repos</button>
-                  <button type="button" class="lab-cmd-pill" data-lab-cmd="philosophy">philosophy</button>
+                  <button type="button" class="lab-cmd-pill" data-lab-cmd="devlog">devlog</button>
+                  <button type="button" class="lab-cmd-pill" data-lab-cmd="github">github</button>
+                  <button type="button" class="lab-cmd-pill" data-lab-cmd="sync">sync</button>
                   <button type="button" class="lab-cmd-pill" data-lab-cmd="clear">clear</button>
                 </div>
 
                 <div id="lab-term-output" class="lab-term-output" aria-live="polite">
-                  <div class="lab-out">[SYS] Code Station Diagnostic Shell initialized.</div>
-                  <div class="lab-out">Commands: whoami | applied | learning | tools | emerging | repos | philosophy | clear</div>
+                  <div class="lab-out">[SYS] Code Station JSON DB + Public GitHub Telemetry initialized.</div>
+                  <div class="lab-out">Commands: whoami | projects | applied | learning | emerging | devlog | github | sync | philosophy | clear</div>
                 </div>
 
                 <form id="lab-term-form" class="lab-term-form">

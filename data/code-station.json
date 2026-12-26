@@ -1,0 +1,369 @@
+{
+  "schemaVersion": "1.0",
+  "owner": {
+    "name": "Sunanda Dey",
+    "role": "Computer Science & Engineering · Software Developer & Startup Builder",
+    "githubUser": "Sunanda-technophiles",
+    "philosophy": "Learn by shipping real code, stay honest about skill depth, keep craft intentional."
+  },
+  "github": {
+    "username": "Sunanda-technophiles",
+    "refreshIntervalMs": 300000,
+    "perPage": 20
+  },
+  "projects": [
+    {
+      "id": "sunanda-technophiles",
+      "repo": "Sunanda-technophiles",
+      "name": "SUNANDA WORLD — SC-01 Portfolio",
+      "status": "Deployed",
+      "featured": true,
+      "technologies": ["JavaScript", "Three.js", "HTML5", "CSS3", "REST APIs", "GitHub Actions"],
+      "description": "Interactive spacecraft-cockpit digital universe and GitHub profile powered by WebGL orbital navigation, synchronized Flow flight audio, SoundCloud & Apple Music integration, and dynamic Code Station architecture.",
+      "screenshot": "assets/world/bridge-poster.jpg",
+      "githubUrl": "https://github.com/Sunanda-technophiles/Sunanda-technophiles",
+      "liveUrl": "https://sunanda-technophiles.github.io/Sunanda-technophiles/",
+      "highlights": [
+        "Three.js 3D cockpit & orbital destination flight with 2D Canvas fallback",
+        "Synchronized 48 kHz cinema sound design & preloaded ambience loops",
+        "Automated 12-hour dark/light GitHub snake workflows and JSON-driven lab modules"
+      ]
+    },
+    {
+      "id": "ascii-portrait",
+      "repo": "ascii-portrait",
+      "name": "ASCII Portrait Generator",
+      "status": "Active",
+      "featured": true,
+      "technologies": ["Python", "HTML5"],
+      "description": "Python ASCII Face Portrait Generator pairing terminal character rendering with browser-ready HTML presentation.",
+      "screenshot": null,
+      "githubUrl": "https://github.com/Sunanda-technophiles/ascii-portrait",
+      "liveUrl": null,
+      "highlights": [
+        "Converts portrait imagery into structured ASCII character matrices",
+        "Public GitHub repository actively updated and maintained"
+      ]
+    },
+    {
+      "id": "assignment-2-nutrient-analyzer",
+      "repo": "assignment-2-nutrient-analyzer",
+      "name": "Nutrient Analyzer",
+      "status": "Completed",
+      "featured": true,
+      "technologies": ["HTML5", "CSS3", "JavaScript", "REST APIs"],
+      "description": "Web application accepting food ingredients and quantities, querying the Edamam Nutrition Analysis API to render structured calorie and macronutrient breakdowns.",
+      "screenshot": "assets/projects/nutrient-analyzer.svg",
+      "githubUrl": "https://github.com/Sunanda-technophiles/assignment-2-nutrient-analyzer",
+      "liveUrl": null,
+      "highlights": [
+        "DOM form parsing (#nutrition-form) for ingredient & quantity input",
+        "Parses ENERC_KCAL, PROCNT, CHOCDF, FAT, and FIBTG nutrition fields",
+        "Responsive layout crafted with CSS custom properties & Flexbox"
+      ]
+    }
+  ],
+  "technologies": [
+    {
+      "id": "python",
+      "name": "Python",
+      "icon": "python",
+      "tone": "amber",
+      "status": "applied",
+      "context": "CS&E Foundation · ASCII Portrait · Backend Learning Track",
+      "description": "Core programming language used for Computer Science fundamentals, scripting automation, portrait generation, and backend API study."
+    },
+    {
+      "id": "c",
+      "name": "C Language",
+      "icon": "c",
+      "tone": "cyan",
+      "status": "applied",
+      "context": "CS&E Systems & Problem-Solving Coursework",
+      "description": "Used in Computer Science foundations to strengthen memory concepts, pointers, data structures, and algorithmic efficiency."
+    },
+    {
+      "id": "javascript",
+      "name": "JavaScript",
+      "icon": "javascript",
+      "tone": "amber",
+      "status": "applied",
+      "context": "Sunanda-technophiles · Nutrient Analyzer",
+      "description": "Drives stateful DOM interfaces, asynchronous REST fetching, Three.js WebGL navigation, Web Audio/Media syncing, and terminal tooling."
+    },
+    {
+      "id": "html5",
+      "name": "HTML5",
+      "icon": "html5",
+      "tone": "crimson",
+      "status": "applied",
+      "context": "Sunanda-technophiles · ASCII Portrait · Nutrient Analyzer",
+      "description": "Semantic structure, accessible landmarks, multimedia elements, and structured interactive views across web builds."
+    },
+    {
+      "id": "css3",
+      "name": "CSS3",
+      "icon": "css3",
+      "tone": "cyan",
+      "status": "applied",
+      "context": "Sunanda-technophiles · Nutrient Analyzer",
+      "description": "Custom properties, responsive CSS Grid/Flexbox layouts, layered lighting shaders, animations, and reduced-motion safeguards."
+    },
+    {
+      "id": "rest-apis",
+      "name": "REST APIs",
+      "icon": "rest",
+      "tone": "cyan",
+      "status": "applied",
+      "context": "Edamam Nutrition API · Public GitHub REST API",
+      "description": "Structured HTTP JSON consumption for live nutrition analysis data and automatic public GitHub repository telemetry."
+    },
+    {
+      "id": "git",
+      "name": "Git",
+      "icon": "git",
+      "tone": "crimson",
+      "status": "applied",
+      "context": "Daily Version Control Across All Repositories",
+      "description": "Branch hygiene, structured commits, rebasing, and incremental revision tracking across active software repositories."
+    },
+    {
+      "id": "github",
+      "name": "GitHub",
+      "icon": "github",
+      "tone": "ice",
+      "status": "applied",
+      "context": "GitHub Pages · GitHub Actions Workflows",
+      "description": "Public repository hosting, automated Pages deployments, profile tooling, and scheduled CI workflows."
+    },
+    {
+      "id": "vscode",
+      "name": "VS Code",
+      "icon": "vscode",
+      "tone": "cyan",
+      "status": "applied",
+      "context": "Primary Development Workstation IDE",
+      "description": "Primary code editor configured for JavaScript, Python, C, visual layout debugging, and integrated Git operations."
+    },
+    {
+      "id": "linux",
+      "name": "Linux",
+      "icon": "linux",
+      "tone": "ice",
+      "status": "applied",
+      "context": "Daily Engineering Operating Environment",
+      "description": "Daily OS environment for shell utilities, FFmpeg audio/video engineering pipelines, local servers, and Git workflows."
+    },
+    {
+      "id": "flask",
+      "name": "Flask",
+      "icon": "python",
+      "tone": "crimson",
+      "status": "learning",
+      "context": "Backend Web Framework Study Track",
+      "description": "Lightweight Python web framework under active study for server routing, REST endpoints, and structured prototypes."
+    },
+    {
+      "id": "tailwind",
+      "name": "Tailwind CSS",
+      "icon": "css3",
+      "tone": "crimson",
+      "status": "learning",
+      "context": "Utility UI Styling Study Track",
+      "description": "Utility-first styling system practiced for rapid interface composition alongside custom CSS architectures."
+    },
+    {
+      "id": "databases",
+      "name": "Database Management",
+      "icon": "rest",
+      "tone": "crimson",
+      "status": "learning",
+      "context": "Data Persistence & Schema Study Track",
+      "description": "Relational modeling, normalized schemas, and query workflows for future full-stack and admin-backed tools."
+    },
+    {
+      "id": "authentication",
+      "name": "Authentication",
+      "icon": "github",
+      "tone": "crimson",
+      "status": "learning",
+      "context": "Access Control & Security Study Track",
+      "description": "Session integrity, token handling, and protected user authentication flows aligned with cybersecurity focus."
+    },
+    {
+      "id": "ai-ml",
+      "name": "AI / Machine Learning",
+      "icon": "threejs",
+      "tone": "cyan",
+      "status": "exploring",
+      "context": "Technical Interest & Exploration",
+      "description": "Exploring foundational machine learning concepts, model behavior, and practical intelligent product applications."
+    },
+    {
+      "id": "generative-ai",
+      "name": "Generative AI",
+      "icon": "threejs",
+      "tone": "cyan",
+      "status": "exploring",
+      "context": "Creative Tech & Engineering Workflows",
+      "description": "Experimenting with agentic coding workflows, generative media pipelines, and multimodal creative software."
+    },
+    {
+      "id": "cybersecurity",
+      "name": "Cybersecurity",
+      "icon": "linux",
+      "tone": "cyan",
+      "status": "exploring",
+      "context": "Security Foundations & Defensive Mindset",
+      "description": "Studying secure software engineering principles, access boundaries, and client/server defense patterns."
+    },
+    {
+      "id": "cloud-computing",
+      "name": "Cloud Computing",
+      "icon": "rest",
+      "tone": "cyan",
+      "status": "exploring",
+      "context": "Infrastructure & Deployment Study",
+      "description": "Exploring cloud hosting architecture, static edge delivery, and scalable backend foundations."
+    }
+  ],
+  "workflow": [
+    {
+      "id": "vcs",
+      "index": "01",
+      "title": "Version Control & CI",
+      "tag": "AUTOMATED",
+      "summary": "Git, GitHub, GitHub Pages, and automated 12-hour Actions workflows powering live contribution visuals and continuous deployment."
+    },
+    {
+      "id": "env",
+      "index": "02",
+      "title": "Workstation Environment",
+      "tag": "LINUX RIG",
+      "summary": "VS Code running on Linux paired with Antigravity AI engineering workflows for rapid iteration, testing, and disciplined shipping."
+    },
+    {
+      "id": "ui",
+      "index": "03",
+      "title": "Spatial & UI Systems",
+      "tag": "WEBGL + JSON",
+      "summary": "Modular JSON-backed interfaces, responsive CSS architecture, custom SVGs, synchronized Audio/Video APIs, and Three.js scenes."
+    }
+  ],
+  "devLog": [
+    {
+      "id": "log-2026-12-26-lab",
+      "date": "2026-12-26",
+      "type": "feature",
+      "project": "Sunanda-technophiles",
+      "title": "Dynamic Code Station Architecture & Holographic Workstation",
+      "summary": "Upgraded Code Station with a central JSON content store, live public GitHub repository synchronization, interactive tech database, chronological dev log, and interactive Station Shell."
+    },
+    {
+      "id": "log-2026-12-26-ascii",
+      "date": "2026-12-26",
+      "type": "milestone",
+      "project": "ascii-portrait",
+      "title": "ASCII Portrait Generator Repository Update",
+      "summary": "Pushed updates to Python ASCII Face Portrait Generator (ascii-portrait) for browser HTML rendering and portrait matrix generation."
+    },
+    {
+      "id": "log-2026-12-26-audio",
+      "date": "2026-12-26",
+      "type": "experiment",
+      "project": "Sunanda-technophiles",
+      "title": "Code Station 5-Scene Flight Sound Design & Ambience",
+      "summary": "Engineered 48 kHz stereo spatial foley synced to Code Station flight clips, dual-layer video/audio crossfade unlocking, and docked station ambience loop."
+    },
+    {
+      "id": "log-2026-12-23-creator",
+      "date": "2026-12-23",
+      "type": "milestone",
+      "project": "Sunanda-technophiles",
+      "title": "Creator Planet Flight Continuity & Sanctuary",
+      "summary": "Integrated seamless Google Flow atmospheric descent into the sunset city sanctuary backed by verified personal identity and communication modules."
+    },
+    {
+      "id": "log-2026-12-16-cockpit",
+      "date": "2026-12-16",
+      "type": "milestone",
+      "project": "Sunanda-technophiles",
+      "title": "SUNANDA WORLD SC-01 Cockpit Launch",
+      "summary": "Built interactive spacecraft cockpit landing experience with Three.js + 2D fallback, six orbital destinations, and integrated REDLINE MUSIC SoundCloud + Apple Music deck."
+    },
+    {
+      "id": "log-2026-08-31-nutrient",
+      "date": "2026-08-31",
+      "type": "milestone",
+      "project": "assignment-2-nutrient-analyzer",
+      "title": "Nutrient Analyzer Web App Shipped",
+      "summary": "Built and published responsive nutrition lookup interface powered by the Edamam Nutrition Analysis REST API and vanilla JavaScript DOM parsing."
+    }
+  ],
+  "learningTracks": [
+    {
+      "id": "flask",
+      "name": "Flask",
+      "category": "learning",
+      "stage": "Active Study",
+      "progress": 35,
+      "description": "Python micro-framework under active study for routing, JSON REST endpoints, and backend service prototypes."
+    },
+    {
+      "id": "tailwind",
+      "name": "Tailwind CSS",
+      "category": "learning",
+      "stage": "Practicing",
+      "progress": 40,
+      "description": "Utility-first styling system practiced for fast UI layout composition alongside bespoke CSS custom property systems."
+    },
+    {
+      "id": "databases",
+      "name": "Database Management",
+      "category": "learning",
+      "stage": "Core Concepts",
+      "progress": 30,
+      "description": "Relational modeling, schemas, queries, and persistent data architecture for upcoming full-stack applications."
+    },
+    {
+      "id": "authentication",
+      "name": "Authentication",
+      "category": "learning",
+      "stage": "Foundations",
+      "progress": 25,
+      "description": "Session flows, token validation, and secure user access control aligned with cybersecurity principles."
+    },
+    {
+      "id": "aiml",
+      "name": "AI / Machine Learning",
+      "category": "exploring",
+      "stage": "Exploring",
+      "progress": 30,
+      "description": "Exploring model fundamentals, evaluation thinking, and practical intelligent product features."
+    },
+    {
+      "id": "genai",
+      "name": "Generative AI",
+      "category": "exploring",
+      "stage": "Experimenting",
+      "progress": 45,
+      "description": "Applying agentic engineering workflows, multimodal tooling, and interactive generative interfaces."
+    },
+    {
+      "id": "cyber",
+      "name": "Cybersecurity",
+      "category": "exploring",
+      "stage": "Exploring",
+      "progress": 25,
+      "description": "Developing defensive coding habits, safe credential handling, and client-side security awareness."
+    },
+    {
+      "id": "cloud",
+      "name": "Cloud Computing",
+      "category": "exploring",
+      "stage": "Exploring",
+      "progress": 20,
+      "description": "Studying modern deployment topologies, object storage, and edge-served static and backend platforms."
+    }
+  ]
+}
