@@ -835,8 +835,9 @@ body.is-docked .overhead-console {
 }
 
 .travel-video-stage.is-settled .travel-video-hud,
-.travel-video-stage.is-settled .tvh-skip {
+.travel-video-stage.is-settled .tvh-controls {
   opacity: 0;
+  pointer-events: none;
   transition: opacity 0.65s ease;
 }
 
@@ -891,11 +892,62 @@ body.is-docked .overhead-console {
   color: #ebfeff;
 }
 
-.tvh-skip {
+.tvh-controls {
   position: fixed;
   right: 22px;
   bottom: 22px;
   z-index: 62;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  transition: opacity 0.25s ease;
+}
+
+.tvh-audio-bar {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 10px;
+  border: 1px solid rgba(44, 232, 245, 0.34);
+  background: rgba(6, 10, 18, 0.74);
+  backdrop-filter: blur(8px);
+  clip-path: polygon(5px 0, 100% 0, 100% calc(100% - 5px), calc(100% - 5px) 100%, 0 100%, 0 5px);
+}
+
+.tvh-audio-btn {
+  border: 0;
+  background: transparent;
+  padding: 0;
+  font-family: var(--font-nav);
+  font-weight: 600;
+  font-size: 0.68rem;
+  letter-spacing: 0.14em;
+  color: #8cf6ff;
+  cursor: pointer;
+}
+
+.tvh-audio-btn.is-muted {
+  color: rgba(245, 185, 113, 0.9);
+}
+
+.tvh-audio-slider {
+  width: 68px;
+  height: 4px;
+  accent-color: #2ce8f5;
+  cursor: pointer;
+}
+
+.tvh-audio-pct {
+  min-width: 30px;
+  text-align: right;
+  font-family: var(--font-mono);
+  font-size: 0.64rem;
+  color: rgba(215, 246, 255, 0.78);
+}
+
+.tvh-skip {
   padding: 6px 12px;
   border: 1px solid rgba(255, 255, 255, 0.22);
   background: rgba(6, 9, 15, 0.68);
@@ -1019,6 +1071,11 @@ body.is-lab-surface .holo-visor-stage {
 .visor-ghost-btn:hover {
   border-color: var(--cyan);
   color: #fff;
+}
+
+.visor-ghost-btn.is-muted {
+  border-color: rgba(255, 198, 132, 0.34);
+  color: rgba(255, 214, 165, 0.84);
 }
 
 /* ========================================================================== */

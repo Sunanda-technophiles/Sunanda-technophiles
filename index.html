@@ -16,19 +16,19 @@
     href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600&family=Exo+2:wght@600&family=IBM+Plex+Mono:wght@400;500;600&family=Orbitron:wght@500;600;700&family=Rajdhani:wght@500;600&family=Sora:wght@500&family=Space+Grotesk:wght@400;500;600&display=swap"
     rel="stylesheet"
   />
-  <link rel="stylesheet" href="world/world.css?v=20261226b" />
+  <link rel="stylesheet" href="world/world.css?v=20261226c" />
 
   <script defer src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
   <script defer src="https://w.soundcloud.com/player/api.js"></script>
-  <script defer src="player/tracks.js?v=20261226b"></script>
-  <script defer src="player/providers.js?v=20261226b"></script>
-  <script defer src="world/destinations.js?v=20261226b"></script>
-  <script defer src="world/scene-3d.js?v=20261226b"></script>
-  <script defer src="world/scene-fallback.js?v=20261226b"></script>
-  <script defer src="world/audio-dock.js?v=20261226b"></script>
-  <script defer src="world/realms.js?v=20261226b"></script>
-  <script defer src="world/creator-world.js?v=20261226b"></script>
-  <script defer src="world/main.js?v=20261226b"></script>
+  <script defer src="player/tracks.js?v=20261226c"></script>
+  <script defer src="player/providers.js?v=20261226c"></script>
+  <script defer src="world/destinations.js?v=20261226c"></script>
+  <script defer src="world/scene-3d.js?v=20261226c"></script>
+  <script defer src="world/scene-fallback.js?v=20261226c"></script>
+  <script defer src="world/audio-dock.js?v=20261226c"></script>
+  <script defer src="world/realms.js?v=20261226c"></script>
+  <script defer src="world/creator-world.js?v=20261226c"></script>
+  <script defer src="world/main.js?v=20261226c"></script>
 </head>
 <body>
   <div id="world-app" class="cockpit-app">
@@ -162,13 +162,28 @@
 
     <!-- FULLSCREEN DESTINATION WARP TRANSIT VIDEO STAGE -->
     <div id="travel-video-stage" class="travel-video-stage" hidden aria-hidden="true">
-      <video id="travel-video" class="travel-video" playsinline muted preload="auto"></video>
-      <video id="travel-video-next" class="travel-video travel-video-next" playsinline muted preload="auto"></video>
+      <video id="travel-video" class="travel-video" playsinline preload="auto"></video>
+      <video id="travel-video-next" class="travel-video travel-video-next" playsinline preload="auto"></video>
       <div class="travel-video-hud" aria-hidden="true">
         <span id="travel-video-phase" class="tvh-phase">ORBITAL APPROACH // SEC-01</span>
         <strong id="travel-video-destination" class="tvh-dest">CREATOR PLANET</strong>
       </div>
-      <button id="skip-travel-btn" type="button" class="tvh-skip">SKIP JOURNEY &rarr;</button>
+      <div class="tvh-controls">
+        <div class="tvh-audio-bar" role="group" aria-label="Transit cinema audio controls">
+          <button id="travel-audio-mute" type="button" class="tvh-audio-btn" aria-pressed="false">SOUND ON</button>
+          <input
+            id="travel-audio-vol"
+            type="range"
+            class="tvh-audio-slider"
+            min="0"
+            max="100"
+            value="85"
+            aria-label="Cinema audio volume"
+          />
+          <span id="travel-audio-pct" class="tvh-audio-pct">85%</span>
+        </div>
+        <button id="skip-travel-btn" type="button" class="tvh-skip">SKIP JOURNEY &rarr;</button>
+      </div>
     </div>
 
     <!-- LAYER 3B: HOLOGRAPHIC CANOPY VISOR STAGE (Docked Planet Interfaces) -->
@@ -565,6 +580,12 @@
 
       <!-- 02. CODE STATION -->
       <section id="dest-lab" class="dest-view lab-sanctuary" hidden>
+        <audio
+          id="lab-ambience-audio"
+          preload="auto"
+          loop
+          src="assets/world/audio/code-station-ambience.mp3?v=20261226c"
+        ></audio>
         <div class="lab-surface-stage" aria-hidden="true">
           <img
             id="lab-surface-bg"
@@ -584,6 +605,9 @@
               <h2>CODE STATION</h2>
             </div>
             <div class="lab-head-actions">
+              <button id="lab-ambience-toggle" type="button" class="visor-ghost-btn" aria-pressed="false">
+                AMBIENCE: ON
+              </button>
               <button id="replay-lab-flight-btn" type="button" class="visor-ghost-btn">
                 <span aria-hidden="true">&#8635;</span> REPLAY FLIGHT
               </button>
