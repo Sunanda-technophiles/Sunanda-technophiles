@@ -68,7 +68,7 @@ input {
 }
 
 /* ========================================================================== */
-/* 0. COCKPIT BOOT PRELOADER                                                  */
+/* 0. COCKPIT BOOT PRELOADER (Deep-Space Spacecraft Ignition Sequence)        */
 /* ========================================================================== */
 .world-loader {
   position: fixed;
@@ -76,61 +76,305 @@ input {
   z-index: 95;
   display: grid;
   place-items: center;
-  background: radial-gradient(circle at 50% 45%, #111520, #040509 75%);
-  transition: opacity 0.6s ease, visibility 0.6s ease;
+  overflow: hidden;
+  background: #03050a;
+  transition: opacity 0.72s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.85s cubic-bezier(0.22, 1, 0.36, 1),
+    visibility 0.72s ease;
+}
+
+.world-loader.is-ready .loader-title {
+  text-shadow: 0 0 28px rgba(44, 232, 245, 0.42), 0 0 56px rgba(255, 40, 70, 0.24);
 }
 
 .world-loader.is-done {
   opacity: 0;
+  transform: scale(1.06);
   visibility: hidden;
   pointer-events: none;
 }
 
+.loader-starfield {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 1;
+  pointer-events: none;
+}
+
+.loader-atmosphere {
+  position: absolute;
+  inset: -6%;
+  z-index: 2;
+  background:
+    radial-gradient(ellipse 62% 50% at 50% 48%, rgba(16, 40, 76, 0.44) 0%, transparent 66%),
+    radial-gradient(ellipse 46% 36% at 22% 28%, rgba(255, 40, 70, 0.12) 0%, transparent 70%),
+    radial-gradient(ellipse 42% 38% at 78% 72%, rgba(44, 232, 245, 0.11) 0%, transparent 72%);
+  animation: loader-drift 12s ease-in-out infinite alternate;
+  pointer-events: none;
+}
+
+.loader-scan-veil {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  background: linear-gradient(180deg, transparent 0%, rgba(44, 232, 245, 0.08) 50%, transparent 100%);
+  height: 22vh;
+  transform: translateY(-25vh);
+  animation: loader-scan 3.4s cubic-bezier(0.35, 0, 0.25, 1) infinite;
+  pointer-events: none;
+}
+
+@keyframes loader-drift {
+  from { transform: scale(1) translate3d(-0.6%, -0.4%, 0); }
+  to { transform: scale(1.04) translate3d(0.8%, 0.6%, 0); }
+}
+
+@keyframes loader-scan {
+  0% { transform: translateY(-25vh); opacity: 0; }
+  20% { opacity: 0.75; }
+  80% { opacity: 0.6; }
+  100% { transform: translateY(115vh); opacity: 0; }
+}
+
+@keyframes loader-orbit {
+  from { transform: rotate(0deg) translateX(50px) rotate(0deg); }
+  to { transform: rotate(360deg) translateX(50px) rotate(-360deg); }
+}
+
+/* Perimeter HUD Brackets & Telemetry Strip */
+.loader-hud-frame {
+  position: absolute;
+  inset: 20px;
+  z-index: 4;
+  pointer-events: none;
+}
+
+.lhf-corner {
+  position: absolute;
+  width: 20px;
+  height: 20px;
+  border-color: rgba(44, 232, 245, 0.36);
+  border-style: solid;
+  transition: border-color 0.35s ease;
+}
+
+.world-loader.is-ready .lhf-corner {
+  border-color: rgba(44, 232, 245, 0.78);
+}
+
+.lhf-corner.tl { top: 0; left: 0; border-width: 1px 0 0 1px; }
+.lhf-corner.tr { top: 0; right: 0; border-width: 1px 1px 0 0; }
+.lhf-corner.bl { bottom: 0; left: 0; border-width: 0 0 1px 1px; border-color: rgba(255, 40, 70, 0.42); }
+.lhf-corner.br { bottom: 0; right: 0; border-width: 0 1px 1px 0; border-color: rgba(255, 40, 70, 0.42); }
+
+.lhf-top,
+.lhf-bottom {
+  position: absolute;
+  left: 28px;
+  right: 28px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  letter-spacing: 0.16em;
+  color: rgba(154, 184, 214, 0.64);
+}
+
+.lhf-top { top: 4px; }
+.lhf-bottom { bottom: 4px; }
+
 .loader-core {
-  width: min(420px, 88vw);
+  position: relative;
+  z-index: 5;
+  width: min(500px, 90vw);
   text-align: center;
+  padding: 16px 12px;
+}
+
+.loader-emblem {
+  position: relative;
+  width: 96px;
+  height: 96px;
+  margin: 0 auto 14px;
+  display: grid;
+  place-items: center;
+}
+
+.loader-ring-svg {
+  width: 100%;
+  height: 100%;
+  transform: rotate(-90deg);
+}
+
+.lrs-track {
+  fill: none;
+  stroke: rgba(140, 246, 255, 0.12);
+  stroke-width: 2;
+}
+
+.lrs-arc {
+  fill: none;
+  stroke: var(--cyan);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-dasharray: 314.16;
+  stroke-dashoffset: 314.16;
+  filter: drop-shadow(0 0 6px rgba(44, 232, 245, 0.65));
+  transition: stroke-dashoffset 0.12s linear, stroke 0.35s ease;
+}
+
+.world-loader.is-ready .lrs-arc {
+  stroke: #7bf7ff;
+}
+
+.lrs-inner {
+  fill: none;
+  stroke: rgba(255, 40, 70, 0.36);
+  stroke-width: 1;
+  stroke-dasharray: 5 7;
+}
+
+.loader-orbit-pip {
+  position: absolute;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--crimson);
+  box-shadow: 0 0 10px var(--crimson);
+  animation: loader-orbit 4.2s linear infinite;
+}
+
+.loader-sigil {
+  position: absolute;
+  font-family: var(--font-mono);
+  font-weight: 600;
+  font-size: 0.72rem;
+  letter-spacing: 0.18em;
+  color: rgba(224, 248, 255, 0.9);
 }
 
 .loader-tag {
-  margin: 0 0 8px;
+  margin: 0 0 7px;
   font-family: var(--font-nav);
-  font-weight: 500;
-  font-size: 0.78rem;
-  letter-spacing: 0.24em;
-  color: var(--cyan);
+  font-weight: 600;
+  font-size: 0.74rem;
+  letter-spacing: 0.28em;
+  color: rgba(44, 232, 245, 0.86);
 }
 
 .loader-title {
-  margin: 0 0 18px;
+  margin: 0 0 20px;
   font-family: var(--font-title);
   font-weight: 700;
-  font-size: clamp(1.6rem, 4vw, 2.3rem);
-  letter-spacing: 0.14em;
-  color: #fff;
+  font-size: clamp(1.75rem, 4.4vw, 2.55rem);
+  letter-spacing: 0.16em;
+  color: #f4f9ff;
+  text-shadow: 0 0 24px rgba(44, 232, 245, 0.2);
+  transition: text-shadow 0.45s ease;
+}
+
+.loader-title-accent {
+  background: linear-gradient(95deg, #ffffff 10%, #8cf6ff 95%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.loader-energy-shell {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 12px;
 }
 
 .loader-track {
-  height: 6px;
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.08);
-  border: 1px solid var(--line-cyan);
+  position: relative;
+  height: 8px;
+  border-radius: 2px;
+  background: rgba(8, 16, 32, 0.88);
+  border: 1px solid rgba(44, 232, 245, 0.34);
   overflow: hidden;
+  clip-path: polygon(4px 0, 100% 0, calc(100% - 4px) 100%, 0 100%);
 }
 
 .loader-fill {
-  width: 15%;
+  width: 0%;
   height: 100%;
-  background: linear-gradient(90deg, var(--crimson), var(--cyan));
-  transition: width 0.08s linear;
+  background: linear-gradient(90deg, var(--crimson) 0%, #c03cff 35%, var(--cyan) 100%);
+  box-shadow: 0 0 16px rgba(44, 232, 245, 0.55);
+  transition: width 0.1s linear;
+}
+
+.loader-ticks {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  justify-content: space-evenly;
+  pointer-events: none;
+}
+
+.loader-ticks span {
+  width: 1px;
+  height: 100%;
+  background: rgba(3, 5, 10, 0.65);
+}
+
+.loader-pct {
+  min-width: 42px;
+  text-align: right;
+  font-family: var(--font-mono);
+  font-weight: 600;
+  font-size: 0.78rem;
+  letter-spacing: 0.06em;
+  color: var(--cyan);
 }
 
 .loader-status {
-  margin: 10px 0 0;
-  font-family: var(--font-nav);
-  font-weight: 500;
-  font-size: 0.8rem;
-  letter-spacing: 0.06em;
-  color: var(--muted);
+  margin: 12px 0 14px;
+  min-height: 1.2em;
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  letter-spacing: 0.16em;
+  color: #e6f6ff;
+  transition: color 0.25s ease;
+}
+
+.world-loader.is-ready .loader-status {
+  color: #8cf6ff;
+}
+
+.loader-stages {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.ls-node {
+  position: relative;
+  padding: 5px 4px;
+  border-top: 2px solid rgba(140, 190, 235, 0.18);
+  font-family: var(--font-mono);
+  font-size: 0.58rem;
+  letter-spacing: 0.1em;
+  color: rgba(138, 160, 188, 0.58);
+  transition: border-color 0.28s ease, color 0.28s ease;
+}
+
+.ls-node.is-active {
+  border-top-color: var(--crimson);
+  color: #ffd3db;
+}
+
+.ls-node.is-complete {
+  border-top-color: var(--cyan);
+  color: #9ff7ff;
 }
 
 /* ========================================================================== */
@@ -3735,6 +3979,10 @@ body.is-docked .lower-console-deck {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .world-loader,
+  .loader-atmosphere,
+  .loader-scan-veil,
+  .loader-orbit-pip,
   .bridge-cover-box,
   .bridge-video,
   .bridge-holo-glow,

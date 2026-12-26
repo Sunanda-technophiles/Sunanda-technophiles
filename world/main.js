@@ -15,6 +15,12 @@
     const loader = document.getElementById("world-loader");
     const loaderFill = document.getElementById("loader-bar-fill");
     const loaderPct = document.getElementById("loader-pct");
+    const loaderArc = document.getElementById("loader-arc");
+    const loaderStatusMsg = document.getElementById("loader-status-msg");
+    const loaderRendererHint = document.getElementById("loader-renderer-hint");
+    const loaderSubTelemetry = document.getElementById("loader-sub-telemetry");
+    const loaderStarfield = document.getElementById("loader-starfield");
+    const loaderStageEls = Array.from(document.querySelectorAll("#loader-stages .ls-node"));
     const canvas = document.getElementById("world-canvas");
 
     const threshold = document.getElementById("threshold-overlay");
@@ -1290,21 +1296,203 @@
     updateProgressHud();
 
     if (loader) {
+      const BOOT_MESSAGES = [
+        "SYSTEM WAKE-UP",
+        "COCKPIT INITIALIZATION",
+        "NAVIGATION SYNCHRONIZATION",
+        "DESTINATION SYSTEMS ONLINE",
+        "ALL SYSTEMS READY",
+      ];
+      if (loaderRendererHint && sceneController) {
+        loaderRendererHint.textContent = sceneController.modeLabel;
+      }
+
+      const withCap = (promise, ms) =>
+        new Promise((resolve) => {
+          let settled = false;
+          const finish = () => {
+            if (settled) return;
+            settled = true;
+            resolve();
+          };
+          const timer = global.setTimeout(finish, ms);
+          Promise.resolve(promise)
+            .then(() => {
+              global.clearTimeout(timer);
+              finish();
+            })
+            .catch(() => {
+              global.clearTimeout(timer);
+              finish();
+            });
+        });
+
+      const waitImageReady = (src) =>
+        new Promise((resolve) => {
+          const img = new global.Image();
+          img.onload = () => resolve();
+          img.onerror = () => resolve();
+          img.src = src;
+        });
+
+      const waitBridgeVideoReady = () =>
+        new Promise((resolve) => {
+          if (!bridgeVideo || reducedMotion) {
+            resolve();
+            return;
+          }
+          if (bridgeVideo.readyState >= 2) {
+            resolve();
+            return;
+          }
+          const done = () => {
+            bridgeVideo.removeEventListener("loadeddata", done);
+            bridgeVideo.removeEventListener("canplay", done);
+            bridgeVideo.removeEventListener("error", done);
+            resolve();
+          };
+          bridgeVideo.addEventListener("loadeddata", done, { once: true });
+          bridgeVideo.addEventListener("canplay", done, { once: true });
+          bridgeVideo.addEventListener("error", done, { once: true });
+        });
+
       if (reducedMotion) {
         if (loaderFill) loaderFill.style.width = "100%";
         if (loaderPct) loaderPct.textContent = "100%";
-        loader.classList.add("is-done");
+        if (loaderArc) loaderArc.style.strokeDashoffset = "0";
+        if (loaderStatusMsg) loaderStatusMsg.textContent = BOOT_MESSAGES[4];
+        loaderStageEls.forEach((node) => node.classList.add("is-complete"));
+        loader.classList.add("is-ready", "is-done");
       } else {
-        let pct = 15;
-        const timer = global.setInterval(() => {
-          pct = Math.min(100, pct + Math.floor(Math.random() * 14 + 10));
-          if (loaderFill) loaderFill.style.width = `${pct}%`;
-          if (loaderPct) loaderPct.textContent = `${pct}%`;
-          if (pct >= 100) {
-            global.clearInterval(timer);
-            global.setTimeout(() => loader.classList.add("is-done"), 180);
+        // Subtle deep-space starfield canvas with forward warp drift
+        let starRaf = 0;
+        let starStopped = false;
+        if (loaderStarfield) {
+          const sCtx = loaderStarfield.getContext("2d");
+          const stars = Array.from({ length: 120 }, () => ({
+            x: (Math.random() - 0.5) * 2,
+            y: (Math.random() - 0.5) * 2,
+            z: 0.15 + Math.random() * 0.85,
+            hue: Math.random() > 0.82 ? "255,95,120" : "180,235,255",
+          }));
+          let sw = 0;
+          let sh = 0;
+          const sizeStarfield = () => {
+            const dpr = Math.min(2, global.devicePixelRatio || 1);
+            sw = Math.max(320, global.innerWidth);
+            sh = Math.max(200, global.innerHeight);
+            loaderStarfield.width = Math.round(sw * dpr);
+            loaderStarfield.height = Math.round(sh * dpr);
+            if (sCtx) sCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+          };
+          sizeStarfield();
+          global.addEventListener("resize", sizeStarfield);
+          const tickStars = () => {
+            if (starStopped || !sCtx) return;
+            sCtx.clearRect(0, 0, sw, sh);
+            const cx = sw * 0.5;
+            const cy = sh * 0.5;
+            stars.forEach((st) => {
+              st.z -= 0.0028;
+              if (st.z <= 0.05) {
+                st.x = (Math.random() - 0.5) * 2;
+                st.y = (Math.random() - 0.5) * 2;
+                st.z = 1;
+              }
+              const px = cx + (st.x / st.z) * (sw * 0.36);
+              const py = cy + (st.y / st.z) * (sh * 0.36);
+              if (px < -10 || px > sw + 10 || py < -10 || py > sh + 10) return;
+              const size = Math.max(0.6, (1 - st.z) * 2.1);
+              const alpha = Math.min(0.85, (1 - st.z) * 0.95);
+              sCtx.fillStyle = `rgba(${st.hue}, ${alpha.toFixed(2)})`;
+              sCtx.beginPath();
+              sCtx.arc(px, py, size, 0, Math.PI * 2);
+              sCtx.fill();
+            });
+            starRaf = global.requestAnimationFrame(tickStars);
+          };
+          starRaf = global.requestAnimationFrame(tickStars);
+          global.setTimeout(() => {
+            if (loader.classList.contains("is-done")) {
+              starStopped = true;
+              if (starRaf) global.cancelAnimationFrame(starRaf);
+              global.removeEventListener("resize", sizeStarfield);
+            }
+          }, 6000);
+        }
+
+        let targetPct = 18;
+        let currentPct = 6;
+        let completedAll = false;
+
+        const paintBootState = (pct) => {
+          const rounded = Math.max(0, Math.min(100, Math.round(pct)));
+          if (loaderFill) loaderFill.style.width = `${rounded}%`;
+          if (loaderPct) loaderPct.textContent = `${rounded}%`;
+          if (loaderArc) {
+            const circ = 314.16;
+            loaderArc.style.strokeDashoffset = String((circ * (1 - rounded / 100)).toFixed(2));
           }
-        }, 42);
+          const stageIdx =
+            rounded >= 98 ? 4 : rounded >= 74 ? 3 : rounded >= 48 ? 2 : rounded >= 24 ? 1 : 0;
+          if (loaderStatusMsg) loaderStatusMsg.textContent = BOOT_MESSAGES[stageIdx];
+          loaderStageEls.forEach((node, idx) => {
+            node.classList.toggle("is-complete", idx < stageIdx || rounded >= 100);
+            node.classList.toggle("is-active", idx === stageIdx && rounded < 100);
+          });
+        };
+
+        const finishBootSequence = () => {
+          if (completedAll) return;
+          completedAll = true;
+          targetPct = 100;
+          if (loaderSubTelemetry) loaderSubTelemetry.textContent = "FLIGHT DECK READY // ENGAGE HELM";
+        };
+
+        // Run real subsystem gates in clear sequence with timeouts so boot never hangs
+        const fontsGate =
+          document.fonts && document.fonts.ready ? withCap(document.fonts.ready, 950) : Promise.resolve();
+        const posterGate = withCap(waitImageReady("assets/world/bridge-poster.jpg"), 1100);
+        const jsonGate = withCap(global.fetch("data/code-station.json?v=20261227a"), 1100);
+        const bridgeGate = withCap(waitBridgeVideoReady(), 1650);
+
+        Promise.all([fontsGate, posterGate]).then(() => {
+          targetPct = Math.max(targetPct, 48);
+          if (loaderSubTelemetry) loaderSubTelemetry.textContent = "VIEWPORT OPTICS & TYPOGRAPHY LOCKED";
+        });
+
+        Promise.all([fontsGate, posterGate, jsonGate]).then(() => {
+          targetPct = Math.max(targetPct, 74);
+          if (loaderSubTelemetry) loaderSubTelemetry.textContent = "SECTOR TELEMETRY & CODE STATION INDEXED";
+        });
+
+        Promise.all([fontsGate, posterGate, jsonGate, bridgeGate]).then(() => {
+          targetPct = Math.max(targetPct, 94);
+          if (loaderSubTelemetry) loaderSubTelemetry.textContent = "ALL DESTINATIONS & AUDIO DECK ARMED";
+          global.setTimeout(finishBootSequence, 220);
+        });
+
+        // Hard safety failsafe: guarantee preloader never stalls on offline/throttled connections
+        global.setTimeout(finishBootSequence, 3200);
+
+        const stepMeter = () => {
+          const delta = targetPct - currentPct;
+          currentPct += Math.max(0.6, delta * 0.16);
+          if (targetPct === 100 && currentPct >= 99.4) {
+            currentPct = 100;
+            paintBootState(100);
+            loader.classList.add("is-ready");
+            global.setTimeout(() => {
+              loader.classList.add("is-done");
+              if (mode === "bridge") playBridgeApproach(true);
+            }, 340);
+            return;
+          }
+          currentPct = Math.min(targetPct, currentPct);
+          paintBootState(currentPct);
+          global.requestAnimationFrame(stepMeter);
+        };
+        global.requestAnimationFrame(stepMeter);
       }
     }
   }

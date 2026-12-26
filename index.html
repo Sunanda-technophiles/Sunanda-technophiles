@@ -16,34 +16,80 @@
     href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600&family=Exo+2:wght@600&family=IBM+Plex+Mono:wght@400;500;600&family=Orbitron:wght@500;600;700&family=Rajdhani:wght@500;600&family=Sora:wght@500&family=Space+Grotesk:wght@400;500;600&display=swap"
     rel="stylesheet"
   />
-  <link rel="stylesheet" href="world/world.css?v=20261226g" />
+  <link rel="stylesheet" href="world/world.css?v=20261227a" />
 
   <script defer src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
   <script defer src="https://w.soundcloud.com/player/api.js"></script>
-  <script defer src="player/tracks.js?v=20261226g"></script>
-  <script defer src="player/providers.js?v=20261226g"></script>
-  <script defer src="world/destinations.js?v=20261226g"></script>
-  <script defer src="world/scene-3d.js?v=20261226g"></script>
-  <script defer src="world/scene-fallback.js?v=20261226g"></script>
-  <script defer src="world/audio-dock.js?v=20261226g"></script>
-  <script defer src="world/code-station.js?v=20261226g"></script>
-  <script defer src="world/realms.js?v=20261226g"></script>
-  <script defer src="world/creator-world.js?v=20261226g"></script>
-  <script defer src="world/main.js?v=20261226g"></script>
+  <script defer src="player/tracks.js?v=20261227a"></script>
+  <script defer src="player/providers.js?v=20261227a"></script>
+  <script defer src="world/destinations.js?v=20261227a"></script>
+  <script defer src="world/scene-3d.js?v=20261227a"></script>
+  <script defer src="world/scene-fallback.js?v=20261227a"></script>
+  <script defer src="world/audio-dock.js?v=20261227a"></script>
+  <script defer src="world/code-station.js?v=20261227a"></script>
+  <script defer src="world/realms.js?v=20261227a"></script>
+  <script defer src="world/creator-world.js?v=20261227a"></script>
+  <script defer src="world/main.js?v=20261227a"></script>
 </head>
 <body>
   <div id="world-app" class="cockpit-app">
     <!-- 0. COCKPIT IGNITION PRELOADER -->
-    <div id="world-loader" class="world-loader" role="status" aria-label="Initializing Spacecraft Cockpit">
-      <div class="loader-core">
-        <p class="loader-tag">VESSEL SC-01 // COCKPIT BOOT SEQUENCE</p>
-        <h2 class="loader-title">SUNANDA WORLD<span class="accent-red">_</span></h2>
-        <div class="loader-track">
-          <div id="loader-bar-fill" class="loader-fill"></div>
+    <div id="world-loader" class="world-loader" role="status" aria-live="polite" aria-label="Initializing Spacecraft Cockpit">
+      <canvas id="loader-starfield" class="loader-starfield" aria-hidden="true"></canvas>
+      <div class="loader-atmosphere" aria-hidden="true"></div>
+      <div class="loader-scan-veil" aria-hidden="true"></div>
+
+      <!-- Perimeter Spacecraft HUD Telemetry Frame -->
+      <div class="loader-hud-frame" aria-hidden="true">
+        <span class="lhf-corner tl"></span>
+        <span class="lhf-corner tr"></span>
+        <span class="lhf-corner bl"></span>
+        <span class="lhf-corner br"></span>
+        <div class="lhf-top">
+          <span>VESSEL SC-01 // ORBITAL BRIDGE</span>
+          <span id="loader-renderer-hint">BOOT TELEMETRY</span>
         </div>
-        <p class="loader-status">
-          Pressurizing panoramic canopy &amp; aligning nav core... <span id="loader-pct">15%</span>
-        </p>
+        <div class="lhf-bottom">
+          <span>COMMANDER // SUNANDA DEY</span>
+          <span id="loader-sub-telemetry">OPTICAL CANOPY PRESSURIZED</span>
+        </div>
+      </div>
+
+      <div class="loader-core">
+        <div class="loader-emblem" aria-hidden="true">
+          <svg class="loader-ring-svg" viewBox="0 0 120 120">
+            <circle class="lrs-track" cx="60" cy="60" r="50" />
+            <circle id="loader-arc" class="lrs-arc" cx="60" cy="60" r="50" />
+            <circle class="lrs-inner" cx="60" cy="60" r="36" />
+          </svg>
+          <span class="loader-orbit-pip"></span>
+          <span class="loader-sigil">SC-01</span>
+        </div>
+
+        <p class="loader-tag">INTERSTELLAR COCKPIT BOOT SEQUENCE</p>
+        <h2 class="loader-title">
+          SUNANDA <span class="loader-title-accent">WORLD</span><span class="accent-red">_</span>
+        </h2>
+
+        <div class="loader-energy-shell">
+          <div class="loader-track">
+            <div id="loader-bar-fill" class="loader-fill"></div>
+            <div class="loader-ticks" aria-hidden="true">
+              <span></span><span></span><span></span><span></span>
+            </div>
+          </div>
+          <span id="loader-pct" class="loader-pct">0%</span>
+        </div>
+
+        <p id="loader-status-msg" class="loader-status">SYSTEM WAKE-UP</p>
+
+        <ol id="loader-stages" class="loader-stages" aria-label="Initialization stages">
+          <li class="ls-node is-active" data-stage="0"><span>WAKE</span></li>
+          <li class="ls-node" data-stage="1"><span>COCKPIT</span></li>
+          <li class="ls-node" data-stage="2"><span>NAV SYNC</span></li>
+          <li class="ls-node" data-stage="3"><span>SYSTEMS</span></li>
+          <li class="ls-node" data-stage="4"><span>READY</span></li>
+        </ol>
       </div>
     </div>
 
