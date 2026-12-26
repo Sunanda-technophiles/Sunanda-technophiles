@@ -515,8 +515,8 @@
     const travelClips = {
       house: "assets/world/videos/creator-planet.mp4?v=20261223b",
       lab: [
-        "assets/world/videos/code_station_1.mp4",
-        "assets/world/videos/code_station_part_2.mp4",
+        "assets/world/videos/code_station_1.mp4?v=20261226b",
+        "assets/world/videos/code_station_part_2.mp4?v=20261226b",
       ],
       city: "assets/world/videos/project-planet.mp4",
       music: "assets/world/videos/music-satellite.mp4",
@@ -550,7 +550,7 @@
         travelVideoNext.classList.remove("is-visible");
         resetVideoEl(travelVideoNext);
       }
-      travelVideoStage.classList.remove("is-handoff-out", "is-settled");
+      travelVideoStage.classList.remove("is-handoff-out", "is-settled", "is-lab-handoff");
       travelVideoStage.hidden = true;
       activeTravelDest = null;
     }
@@ -561,13 +561,15 @@
       openDockedVisor(dest);
       document.body.classList.remove("is-video-transit");
       if (!travelVideoStage) return;
+      const isLab = dest && dest.id === "lab";
+      travelVideoStage.classList.toggle("is-lab-handoff", isLab);
       global.requestAnimationFrame(() => {
         if (token !== travelVideoToken) return;
         travelVideoStage.classList.add("is-handoff-out");
         handoffTimerId = global.setTimeout(() => {
           handoffTimerId = 0;
           if (token === travelVideoToken) hideTravelVideo();
-        }, 520);
+        }, isLab ? 1380 : 520);
       });
     }
 
@@ -641,7 +643,7 @@
       }
 
       document.body.classList.add("is-video-transit");
-      travelVideoStage.classList.remove("is-handoff-out", "is-settled");
+      travelVideoStage.classList.remove("is-handoff-out", "is-settled", "is-lab-handoff");
       travelVideoStage.hidden = false;
       travelVideoStage.setAttribute("aria-hidden", "false");
       travelVideoDestination.textContent = dest.title;
@@ -697,16 +699,25 @@
         };
         travelVideoNext.onerror = fallbackToScene;
 
+        const revealNext = () => {
+          if (token !== travelVideoToken || !travelVideoNext) return;
+          travelVideoNext.classList.add("is-visible");
+          global.setTimeout(() => {
+            if (token === travelVideoToken && travelVideo) {
+              travelVideo.pause();
+            }
+          }, 180);
+        };
+
         const nextPromise = travelVideoNext.play();
-        travelVideoNext.classList.add("is-visible");
+        if (typeof travelVideoNext.requestVideoFrameCallback === "function") {
+          travelVideoNext.requestVideoFrameCallback(revealNext);
+        } else {
+          global.requestAnimationFrame(revealNext);
+        }
         if (nextPromise && typeof nextPromise.then === "function") {
           nextPromise.catch(fallbackToScene);
         }
-        global.setTimeout(() => {
-          if (token === travelVideoToken && travelVideo) {
-            travelVideo.pause();
-          }
-        }, 460);
       };
 
       travelVideo.ontimeupdate = () => {
@@ -718,8 +729,8 @@
           !switchedToSecond &&
           Number.isFinite(travelVideo.duration) &&
           travelVideo.duration > 1.2 &&
-          travelVideo.currentTime >= travelVideo.duration - 0.36 &&
-          travelVideoNext.readyState >= 2
+          travelVideo.currentTime >= travelVideo.duration - 0.1 &&
+          travelVideoNext.readyState >= 3
         ) {
           handoffToSecondClip();
         }

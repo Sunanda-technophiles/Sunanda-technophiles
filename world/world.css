@@ -830,6 +830,10 @@ body.is-docked .overhead-console {
   pointer-events: none;
 }
 
+.travel-video-stage.is-lab-handoff {
+  transition: opacity 1.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
 .travel-video-stage.is-settled .travel-video-hud,
 .travel-video-stage.is-settled .tvh-skip {
   opacity: 0;
@@ -851,7 +855,7 @@ body.is-docked .overhead-console {
   z-index: 2;
   opacity: 0;
   pointer-events: none;
-  transition: opacity 0.42s ease;
+  transition: opacity 0.14s linear;
 }
 
 .travel-video-next.is-visible {
