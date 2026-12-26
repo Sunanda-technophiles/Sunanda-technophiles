@@ -754,8 +754,8 @@
     const travelClips = {
       house: "assets/world/videos/creator-planet.mp4?v=20261223b",
       lab: [
-        "assets/world/videos/code_station_1.mp4?v=20261226d",
-        "assets/world/videos/code_station_part_2.mp4?v=20261226d",
+        "assets/world/videos/code_station_1.mp4?v=20261226e",
+        "assets/world/videos/code_station_part_2.mp4?v=20261226e",
       ],
       city: "assets/world/videos/project-planet.mp4",
       music: "assets/world/videos/music-satellite.mp4",
@@ -954,13 +954,30 @@
       travelVideo.loop = false;
       travelVideo.src = clips[0];
 
-      // Preload second clip into stacked #travel-video-next buffer immediately so handoff has zero gap
+      // Preload and gesture-unlock second clip on #travel-video-next so Clip 2 keeps full unmuted audio at t=20s
       let switchedToSecond = false;
       if (clips.length > 1 && travelVideoNext) {
         travelVideoNext.muted = startMuted;
         travelVideoNext.volume = 0;
         travelVideoNext.loop = false;
         travelVideoNext.src = clips[1];
+        const primeNext = travelVideoNext.play();
+        if (primeNext && typeof primeNext.then === "function") {
+          primeNext
+            .then(() => {
+              if (token === travelVideoToken && !switchedToSecond && travelVideoNext) {
+                travelVideoNext.pause();
+                try {
+                  travelVideoNext.currentTime = 0;
+                } catch (_err) {
+                  /* Ignore seek error before metadata */
+                }
+              }
+            })
+            .catch(() => {
+              /* Fallback handled at handoff if browser defers load */
+            });
+        }
       }
 
       const handoffToSecondClip = () => {
@@ -985,44 +1002,55 @@
         };
         travelVideoNext.onerror = fallbackToScene;
 
-        const revealNext = () => {
-          if (token !== travelVideoToken || !travelVideoNext) return;
+        let revealed = false;
+        const revealVisualNext = () => {
+          if (revealed || token !== travelVideoToken || !travelVideoNext) return;
+          revealed = true;
           travelVideoNext.classList.add("is-visible");
-          stopAudioCrossfade();
-          const mutedNow = effectiveMuted();
-          travelVideoNext.muted = mutedNow;
-          const startFrom = travelVideo ? travelVideo.volume : 0;
-          const targetVol = mutedNow ? 0 : cinemaVolume;
-          const fadeStart = global.performance.now();
-          const fadeMs = 150;
-          const stepCrossfade = (now) => {
-            if (token !== travelVideoToken) {
-              audioFadeRaf = 0;
-              return;
-            }
-            const p = Math.min(1, (now - fadeStart) / fadeMs);
-            if (travelVideo) travelVideo.volume = Math.max(0, startFrom * (1 - p));
-            if (travelVideoNext) travelVideoNext.volume = mutedNow ? 0 : cinemaVolume * p;
-            if (p < 1) {
-              audioFadeRaf = global.requestAnimationFrame(stepCrossfade);
-            } else {
-              audioFadeRaf = 0;
-              if (travelVideoNext) travelVideoNext.volume = targetVol;
-              if (travelVideo) {
-                travelVideo.volume = 0;
-                travelVideo.pause();
-              }
-            }
-          };
-          audioFadeRaf = global.requestAnimationFrame(stepCrossfade);
         };
 
         if (typeof travelVideoNext.requestVideoFrameCallback === "function") {
-          travelVideoNext.requestVideoFrameCallback(revealNext);
+          travelVideoNext.requestVideoFrameCallback(revealVisualNext);
         } else {
-          global.requestAnimationFrame(revealNext);
+          global.requestAnimationFrame(revealVisualNext);
         }
+        global.setTimeout(revealVisualNext, 90);
+
+        stopAudioCrossfade();
+        const mutedNow = effectiveMuted();
+        travelVideoNext.muted = mutedNow;
         playVideoWithAutoplayFallback(travelVideoNext, token, fallbackToScene);
+
+        const startFrom = travelVideo ? travelVideo.volume : 0;
+        const fadeStart = global.performance.now();
+        const fadeMs = 160;
+        const stepCrossfade = (now) => {
+          if (token !== travelVideoToken) {
+            audioFadeRaf = 0;
+            return;
+          }
+          const curMuted = effectiveMuted();
+          const goalVol = curMuted ? 0 : cinemaVolume;
+          const p = Math.min(1, (now - fadeStart) / fadeMs);
+          if (travelVideo) travelVideo.volume = Math.max(0, startFrom * (1 - p));
+          if (travelVideoNext && !travelVideoNext.muted) {
+            travelVideoNext.volume = goalVol * p;
+          }
+          if (p < 1) {
+            audioFadeRaf = global.requestAnimationFrame(stepCrossfade);
+          } else {
+            audioFadeRaf = 0;
+            if (travelVideoNext) {
+              travelVideoNext.muted = curMuted;
+              travelVideoNext.volume = goalVol;
+            }
+            if (travelVideo) {
+              travelVideo.volume = 0;
+              travelVideo.pause();
+            }
+          }
+        };
+        audioFadeRaf = global.requestAnimationFrame(stepCrossfade);
       };
 
       travelVideo.ontimeupdate = () => {
