@@ -16,19 +16,19 @@
     href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600&family=Exo+2:wght@600&family=IBM+Plex+Mono:wght@400;500;600&family=Orbitron:wght@500;600;700&family=Rajdhani:wght@500;600&family=Sora:wght@500&family=Space+Grotesk:wght@400;500;600&display=swap"
     rel="stylesheet"
   />
-  <link rel="stylesheet" href="world/world.css?v=20261223c" />
+  <link rel="stylesheet" href="world/world.css?v=20261226a" />
 
   <script defer src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
   <script defer src="https://w.soundcloud.com/player/api.js"></script>
-  <script defer src="player/tracks.js?v=20261223c"></script>
-  <script defer src="player/providers.js?v=20261223c"></script>
-  <script defer src="world/destinations.js?v=20261223c"></script>
-  <script defer src="world/scene-3d.js?v=20261223c"></script>
-  <script defer src="world/scene-fallback.js?v=20261223c"></script>
-  <script defer src="world/audio-dock.js?v=20261223c"></script>
-  <script defer src="world/realms.js?v=20261223c"></script>
-  <script defer src="world/creator-world.js?v=20261223c"></script>
-  <script defer src="world/main.js?v=20261223c"></script>
+  <script defer src="player/tracks.js?v=20261226a"></script>
+  <script defer src="player/providers.js?v=20261226a"></script>
+  <script defer src="world/destinations.js?v=20261226a"></script>
+  <script defer src="world/scene-3d.js?v=20261226a"></script>
+  <script defer src="world/scene-fallback.js?v=20261226a"></script>
+  <script defer src="world/audio-dock.js?v=20261226a"></script>
+  <script defer src="world/realms.js?v=20261226a"></script>
+  <script defer src="world/creator-world.js?v=20261226a"></script>
+  <script defer src="world/main.js?v=20261226a"></script>
 </head>
 <body>
   <div id="world-app" class="cockpit-app">
@@ -163,6 +163,7 @@
     <!-- FULLSCREEN DESTINATION WARP TRANSIT VIDEO STAGE -->
     <div id="travel-video-stage" class="travel-video-stage" hidden aria-hidden="true">
       <video id="travel-video" class="travel-video" playsinline muted preload="auto"></video>
+      <video id="travel-video-next" class="travel-video travel-video-next" playsinline muted preload="auto"></video>
       <div class="travel-video-hud" aria-hidden="true">
         <span id="travel-video-phase" class="tvh-phase">ORBITAL APPROACH // SEC-01</span>
         <strong id="travel-video-destination" class="tvh-dest">CREATOR PLANET</strong>
@@ -563,84 +564,103 @@
       </article>
 
       <!-- 02. CODE STATION -->
-      <article id="dest-lab" class="dest-view visor-panel" hidden>
-        <div class="visor-head">
-          <div>
-            <span class="visor-code">SEC-02 // ORBITAL ENGINEERING RIG</span>
-            <h2>CODE STATION</h2>
-          </div>
-          <button type="button" class="visor-undock" data-return-hub="true">&larr; UNDOCK &amp; RETURN</button>
+      <section id="dest-lab" class="dest-view lab-sanctuary" hidden>
+        <div class="lab-surface-stage" aria-hidden="true">
+          <img
+            id="lab-surface-bg"
+            class="lab-surface-bg"
+            src="assets/world/code-lab.jpg"
+            alt=""
+            decoding="async"
+            fetchpriority="high"
+          />
+          <div class="lab-scrim"></div>
         </div>
 
-        <div class="visor-split">
-          <aside class="visor-rail" aria-label="Code Station Modules">
-            <button type="button" class="rail-btn is-active" data-rail="lab" data-tab="stack">Core Stack</button>
-            <button type="button" class="rail-btn" data-rail="lab" data-tab="tools">Tools &amp; Workflow</button>
-            <button type="button" class="rail-btn" data-rail="lab" data-tab="learning">Learning Tracks</button>
-            <button type="button" class="rail-btn" data-rail="lab" data-tab="experiments">Station Shell</button>
-          </aside>
-
-          <div class="visor-body">
-            <div data-realm-panel="lab" data-panel="stack">
-              <div class="subhead">VERIFIED APPLIED STACK</div>
-              <div class="stack-grid">
-                <div class="stack-tile"><span class="st-badge py">Py</span><strong>Python</strong><small>Applied</small></div>
-                <div class="stack-tile"><span class="st-badge c">C</span><strong>C Language</strong><small>Applied</small></div>
-                <div class="stack-tile"><span class="st-badge js">JS</span><strong>JavaScript</strong><small>Applied</small></div>
-                <div class="stack-tile"><span class="st-badge">H5</span><strong>HTML5</strong><small>Applied</small></div>
-                <div class="stack-tile"><span class="st-badge c">C3</span><strong>CSS3</strong><small>Applied</small></div>
-                <div class="stack-tile"><span class="st-badge c">API</span><strong>REST APIs</strong><small>Applied</small></div>
-                <div class="stack-tile"><span class="st-badge">Git</span><strong>Git</strong><small>Daily</small></div>
-                <div class="stack-tile"><span class="st-badge">GH</span><strong>GitHub</strong><small>Daily</small></div>
-                <div class="stack-tile"><span class="st-badge c">VS</span><strong>VS Code</strong><small>Daily</small></div>
-                <div class="stack-tile"><span class="st-badge">LX</span><strong>Linux</strong><small>Daily</small></div>
-              </div>
+        <div class="visor-panel lab-visor-panel">
+          <div class="visor-head">
+            <div>
+              <span class="visor-code">SEC-02 // ORBITAL ENGINEERING RIG</span>
+              <h2>CODE STATION</h2>
             </div>
-
-            <div data-realm-panel="lab" data-panel="tools" hidden>
-              <div class="subhead">SHIPYARD TOOLING</div>
-              <div class="wf-grid">
-                <div class="wf-card"><strong>Version Control &amp; CI</strong><p>Git, GitHub, GitHub Pages, and automated 12-hour Actions workflows.</p></div>
-                <div class="wf-card"><strong>Environment</strong><p>VS Code on Linux paired with Antigravity AI engineering workflows.</p></div>
-                <div class="wf-card"><strong>Spatial &amp; UI Systems</strong><p>Responsive CSS architecture, custom SVGs, DOM APIs, and Three.js WebGL scenes.</p></div>
-              </div>
+            <div class="lab-head-actions">
+              <button id="replay-lab-flight-btn" type="button" class="visor-ghost-btn">
+                <span aria-hidden="true">&#8635;</span> REPLAY FLIGHT
+              </button>
+              <button type="button" class="visor-undock" data-return-hub="true">&larr; RETURN TO COCKPIT</button>
             </div>
+          </div>
 
-            <div data-realm-panel="lab" data-panel="learning" hidden>
-              <div class="subhead">ACTIVE RESEARCH &amp; IN-PROGRESS TECH</div>
-              <p class="prose">Kept honestly separate from production experience:</p>
-              <div class="chip-row">
-                <span class="chip learn">Flask (Learning)</span>
-                <span class="chip learn">Tailwind CSS (Learning)</span>
-                <span class="chip learn">Database Management (Learning)</span>
-                <span class="chip learn">Authentication (Learning)</span>
-                <span class="chip explore">AI / Machine Learning</span>
-                <span class="chip explore">Generative AI</span>
-                <span class="chip explore">Cybersecurity</span>
-                <span class="chip explore">Cloud Computing</span>
-              </div>
-            </div>
+          <div class="visor-split">
+            <aside class="visor-rail" aria-label="Code Station Modules">
+              <button type="button" class="rail-btn is-active" data-rail="lab" data-tab="stack">Core Stack</button>
+              <button type="button" class="rail-btn" data-rail="lab" data-tab="tools">Tools &amp; Workflow</button>
+              <button type="button" class="rail-btn" data-rail="lab" data-tab="learning">Learning Tracks</button>
+              <button type="button" class="rail-btn" data-rail="lab" data-tab="experiments">Station Shell</button>
+            </aside>
 
-            <div data-realm-panel="lab" data-panel="experiments" hidden>
-              <div class="subhead">STATION DIAGNOSTIC TERMINAL</div>
-              <div class="terminal-box">
-                <div id="lab-term-output" class="lab-term-output">
-                  <div class="lab-out">Commands: applied | learning | tools | emerging | philosophy | clear</div>
+            <div class="visor-body">
+              <div data-realm-panel="lab" data-panel="stack">
+                <div class="subhead">VERIFIED APPLIED STACK</div>
+                <div class="stack-grid">
+                  <div class="stack-tile"><span class="st-badge py">Py</span><strong>Python</strong><small>Applied</small></div>
+                  <div class="stack-tile"><span class="st-badge c">C</span><strong>C Language</strong><small>Applied</small></div>
+                  <div class="stack-tile"><span class="st-badge js">JS</span><strong>JavaScript</strong><small>Applied</small></div>
+                  <div class="stack-tile"><span class="st-badge">H5</span><strong>HTML5</strong><small>Applied</small></div>
+                  <div class="stack-tile"><span class="st-badge c">C3</span><strong>CSS3</strong><small>Applied</small></div>
+                  <div class="stack-tile"><span class="st-badge c">API</span><strong>REST APIs</strong><small>Applied</small></div>
+                  <div class="stack-tile"><span class="st-badge">Git</span><strong>Git</strong><small>Daily</small></div>
+                  <div class="stack-tile"><span class="st-badge">GH</span><strong>GitHub</strong><small>Daily</small></div>
+                  <div class="stack-tile"><span class="st-badge c">VS</span><strong>VS Code</strong><small>Daily</small></div>
+                  <div class="stack-tile"><span class="st-badge">LX</span><strong>Linux</strong><small>Daily</small></div>
                 </div>
-                <form id="lab-term-form" class="lab-term-form">
-                  <label for="lab-term-input" class="lab-prompt">station:~$</label>
-                  <input id="lab-term-input" type="text" placeholder="type 'applied' or 'philosophy'..." autocomplete="off" />
-                </form>
               </div>
-              <div class="tuner-row">
-                <label for="aura-tuner">Sublight Cruise Speed Multiplier</label>
-                <input id="aura-tuner" type="range" min="0.4" max="2.2" step="0.2" value="1.0" />
-                <span id="aura-tuner-val" class="tuner-val">1.0x</span>
+
+              <div data-realm-panel="lab" data-panel="tools" hidden>
+                <div class="subhead">SHIPYARD TOOLING</div>
+                <div class="wf-grid">
+                  <div class="wf-card"><strong>Version Control &amp; CI</strong><p>Git, GitHub, GitHub Pages, and automated 12-hour Actions workflows.</p></div>
+                  <div class="wf-card"><strong>Environment</strong><p>VS Code on Linux paired with Antigravity AI engineering workflows.</p></div>
+                  <div class="wf-card"><strong>Spatial &amp; UI Systems</strong><p>Responsive CSS architecture, custom SVGs, DOM APIs, and Three.js WebGL scenes.</p></div>
+                </div>
+              </div>
+
+              <div data-realm-panel="lab" data-panel="learning" hidden>
+                <div class="subhead">ACTIVE RESEARCH &amp; IN-PROGRESS TECH</div>
+                <p class="prose">Kept honestly separate from production experience:</p>
+                <div class="chip-row">
+                  <span class="chip learn">Flask (Learning)</span>
+                  <span class="chip learn">Tailwind CSS (Learning)</span>
+                  <span class="chip learn">Database Management (Learning)</span>
+                  <span class="chip learn">Authentication (Learning)</span>
+                  <span class="chip explore">AI / Machine Learning</span>
+                  <span class="chip explore">Generative AI</span>
+                  <span class="chip explore">Cybersecurity</span>
+                  <span class="chip explore">Cloud Computing</span>
+                </div>
+              </div>
+
+              <div data-realm-panel="lab" data-panel="experiments" hidden>
+                <div class="subhead">STATION DIAGNOSTIC TERMINAL</div>
+                <div class="terminal-box">
+                  <div id="lab-term-output" class="lab-term-output">
+                    <div class="lab-out">Commands: applied | learning | tools | emerging | philosophy | clear</div>
+                  </div>
+                  <form id="lab-term-form" class="lab-term-form">
+                    <label for="lab-term-input" class="lab-prompt">station:~$</label>
+                    <input id="lab-term-input" type="text" placeholder="type 'applied' or 'philosophy'..." autocomplete="off" />
+                  </form>
+                </div>
+                <div class="tuner-row">
+                  <label for="aura-tuner">Sublight Cruise Speed Multiplier</label>
+                  <input id="aura-tuner" type="range" min="0.4" max="2.2" step="0.2" value="1.0" />
+                  <span id="aura-tuner-val" class="tuner-val">1.0x</span>
+                </div>
               </div>
             </div>
           </div>
         </div>
-      </article>
+      </section>
 
       <!-- 03. PROJECT PLANETS -->
       <article id="dest-city" class="dest-view visor-panel" hidden>

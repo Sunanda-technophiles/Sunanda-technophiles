@@ -437,10 +437,15 @@
       document.body.classList.toggle("is-creator-surface", Boolean(isActive));
     }
 
+    function setLabSurfaceActive(isActive) {
+      document.body.classList.toggle("is-lab-surface", Boolean(isActive));
+    }
+
     function showBridgeWelcome() {
       ++travelVideoToken;
       hideTravelVideo();
       setCreatorSurfaceActive(false);
+      setLabSurfaceActive(false);
       mode = "bridge";
       activeDestId = null;
       syncBodyMode(mode);
@@ -461,6 +466,7 @@
       ++travelVideoToken;
       hideTravelVideo();
       setCreatorSurfaceActive(false);
+      setLabSurfaceActive(false);
       mode = "cruise";
       activeDestId = null;
       syncBodyMode(mode);
@@ -480,31 +486,38 @@
 
     const travelVideoStage = document.getElementById("travel-video-stage");
     const travelVideo = document.getElementById("travel-video");
+    const travelVideoNext = document.getElementById("travel-video-next");
     const travelVideoPhase = document.getElementById("travel-video-phase");
     const travelVideoDestination = document.getElementById("travel-video-destination");
     const skipTravelBtn = document.getElementById("skip-travel-btn");
     const creatorDestEl = document.getElementById("dest-house");
     const creatorSurfaceBg = document.getElementById("creator-surface-bg");
+    const labSurfaceBg = document.getElementById("lab-surface-bg");
     const creatorEmberFx = document.getElementById("creator-ember-fx");
     const creatorViewToggle = document.getElementById("creator-view-toggle");
     const replayCreatorDescentBtn = document.getElementById("replay-creator-descent-btn");
+    const replayLabFlightBtn = document.getElementById("replay-lab-flight-btn");
 
-    // Pre-decode landed Creator Planet background image so transit-to-surface has zero loading flicker
-    function preloadCreatorBackground() {
-      const src = (creatorSurfaceBg && creatorSurfaceBg.getAttribute("src")) || "assets/world/creator-planet-bg.jpg?v=20261223a";
+    // Pre-decode destination surface background images so transit-to-surface has zero loading flicker
+    function preloadDestinationBackground(el, fallbackSrc) {
+      const src = (el && el.getAttribute("src")) || fallbackSrc;
       const img = new global.Image();
       img.src = src;
       if (typeof img.decode === "function") {
         img.decode().catch(() => {});
       }
     }
-    preloadCreatorBackground();
+    preloadDestinationBackground(creatorSurfaceBg, "assets/world/creator-planet-bg.jpg?v=20261223a");
+    preloadDestinationBackground(labSurfaceBg, "assets/world/code-lab.jpg");
 
-    // Put the six Google Flow destination clips in assets/world/videos/.
-    // Filenames are intentionally explicit so they are easy to replace.
+    // Put the destination Google Flow video clips in assets/world/videos/.
+    // Multi-clip destinations play sequentially with automatic preloading on #travel-video-next.
     const travelClips = {
       house: "assets/world/videos/creator-planet.mp4?v=20261223b",
-      lab: "assets/world/videos/code-lab.mp4",
+      lab: [
+        "assets/world/videos/code_station_1.mp4",
+        "assets/world/videos/code_station_part_2.mp4",
+      ],
       city: "assets/world/videos/project-planet.mp4",
       music: "assets/world/videos/music-satellite.mp4",
       garden: "assets/world/videos/dream-planet.mp4",
@@ -515,26 +528,36 @@
     let activeTravelDest = null;
     let handoffTimerId = 0;
 
+    function resetVideoEl(vid) {
+      if (!vid) return;
+      vid.ontimeupdate = null;
+      vid.onended = null;
+      vid.onerror = null;
+      vid.pause();
+      vid.removeAttribute("src");
+      vid.load();
+    }
+
     function hideTravelVideo() {
       if (handoffTimerId) {
         global.clearTimeout(handoffTimerId);
         handoffTimerId = 0;
       }
       document.body.classList.remove("is-video-transit");
-      if (!travelVideoStage || !travelVideo) return;
-      travelVideo.ontimeupdate = null;
-      travelVideo.onended = null;
-      travelVideo.onerror = null;
-      travelVideo.pause();
-      travelVideo.removeAttribute("src");
-      travelVideo.load();
+      if (!travelVideoStage) return;
+      resetVideoEl(travelVideo);
+      if (travelVideoNext) {
+        travelVideoNext.classList.remove("is-visible");
+        resetVideoEl(travelVideoNext);
+      }
       travelVideoStage.classList.remove("is-handoff-out", "is-settled");
       travelVideoStage.hidden = true;
       activeTravelDest = null;
     }
 
-    function finishCreatorHandoff(dest, token) {
+    function finishSurfaceHandoff(dest, token) {
       if (travelVideo) travelVideo.pause();
+      if (travelVideoNext) travelVideoNext.pause();
       openDockedVisor(dest);
       document.body.classList.remove("is-video-transit");
       if (!travelVideoStage) return;
@@ -544,7 +567,7 @@
         handoffTimerId = global.setTimeout(() => {
           handoffTimerId = 0;
           if (token === travelVideoToken) hideTravelVideo();
-        }, 500);
+        }, 520);
       });
     }
 
@@ -553,8 +576,8 @@
         if (!activeTravelDest) return;
         const dest = activeTravelDest;
         const token = ++travelVideoToken;
-        if (dest.id === "house") {
-          finishCreatorHandoff(dest, token);
+        if (dest.id === "house" || dest.id === "lab") {
+          finishSurfaceHandoff(dest, token);
         } else {
           hideTravelVideo();
           openDockedVisor(dest);
@@ -562,26 +585,76 @@
       });
     }
 
+    function updateClipPhaseHud(destId, clipIndex, currentTime) {
+      if (!travelVideoPhase || !travelVideoStage) return;
+      if (destId === "house") {
+        if (currentTime >= 9.9) {
+          travelVideoPhase.textContent = "TOUCHDOWN LOCKED // LANDING PAD H-01";
+          travelVideoStage.classList.add("is-settled");
+        } else if (currentTime >= 7.9) {
+          travelVideoPhase.textContent = "FINAL APPROACH // LANDING PAD H-01";
+        } else if (currentTime >= 4.2) {
+          travelVideoPhase.textContent = "THERMAL ATMOSPHERIC PLUNGE";
+        } else {
+          travelVideoPhase.textContent = "ORBITAL APPROACH // SEC-01";
+        }
+        return;
+      }
+      if (destId === "lab") {
+        if (clipIndex === 0) {
+          if (currentTime >= 11.5) {
+            travelVideoPhase.textContent = "03 // DIGITAL CITY ENTRY · TRANSIT VECTOR";
+          } else if (currentTime >= 6.0) {
+            travelVideoPhase.textContent = "02 // PLANET APPROACH · ORBITAL RINGS";
+          } else {
+            travelVideoPhase.textContent = "01 // PLANET DISCOVERY · CYBERNETIC WORLD";
+          }
+        } else {
+          if (currentTime >= 18.8) {
+            travelVideoStage.classList.add("is-settled");
+          }
+          if (currentTime >= 12.5) {
+            travelVideoPhase.textContent = "05 // FINAL LANDING · CODE STATION DOCK";
+          } else if (currentTime >= 5.5) {
+            travelVideoPhase.textContent = "04 // TECHNOLOGY COMPLEX · AI & CYBER LABS";
+          } else {
+            travelVideoPhase.textContent = "03 // DIGITAL CITY · TOWER CORRIDOR";
+          }
+        }
+      }
+    }
+
     function playDestinationClip(dest, token) {
-      const clip = travelClips[dest.id];
-      if (!travelVideoStage || !travelVideo || !clip || reducedMotion) return false;
+      const rawClip = travelClips[dest.id];
+      const clips = Array.isArray(rawClip) ? rawClip : rawClip ? [rawClip] : [];
+      if (!travelVideoStage || !travelVideo || !clips.length || reducedMotion) return false;
 
       if (handoffTimerId) {
         global.clearTimeout(handoffTimerId);
         handoffTimerId = 0;
       }
       activeTravelDest = dest;
-      preloadCreatorBackground();
+      if (dest.id === "house") {
+        preloadDestinationBackground(creatorSurfaceBg, "assets/world/creator-planet-bg.jpg?v=20261223a");
+      } else if (dest.id === "lab") {
+        preloadDestinationBackground(labSurfaceBg, "assets/world/code-lab.jpg");
+      }
+
       document.body.classList.add("is-video-transit");
       travelVideoStage.classList.remove("is-handoff-out", "is-settled");
       travelVideoStage.hidden = false;
       travelVideoStage.setAttribute("aria-hidden", "false");
-      travelVideoPhase.textContent = dest.id === "house" ? "ORBITAL APPROACH // SEC-01" : "WARP TRANSIT";
       travelVideoDestination.textContent = dest.title;
-      travelVideo.loop = false;
-      travelVideo.src = clip;
-      travelVideo.currentTime = 0;
-      travelVideo.load();
+      updateClipPhaseHud(dest.id, 0, 0);
+      if (dest.id !== "house" && dest.id !== "lab") {
+        travelVideoPhase.textContent = "WARP TRANSIT";
+      }
+
+      resetVideoEl(travelVideo);
+      if (travelVideoNext) {
+        travelVideoNext.classList.remove("is-visible");
+        resetVideoEl(travelVideoNext);
+      }
 
       const fallbackToScene = () => {
         if (token !== travelVideoToken) return;
@@ -589,26 +662,78 @@
         runFallbackTravel(dest);
       };
 
+      travelVideo.loop = false;
+      travelVideo.src = clips[0];
+      travelVideo.currentTime = 0;
+      travelVideo.load();
+
+      // Preload second clip into stacked #travel-video-next buffer immediately so handoff has zero gap
+      let switchedToSecond = false;
+      if (clips.length > 1 && travelVideoNext) {
+        travelVideoNext.loop = false;
+        travelVideoNext.src = clips[1];
+        travelVideoNext.currentTime = 0;
+        travelVideoNext.load();
+      }
+
+      const handoffToSecondClip = () => {
+        if (switchedToSecond || token !== travelVideoToken || !travelVideoNext || clips.length < 2) return;
+        switchedToSecond = true;
+        travelVideo.ontimeupdate = null;
+        travelVideo.onended = null;
+
+        travelVideoNext.ontimeupdate = () => {
+          if (token !== travelVideoToken) return;
+          updateClipPhaseHud(dest.id, 1, travelVideoNext.currentTime);
+        };
+        travelVideoNext.onended = () => {
+          if (token !== travelVideoToken) return;
+          if (dest.id === "house" || dest.id === "lab") {
+            finishSurfaceHandoff(dest, token);
+          } else {
+            hideTravelVideo();
+            openDockedVisor(dest);
+          }
+        };
+        travelVideoNext.onerror = fallbackToScene;
+
+        const nextPromise = travelVideoNext.play();
+        travelVideoNext.classList.add("is-visible");
+        if (nextPromise && typeof nextPromise.then === "function") {
+          nextPromise.catch(fallbackToScene);
+        }
+        global.setTimeout(() => {
+          if (token === travelVideoToken && travelVideo) {
+            travelVideo.pause();
+          }
+        }, 460);
+      };
+
       travelVideo.ontimeupdate = () => {
-        if (token !== travelVideoToken || dest.id !== "house") return;
-        const ct = travelVideo.currentTime;
-        if (ct >= 9.9) {
-          travelVideoPhase.textContent = "TOUCHDOWN LOCKED // LANDING PAD H-01";
-          travelVideoStage.classList.add("is-settled");
-        } else if (ct >= 7.9) {
-          travelVideoPhase.textContent = "FINAL APPROACH // LANDING PAD H-01";
-        } else if (ct >= 4.2) {
-          travelVideoPhase.textContent = "THERMAL ATMOSPHERIC PLUNGE";
-        } else {
-          travelVideoPhase.textContent = "ORBITAL APPROACH // SEC-01";
+        if (token !== travelVideoToken) return;
+        updateClipPhaseHud(dest.id, 0, travelVideo.currentTime);
+        if (
+          clips.length > 1 &&
+          travelVideoNext &&
+          !switchedToSecond &&
+          Number.isFinite(travelVideo.duration) &&
+          travelVideo.duration > 1.2 &&
+          travelVideo.currentTime >= travelVideo.duration - 0.36 &&
+          travelVideoNext.readyState >= 2
+        ) {
+          handoffToSecondClip();
         }
       };
 
       travelVideo.onerror = fallbackToScene;
       travelVideo.onended = () => {
         if (token !== travelVideoToken) return;
-        if (dest.id === "house") {
-          finishCreatorHandoff(dest, token);
+        if (clips.length > 1 && travelVideoNext && !switchedToSecond) {
+          handoffToSecondClip();
+          return;
+        }
+        if (dest.id === "house" || dest.id === "lab") {
+          finishSurfaceHandoff(dest, token);
         } else {
           hideTravelVideo();
           openDockedVisor(dest);
@@ -656,6 +781,7 @@
       if (mobileNavToggle) mobileNavToggle.setAttribute("aria-expanded", "false");
 
       setCreatorSurfaceActive(false);
+      setLabSurfaceActive(false);
       mode = "traveling";
       activeDestId = dest.id;
       syncBodyMode(mode);
@@ -678,6 +804,7 @@
       activeDestId = dest.id;
       syncBodyMode(mode);
       setCreatorSurfaceActive(dest.id === "house");
+      setLabSurfaceActive(dest.id === "lab");
       discoveredSet.add(dest.id);
       if (warpBanner) warpBanner.hidden = true;
       if (canopyTargets) canopyTargets.hidden = true;
@@ -709,6 +836,10 @@
 
     if (replayCreatorDescentBtn) {
       replayCreatorDescentBtn.addEventListener("click", () => initiateTravel("house"));
+    }
+
+    if (replayLabFlightBtn) {
+      replayLabFlightBtn.addEventListener("click", () => initiateTravel("lab"));
     }
 
     // Subtle sunlit volcanic ember motes on Creator Planet surface
